@@ -2252,3 +2252,10 @@ body {
   .reader-settings-panel { left: 8px; width: min(320px, calc(100vw - 24px)); }
   .topbar-head .topbar-title-group h1 { font-size: 23px; }
 }
+
+
+/* The current Mandala/Sukta position is already represented in the reader;
+   keep it out of the header to reduce visual clutter. */
+#pageInfo {
+  display: none !important;
+}
