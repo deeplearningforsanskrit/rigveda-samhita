@@ -108,10 +108,10 @@ function applyUiLanguage() {
   setText("floatingJumpLabel", t.floatingJump);
   const navigationToggle = document.getElementById("navigationToggle");
   if (navigationToggle) {
-    const expanded = navigationToggle.getAttribute("aria-expanded") === "true";
-    const toggleLabel = expanded ? t.navigationCollapse : t.go;
-    setText("navigationToggleLabel", toggleLabel);
-    navigationToggle.setAttribute("aria-label", toggleLabel);
+    // The navigation panel's action button is always labelled "Go".
+    // Opening the panel must not change its label to "Close".
+    setText("navigationToggleLabel", t.go);
+    navigationToggle.setAttribute("aria-label", t.go);
   }
   setText("filterModalTitle", t.filterTitle);
   setText("filterAshtakaLabel", t.ashtaka + ":");
