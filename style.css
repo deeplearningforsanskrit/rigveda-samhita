@@ -1880,3 +1880,73 @@ body {
     cursor: pointer;
   }
 }
+
+
+/* Consistent, thumb-friendly mobile navigation grid. Keep the two
+   destination fields aligned and reserve a predictable slot for Go. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    padding: 42px 12px 12px;
+  }
+
+  .jump-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "mode mode"
+      "first second"
+      "third go";
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .jump-controls #jumpMode { grid-area: mode; }
+  .jump-controls #wrapperJump1 { grid-area: first; }
+  .jump-controls #wrapperJump2 { grid-area: second; }
+  .jump-controls #wrapperJump3 { grid-area: third; }
+
+  .jump-controls .input-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .jump-controls .input-list-wrapper label {
+    display: block;
+    min-height: 1.3em;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  .jump-controls #jumpMode,
+  .jump-controls input,
+  .jump-controls #jumpGo {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .jump-controls #jumpGo {
+    grid-area: go;
+    align-self: end;
+    justify-self: stretch;
+    display: block;
+    white-space: nowrap;
+  }
+
+  .jump-controls #wrapperJump3.hidden {
+    display: none !important;
+  }
+}
