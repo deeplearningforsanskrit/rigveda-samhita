@@ -5,52 +5,71 @@ let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scr
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = false;
-let CURRENT_SCRIPT = "devanagari";
+const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
+let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
+  ? SAVED_SCRIPT
+  : "devanagari";
 
 let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    language: "भाषा:", previous: "← मागे", next: "पुढे →",
+    settings: "सेटिंग्ज", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
+    language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
     searchPlaceholder: "मंत्र शोधा...", reportIssue: "त्रुटी कळवा", reportIssueMessage: "नमस्कार, ऋग्वेद संहिता संकेतस्थळाबाबत मला एक त्रुटी कळवायची आहे: ", script: "लिपी:", linkCopied: "दुवा नक्कल केला!",
     mandala: "मंडल", sukta: "सूक्त",
     autoScrollStart: "▶ स्वयंस्क्रोल सुरू करा", autoScrollPause: "Ⅱ थांबवा",
     autoScrollStartLabel: "स्वयंस्क्रोल सुरू करा", autoScrollPauseLabel: "स्वयंस्क्रोल थांबवा",
-    copy: "क्लिपबोर्डवर नक्कल करा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", clear: "निकष काढा", apply: "निकष लागू करा"
+    copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा"
   },
   en: {
-    language: "Language:", previous: "← Previous", next: "Next →",
+    settings: "Settings", scrollInterval: "Time per richa:", seconds: "seconds",
+    language: "Language:", more: "More", previous: "← Previous", next: "Next →",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
     searchPlaceholder: "Search mantras...", reportIssue: "Report Issue", reportIssueMessage: "Hello, I would like to report an issue with the Rigveda Samhita website: ", script: "Script:", linkCopied: "Link copied!",
     mandala: "Mandala", sukta: "Sukta",
     autoScrollStart: "▶ Auto-scroll", autoScrollPause: "Ⅱ Pause",
     autoScrollStartLabel: "Start mantra auto-scroll", autoScrollPauseLabel: "Pause mantra auto-scroll",
-    copy: "Copy to clipboard", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", clear: "Clear filters", apply: "Apply filters"
+    copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
   },
   te: {
-    language: "భాష:", previous: "← వెనుకకు", next: "తదుపరి →",
+    settings: "సెట్టింగ్‌లు", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
+    language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
     searchPlaceholder: "మంత్రాన్ని వెతకండి...", reportIssue: "లోపాన్ని నివేదించండి", reportIssueMessage: "నమస్కారం, ఋగ్వేద సంహిత వెబ్‌సైట్‌లోని ఒక సమస్యను తెలియజేయాలనుకుంటున్నాను: ", script: "లిపి:", linkCopied: "లింక్ కాపీ చేయబడింది!",
     mandala: "మండలం", sukta: "సూక్తం",
     autoScrollStart: "▶ ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPause: "Ⅱ ఆపండి",
     autoScrollStartLabel: "ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPauseLabel: "ఆటో స్క్రోల్ ఆపండి",
-    copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
+    copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
   },
   kn: {
-    language: "ಭಾಷೆ:", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
+    language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
     searchPlaceholder: "ಮಂತ್ರವನ್ನು ಹುಡುಕಿ...", reportIssue: "ದೋಷ ವರದಿ ಮಾಡಿ", reportIssueMessage: "ನಮಸ್ಕಾರ, ಋಗ್ವೇದ ಸಂಹಿತಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿನ ಒಂದು ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ: ", script: "ಲಿಪಿ:", linkCopied: "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ!",
     mandala: "ಮಂಡಲ", sukta: "ಸೂಕ್ತ",
     autoScrollStart: "▶ ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPause: "Ⅱ ವಿರಾಮ",
     autoScrollStartLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPauseLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ವಿರಾಮಗೊಳಿಸಿ",
-    copy: "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ"
+    copy: "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ"
   }
 };
+
+function syncJumpModeTabs() {
+  const currentMode = document.getElementById("jumpMode")?.value || "rik";
+  const jumpModeRik = document.getElementById("jumpModeRik");
+  const jumpModeAshtaka = document.getElementById("jumpModeAshtaka");
+  [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
+    if (!button) return;
+    const selected = currentMode === mode;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+}
 
 function applyUiLanguage() {
   const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
@@ -60,6 +79,16 @@ function applyUiLanguage() {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
   };
+  setText("moreActionsToggle", t.more + " ▾");
+  setText("settingsToggle", "⚙");
+  setText("settingsPanelTitle", t.settings);
+  setText("autoScrollIntervalLabel", t.scrollInterval);
+  const intervalSelectForLabels = document.getElementById("autoScrollInterval");
+  if (intervalSelectForLabels) {
+    Array.from(intervalSelectForLabels.options).forEach(option => {
+      option.textContent = `${Number(option.value) / 1000} ${t.seconds}`;
+    });
+  }
   setText("prevTop", t.previous);
   setText("nextTop", t.next);
   setText("prevBottom", t.previousSukta);
@@ -79,12 +108,23 @@ function applyUiLanguage() {
   const selector = document.getElementById("uiLanguageSelect");
   if (selector && selector.value !== language) selector.value = language;
   setText("copyAllBtn", t.copy);
+  setText("floatingJumpLabel", t.floatingJump);
+  const navigationToggle = document.getElementById("navigationToggle");
+  if (navigationToggle) {
+    // The navigation panel's action button is always labelled "Go".
+    // Opening the panel must not change its label to "Close".
+    setText("navigationToggleLabel", t.go);
+    navigationToggle.setAttribute("aria-label", t.go);
+  }
   setText("filterModalTitle", t.filterTitle);
   setText("filterAshtakaLabel", t.ashtaka + ":");
   setText("filterAdhyayaLabel", t.adhyaya + ":");
   setText("filterMandalaLabel", t.mandalaLabel + ":");
   setText("clearFiltersBtn", t.clear);
   setText("applyFiltersBtn", t.apply);
+  setText("jumpModeRik", t.rikMode);
+  setText("jumpModeAshtaka", t.ashtakaTab);
+  syncJumpModeTabs();
   const jumpModeSelect = document.getElementById("jumpMode");
   if (jumpModeSelect) {
     jumpModeSelect.querySelector('option[value="rik"]').textContent = t.rikMode;
@@ -735,9 +775,40 @@ function bindEvents() {
   }
   applyUiLanguage();
 
+  // Keep the reader's auto-scroll interval across visits on this browser.
+  const autoScrollInterval = document.getElementById("autoScrollInterval");
+  if (autoScrollInterval) {
+    const savedInterval = localStorage.getItem("rigvedaScrollInterval");
+    if (savedInterval && Array.from(autoScrollInterval.options).some(option => option.value === savedInterval)) {
+      autoScrollInterval.value = savedInterval;
+    }
+    autoScrollInterval.addEventListener("change", () => {
+      localStorage.setItem("rigvedaScrollInterval", autoScrollInterval.value);
+    });
+  }
+
+  const settingsToggle = document.getElementById("settingsToggle");
+  const settingsPanel = document.getElementById("readerSettingsPanel");
+  const settingsClose = document.getElementById("settingsClose");
+  const closeReaderSettings = () => {
+    settingsPanel?.classList.add("hidden");
+    settingsToggle?.setAttribute("aria-expanded", "false");
+  };
+  settingsToggle?.addEventListener("click", () => {
+    const opening = settingsPanel?.classList.contains("hidden");
+    settingsPanel?.classList.toggle("hidden", !opening);
+    settingsToggle.setAttribute("aria-expanded", String(Boolean(opening)));
+  });
+  settingsClose?.addEventListener("click", closeReaderSettings);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeReaderSettings();
+  });
+
   const scriptSelect = document.getElementById("scriptSelect");
 
 if (scriptSelect) {
+  // Restore the previously selected script when the reader is reopened.
+  scriptSelect.value = CURRENT_SCRIPT;
   scriptSelect.addEventListener("change", async (e) => {
     const newScript = e.target.value;
 
@@ -756,6 +827,65 @@ if (shareBtn) {
   shareBtn.addEventListener("click", shareCurrentSukta);
 }
   const search = document.getElementById("search");
+
+  // On mobile, promote navigation to the primary search-row action and
+  // move secondary actions beside Pada Patha. Restore original positions on desktop.
+  const responsiveNavigationToggle = document.getElementById("navigationToggle");
+  const responsiveMoreToggle = document.getElementById("moreActionsToggle");
+  const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
+  const moreTogglePlaceholder = document.getElementById("moreActionsTogglePlaceholder");
+  const padaToggleForLayout = document.getElementById("togglePadaBtn");
+  const optionsToolbarForLayout = document.querySelector(".options-toolbar");
+  const searchToolbarForLayout = document.querySelector(".search-toolbar");
+  const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
+  const syncMobileHeaderLayout = () => {
+    if (mobileHeaderLayout.matches) {
+      if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
+        moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
+      }
+      if (responsiveMoreToggle && optionsToolbarForLayout && padaToggleForLayout) {
+        optionsToolbarForLayout.insertBefore(responsiveMoreToggle, padaToggleForLayout);
+      }
+    } else {
+      if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
+        navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
+      }
+      if (responsiveMoreToggle && moreTogglePlaceholder?.parentNode) {
+        moreTogglePlaceholder.parentNode.insertBefore(responsiveMoreToggle, moreTogglePlaceholder.nextSibling);
+      }
+    }
+  };
+  syncMobileHeaderLayout();
+  mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
+
+  const moreActionsToggle = document.getElementById("moreActionsToggle");
+  const navToolbar = document.querySelector(".nav-toolbar");
+  if (moreActionsToggle && navToolbar) {
+    moreActionsToggle.addEventListener("click", () => {
+      const expanded = navToolbar.classList.toggle("show-actions");
+      moreActionsToggle.setAttribute("aria-expanded", String(expanded));
+      moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + (expanded ? " ▴" : " ▾");
+    });
+  }
+
+  const searchCloseBtn = document.getElementById("searchCloseBtn");
+  if (search) {
+    search.addEventListener("focus", () => document.body.classList.add("search-active"));
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeSearchMode();
+    });
+  }
+  function closeSearchMode() {
+    document.body.classList.remove("search-active");
+    if (search) {
+      search.value = "";
+      search.blur();
+    }
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    renderBrowseMode();
+  }
+  if (searchCloseBtn) searchCloseBtn.addEventListener("click", closeSearchMode);
+
   if (search) {
     search.addEventListener("input", (e) => {
       const rawQuery = e.target.value.trim();
@@ -805,11 +935,89 @@ if (shareBtn) {
     });
   }
 
+  const navigationToggle = document.getElementById("navigationToggle");
+  const jumpNavigationPanel = document.getElementById("jumpNavigationPanel");
+  const floatingJumpToggle = document.getElementById("floatingJumpToggle");
+  if (floatingJumpToggle && topbar && navigationToggle && jumpNavigationPanel) {
+    floatingJumpToggle.addEventListener("click", () => {
+      // Reopen the header and the existing jump panel without duplicating
+      // the navigation controls or changing their current mode/state.
+      if (topbar.classList.contains("collapsed")) {
+        topbar.classList.remove("collapsed");
+        headerToggle?.setAttribute("aria-label", "Hide header");
+      }
+      if (navigationToggle.getAttribute("aria-expanded") !== "true") {
+        navigationToggle.click();
+      } else {
+        requestAnimationFrame(syncExpandedHeaderSpace);
+      }
+      headerToggleLockUntil = Date.now() + 700;
+      lastHeaderScrollY = window.scrollY;
+      floatingJumpToggle.setAttribute("aria-expanded", "true");
+      setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
+    });
+  }
+  const navigationPanelClose = document.getElementById("navigationPanelClose");
+  if (navigationPanelClose && navigationToggle) {
+    navigationPanelClose.addEventListener("click", () => navigationToggle.click());
+  }
+
+  if (navigationToggle && jumpNavigationPanel) {
+    navigationToggle.addEventListener("click", () => {
+      const isExpanded = navigationToggle.getAttribute("aria-expanded") === "true";
+      navigationToggle.setAttribute("aria-expanded", String(!isExpanded));
+      const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
+      const toggleLabel = UI_TRANSLATIONS[language].go;
+      const label = navigationToggle.querySelector("#navigationToggleLabel");
+      if (label) label.textContent = toggleLabel;
+      navigationToggle.setAttribute("aria-label", toggleLabel);
+      jumpNavigationPanel.classList.toggle("hidden", isExpanded);
+      const isMobileNavigation = window.matchMedia("(max-width: 600px)").matches;
+      if (!isExpanded && isMobileNavigation) {
+        // Anchor the overlay below the live search toolbar, leaving the
+        // search field and filter controls accessible while navigating.
+        const searchToolbar = topbar?.querySelector(".search-toolbar");
+        const searchBottom = searchToolbar?.getBoundingClientRect().bottom;
+        const headerHeight = parseFloat(
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--reader-header-height")
+        ) || 0;
+        const panelTop = Math.max(
+          headerHeight + 8,
+          (Number.isFinite(searchBottom) ? searchBottom : headerHeight + 50) + 8
+        );
+        document.documentElement.style.setProperty(
+          "--mobile-navigation-panel-top",
+          `${panelTop}px`
+        );
+      }
+      // On mobile the panel floats below search and does not reserve header
+      // space. Desktop keeps the original inline expansion behaviour.
+      if (!isMobileNavigation) {
+        requestAnimationFrame(syncExpandedHeaderSpace);
+      }
+    });
+  }
+
+  const jumpModeRik = document.getElementById("jumpModeRik");
+  const jumpModeAshtaka = document.getElementById("jumpModeAshtaka");
+
+  [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const select = document.getElementById("jumpMode");
+      if (!select || select.value === mode) return;
+      select.value = mode;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+
   const jumpMode = document.getElementById("jumpMode");
   if (jumpMode) {
     jumpMode.addEventListener("change", () => {
       updateJumpModeUI();
       syncHeaderFieldsFromCurrentPage();
+      syncJumpModeTabs();
     });
   }
 
@@ -911,6 +1119,7 @@ function onJumpGo() {
       return;
     }
 
+    closeJumpNavigationPanel();
     openEntryInContext(entry.ref);
     return;
   }
@@ -936,7 +1145,15 @@ function onJumpGo() {
     return;
   }
 
+  closeJumpNavigationPanel();
   openEntryInContext(entry.ref);
+}
+
+function closeJumpNavigationPanel() {
+  const navigationToggle = document.getElementById("navigationToggle");
+  if (navigationToggle?.getAttribute("aria-expanded") === "true") {
+    navigationToggle.click();
+  }
 }
 
 function buildRikKey(mandala, sukta, richa) {
@@ -1120,9 +1337,8 @@ function syncCurrentPageFromScroll() {
   syncHeaderFieldsFromCurrentPage();
   updatePageInfo();
   updatePagerButtons();
-  setStatus(
-    `\n${page.items.length} mantras · Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`
-  );
+  // Keep the header status line reserved for contextual search feedback.
+  setStatus("");
 }
 
 let scrollTicking = false;
@@ -1150,9 +1366,8 @@ function renderBrowseMode(targetRef = null) {
   enablePagerButtons();
   updatePagerButtons();
 
-  setStatus(
-    `\n${page.items.length} mantras · Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`
-  );
+  // Keep the header status line reserved for contextual search feedback.
+  setStatus("");
 
   root.innerHTML = "";
   INFINITE_SCROLL_ACTIVE = true;
@@ -1181,7 +1396,6 @@ function renderSearchMode(rawQuery, mode, results) {
   } else if (mode === "fuzzy") {
     modeLabel = "Search results (Fuzzy match)";
   }
-  setStatus(`Found ${results.length} result${results.length === 1 ? "" : "s"} for "${rawQuery}"`);
   updatePageInfo(modeLabel);
 
   disablePagerButtons();
@@ -1199,6 +1413,7 @@ function renderSearchMode(rawQuery, mode, results) {
   if (activeFilters > 0) {
     statusText += ` [${activeFilters} filter${activeFilters === 1 ? "" : "s"} applied]`;
   }
+  setStatus(statusText);
 
   root.innerHTML = "";
 
@@ -1310,6 +1525,7 @@ function openEntryInContext(ref) {
 
   const search = document.getElementById("search");
   if (search) search.value = "";
+  document.body.classList.remove("search-active");
 
   renderBrowseMode(ref);
 }

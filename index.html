@@ -18,7 +18,8 @@
 </head>
 <body>
 <div class="topbar-head sticky-topbar-head">
-    <div class="topbar-title-group">
+    <button id="settingsToggle" class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="readerSettingsPanel" title="Settings">⚙</button>
+  <div class="topbar-title-group">
       <h1>ऋग्वेद संहिता</h1>
       <span class="header-tagline">वन्दे गुरु परम्पराम्</span>
     </div>
@@ -28,76 +29,12 @@
       <span class="chevron">»</span>
     </button>
   </div>
-
-<header class="topbar" id="topbar">
-  <div id="topbarContent" class="topbar-content">
-    <div class="search-toolbar">
-      <input
-        id="search"
-        type="text"
-        placeholder="मंत्र शोधा..."
-        autocomplete="off"
-      />
-      <button id="filterBtn" type="button">शोध निकष</button>
+  <div id="readerSettingsPanel" class="reader-settings-panel hidden" aria-label="Reader settings">
+    <div class="settings-panel-heading">
+      <strong id="settingsPanelTitle">सेटिंग्ज</strong>
+      <button id="settingsClose" type="button" aria-label="Close settings">×</button>
     </div>
-
-<div class="nav-toolbar">
-
-  <div class="nav-buttons">
-    <button id="prevTop" class="nav-btn">← मागे</button>
-    <button id="shareBtn" class="nav-btn" type="button">शेअर करा</button>
-    <button id="copyAllBtn" class="nav-btn" type="button">क्लिपबोर्डवर नक्कल करा</button>
-    <button id="nextTop" class="nav-btn">पुढे →</button>
-  </div>
-
-  <div id="pageInfo" class="page-info">
-    Loading...
-  </div>
-
-  <div class="auto-scroll-toolbar" role="group" aria-label="Mantra auto-scroll controls">
-    <button id="autoScrollToggle" type="button" aria-pressed="false">▶ Auto-scroll</button>
-    <label for="autoScrollInterval">ऋचा /</label>
-    <select id="autoScrollInterval" aria-label="Time per richa">
-      <option value="2000">2 seconds</option>
-      <option value="3000" selected>3 seconds</option>
-      <option value="4000">4 seconds</option>
-      <option value="5000">5 seconds</option>
-      <option value="6000">6 seconds</option>
-    </select>
-  </div>
-
-</div>
-<div class="options-toolbar">
-  <button id="togglePadaBtn" type="button">पदपाठ: बंद</button>
-
-  <div class="jump-controls" role="group" aria-label="Mantra navigation">
-    <select id="jumpMode" aria-label="Navigation mode">
-      <option value="rik">मण्डल/सुक्त</option>
-      <option value="ashtaka">अष्टक/अध्याय/वर्ग</option>
-    </select>
-
-    <div class="input-list-wrapper">
-      <label for="jump1" id="lblJump1"></label>
-      <input id="jump1" list="listJump1" type="number" min="1" value="1" placeholder="मण्डल" autocomplete="off" />
-      <datalist id="listJump1"></datalist>
-    </div>
-
-    <div class="input-list-wrapper">
-      <label for="jump2" id="lblJump2"></label>
-      <input id="jump2" list="listJump2" type="number" min="1" value="1" placeholder="सूक्त" autocomplete="off" />
-      <datalist id="listJump2"></datalist>
-    </div>
-
-    <div class="input-list-wrapper hidden" id="wrapperJump3">
-      <label for="jump3" id="lblJump3"></label>
-      <input id="jump3" list="listJump3" type="number" min="1" value="1" placeholder="वर्ग" autocomplete="off" />
-      <datalist id="listJump3"></datalist>
-    </div>
-
-    <button id="jumpGo" type="button">जा</button>
-  </div>
-</div>
-  <div class="script-selector">
+      <div class="script-selector">
   <label for="uiLanguageSelect"><span aria-hidden="true">🌐</span> <span id="uiLanguageLabel">भाषा:</span></label>
   <select id="uiLanguageSelect" aria-label="Interface language">
     <option value="mr">मराठी</option>
@@ -112,6 +49,92 @@
     <option value="telugu">తెలుగు</option>
   </select>
 </div>
+    <div class="settings-scroll-row">
+      <label id="autoScrollIntervalLabel" for="autoScrollInterval">ऋचा /</label>
+      <select id="autoScrollInterval" aria-label="Time per richa">
+        <option value="2000">2 seconds</option>
+        <option value="3000" selected>3 seconds</option>
+        <option value="4000">4 seconds</option>
+        <option value="5000">5 seconds</option>
+        <option value="6000">6 seconds</option>
+      </select>
+    </div>
+  </div>
+
+<header class="topbar" id="topbar">
+  <div id="topbarContent" class="topbar-content">
+    <div class="search-toolbar">
+      <input
+        id="search"
+        type="text"
+        placeholder="मंत्र शोधा..."
+        autocomplete="off"
+      />
+      <button id="filterBtn" type="button">शोध निकष</button>
+      <button id="navigationToggle" class="navigation-toggle compact-action-toggle" type="button" aria-label="Go" aria-expanded="false" aria-controls="jumpNavigationPanel"><span id="navigationToggleLabel">जा</span><span class="navigation-toggle-chevron" aria-hidden="true">▾</span></button>
+      <span id="moreActionsTogglePlaceholder" aria-hidden="true"></span>
+      <button id="searchCloseBtn" class="search-close-btn" type="button" aria-label="Close search">×</button>
+    </div>
+
+<div class="nav-toolbar">
+  <div class="nav-buttons">
+    <button id="prevTop" class="nav-btn">← मागे</button>
+    <button id="shareBtn" class="nav-btn" type="button">शेअर करा</button>
+    <button id="copyAllBtn" class="nav-btn" type="button">क्लिपबोर्डवर नक्कल करा</button>
+    <button id="nextTop" class="nav-btn">पुढे →</button>
+  </div>
+
+  <div id="pageInfo" class="page-info">
+    Loading...
+  </div>
+
+
+
+</div>
+<div class="options-toolbar">
+  <button id="moreActionsToggle" class="more-actions-toggle compact-action-toggle" type="button" aria-expanded="false">अधिक ▾</button>
+  <button id="togglePadaBtn" type="button">पदपाठ: बंद</button>
+
+  <div class="jump-navigation-section">
+    <span id="navigationTogglePlaceholder" aria-hidden="true"></span>
+    <div id="jumpNavigationPanel" class="jump-navigation-panel hidden">
+  <button id="navigationPanelClose" class="navigation-panel-close" type="button" aria-label="Close navigation" title="Close navigation">×</button>
+  <div class="jump-controls" role="group" aria-label="Mantra navigation">
+    <div class="jump-mode-tabs" role="tablist" aria-label="Navigation mode">
+      <button id="jumpModeRik" class="jump-mode-tab active" type="button" role="tab" aria-selected="true" aria-controls="jumpNavigationFields">मंडल / सूक्त</button>
+      <button id="jumpModeAshtaka" class="jump-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="jumpNavigationFields">अष्टक / अध्याय</button>
+    </div>
+    <select id="jumpMode" aria-label="Navigation mode" class="visually-hidden-mode-select">
+      <option value="rik">मण्डल/सूक्त</option>
+      <option value="ashtaka">अष्टक/अध्याय/वर्ग</option>
+    </select>
+    <div id="jumpNavigationFields" class="jump-navigation-fields">
+
+    <div class="input-list-wrapper" id="wrapperJump1">
+      <label for="jump1" id="lblJump1"></label>
+      <input id="jump1" list="listJump1" type="number" min="1" value="1" placeholder="मण्डल" autocomplete="off" />
+      <datalist id="listJump1"></datalist>
+    </div>
+
+    <div class="input-list-wrapper" id="wrapperJump2">
+      <label for="jump2" id="lblJump2"></label>
+      <input id="jump2" list="listJump2" type="number" min="1" value="1" placeholder="सूक्त" autocomplete="off" />
+      <datalist id="listJump2"></datalist>
+    </div>
+
+    <div class="input-list-wrapper hidden" id="wrapperJump3">
+      <label for="jump3" id="lblJump3"></label>
+      <input id="jump3" list="listJump3" type="number" min="1" value="1" placeholder="वर्ग" autocomplete="off" />
+      <datalist id="listJump3"></datalist>
+    </div>
+
+    <button id="jumpGo" type="button">जा</button>
+    </div>
+  </div>
+    </div>
+  </div>
+</div>
+
 
     <div id="status">Loading...</div>
     <div class="header-attribution">
@@ -153,6 +176,7 @@
   </div>
 </header>
   <main>
+  <button id="floatingJumpToggle" class="floating-jump" type="button" aria-label="Open mantra navigation">↗ <span id="floatingJumpLabel">जा</span></button>
   <button id="floatingAutoScrollToggle" class="floating-auto-scroll" type="button" aria-pressed="false" aria-label="Start mantra auto-scroll">▶ Auto-scroll</button>
 
     <div id="results"></div>

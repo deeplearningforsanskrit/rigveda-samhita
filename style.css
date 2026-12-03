@@ -945,7 +945,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1001;
+  z-index: 1601;
   box-sizing: border-box;
   width: 100%;
   padding: 12px 16px;
@@ -1354,11 +1354,19 @@ body {
 
 @media (max-width: 900px) {
   .options-toolbar {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+    align-items: start;
+    gap: 8px;
   }
 
+  .jump-navigation-section { display: contents; }
+  .navigation-toggle { grid-column: 2; grid-row: 1; }
+  .jump-navigation-panel { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+
   #togglePadaBtn {
+    grid-column: 1;
+    grid-row: 1;
     justify-self: start;
   }
 
@@ -1377,8 +1385,13 @@ body {
 
 @media (max-width: 600px) {
   .options-toolbar {
+    grid-template-columns: max-content max-content;
+    justify-content: start;
     gap: 8px;
   }
+  .jump-navigation-section { display: contents; }
+  .navigation-toggle { grid-column: 2; grid-row: 1; }
+  .jump-navigation-panel { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
 
   .jump-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1465,4 +1478,784 @@ body {
     font-size: 13px;
     white-space: nowrap;
   }
+}
+
+
+/* Two-level reader header: search stays in level 1; text navigation is
+   revealed only when requested and keeps the existing mutually exclusive
+   Mandala / Ashtaka mode selector and its current navigation logic. */
+.jump-navigation-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.navigation-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  min-width: 40px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #172033;
+  color: #e2e8f0;
+  font: 600 13px/1.3 sans-serif;
+  cursor: pointer;
+}
+.navigation-toggle:hover,
+.navigation-toggle[aria-expanded="true"] {
+  background: #1e293b;
+  border-color: #64748b;
+}
+.navigation-toggle-chevron {
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.navigation-toggle[aria-expanded="true"] .navigation-toggle-chevron {
+  transform: rotate(180deg);
+}
+.jump-navigation-panel {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0b1220;
+}
+.jump-navigation-panel .jump-controls {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .jump-navigation-section { width: auto; }
+  .navigation-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    width: fit-content;
+    min-width: 40px;
+    min-height: 36px;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  .jump-navigation-panel { width: 100%; padding: 8px; }
+}
+
+
+/* Keep the mobile navigation toggle at its natural label width. Earlier
+   generic mobile button rules allowed Indic labels to wrap vertically. */
+@media (max-width: 900px) {
+  .options-toolbar .navigation-toggle {
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    flex-shrink: 0;
+  }
+}
+
+
+/* Mobile search mode: temporarily reduce the fixed header to the search row. */
+.search-close-btn { display: none; }
+.more-actions-toggle { display: none; }
+
+@media (max-width: 600px) {
+  .more-actions-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    width: max-content;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #172033;
+    color: #e2e8f0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nav-toolbar .nav-buttons { display: none; }
+  .nav-toolbar.show-actions .nav-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .search-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .search-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+    font-size: 23px !important;
+    line-height: 1;
+  }
+
+  body.search-active {
+    padding-top: calc(var(--reader-header-height) + 64px);
+  }
+  body.search-active .topbar {
+    max-height: 112px;
+    overflow: visible;
+    padding-bottom: 8px;
+  }
+  body.search-active .topbar-content > :not(.search-toolbar):not(#filterModal) {
+    display: none !important;
+  }
+  body.search-active .search-toolbar {
+    margin: 0;
+    padding: 8px 0;
+  }
+  body.search-active .search-toolbar input {
+    min-width: 0;
+    font-size: 16px;
+  }
+}
+
+
+/* Compact mobile reader header: group related actions instead of stacking
+   each toolbar into its own full-width row. */
+@media (max-width: 600px) {
+  .topbar .search-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    padding: 7px 0 5px;
+  }
+
+  .topbar .search-toolbar input {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+
+  .topbar .search-toolbar #filterBtn,
+  .topbar .search-toolbar .more-actions-toggle {
+    min-height: 42px;
+    padding: 7px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .topbar .search-toolbar .more-actions-toggle {
+    display: inline-flex;
+    margin: 0;
+  }
+
+  /* Both compact actions share one visual treatment, regardless of toolbar. */
+  .topbar .compact-action-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    gap: 5px;
+    width: max-content;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 7px 9px;
+    box-sizing: border-box;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #172033;
+    color: #e2e8f0;
+    font: 600 12px/1.2 sans-serif;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+
+  .topbar .compact-action-toggle:hover,
+  .topbar .compact-action-toggle[aria-expanded="true"] {
+    background: #1e293b;
+    border-color: #64748b;
+  }
+
+  .topbar .navigation-toggle-chevron {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .topbar .search-toolbar .search-close-btn {
+    display: none;
+    width: 36px;
+    min-width: 36px;
+    min-height: 42px;
+    padding: 0;
+  }
+
+  body.search-active .topbar .search-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  body.search-active .topbar .search-toolbar .more-actions-toggle {
+    display: none;
+  }
+
+  body.search-active .topbar .search-toolbar .search-close-btn {
+    display: inline-flex;
+  }
+
+  .topbar .nav-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 3px 0 5px;
+  }
+
+  .topbar .nav-toolbar .page-info {
+    display: none;
+  }
+
+  .topbar .auto-scroll-toolbar {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .topbar .auto-scroll-toolbar label {
+    display: none;
+  }
+
+  .topbar .auto-scroll-toolbar button,
+  .topbar .auto-scroll-toolbar select {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .topbar .options-toolbar {
+    margin: 0;
+    padding: 3px 0 5px;
+  }
+
+  .topbar .script-selector {
+    gap: 6px 8px;
+    padding: 2px 0;
+    margin: 0;
+  }
+
+  .topbar .script-selector label {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .topbar .script-selector select {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .topbar #status {
+    margin: 3px 0 0;
+    padding: 0 0 5px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .topbar .header-attribution {
+    margin: 4px 0 6px;
+    padding-top: 5px;
+    gap: 4px 12px;
+    font-size: 10px;
+  }
+
+  .topbar .nav-toolbar.show-actions .nav-buttons {
+    position: absolute;
+    top: 52px;
+    right: 10px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(320px, calc(100vw - 20px));
+    padding: 8px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #0b1220;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+
+
+/* Floating shortcut to the existing Mandala / Ashtaka jump controls. */
+.floating-jump {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid #64748b;
+  border-radius: 999px;
+  color: #e2e8f0;
+  background: #1e293b;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  font: 600 14px/1.2 var(--sanskrit-font), sans-serif;
+  cursor: pointer;
+}
+.floating-jump:hover,
+.floating-jump:focus-visible {
+  background: #334155;
+  border-color: #93c5fd;
+}
+.floating-jump:focus-visible {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .floating-jump {
+    left: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+}
+
+
+/* Mobile-only floating navigation panel: opening it must not change the
+   fixed header height or move the reader content. Desktop stays inline. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    position: fixed;
+    top: var(--mobile-navigation-panel-top, calc(var(--reader-header-height) + 58px));
+    left: 12px;
+    right: 12px;
+    width: auto !important;
+    max-width: none;
+    max-height: calc(100dvh - var(--mobile-navigation-panel-top, calc(var(--reader-header-height) + 58px)) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1002;
+    box-sizing: border-box;
+    margin: 0;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+
+/* Keep the search field and filters visible while mobile navigation is open.
+   The close control is part of the overlay so it is always reachable. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    padding-top: 38px;
+  }
+
+  .navigation-panel-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 30px;
+    min-width: 30px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    background: #1e293b;
+    color: #f8fafc;
+    font: 22px/1 sans-serif;
+    cursor: pointer;
+  }
+}
+
+
+/* Consistent, thumb-friendly mobile navigation grid. Keep the two
+   destination fields aligned and reserve a predictable slot for Go. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    padding: 42px 12px 12px;
+  }
+
+  .jump-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "mode mode"
+      "first second"
+      "third go";
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .jump-controls #jumpMode { grid-area: mode; }
+  .jump-controls #wrapperJump1 { grid-area: first; }
+  .jump-controls #wrapperJump2 { grid-area: second; }
+  .jump-controls #wrapperJump3 { grid-area: third; }
+
+  .jump-controls .input-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .jump-controls .input-list-wrapper label {
+    display: block;
+    min-height: 1.3em;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  .jump-controls #jumpMode,
+  .jump-controls input,
+  .jump-controls #jumpGo {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .jump-controls #jumpGo {
+    grid-area: go;
+    align-self: end;
+    justify-self: stretch;
+    display: block;
+    white-space: nowrap;
+  }
+
+  .jump-controls #wrapperJump3.hidden {
+    display: none !important;
+  }
+}
+
+
+/* Mobile header hierarchy: search first, navigation as the primary action,
+   and secondary reading tools grouped together below. */
+@media (max-width: 600px) {
+  .topbar .search-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .topbar .search-toolbar #filterBtn {
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .topbar .search-toolbar .navigation-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 40px;
+    height: 40px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #26364f;
+    border-color: #64748b;
+  }
+
+  .topbar .search-toolbar .navigation-toggle-chevron {
+    display: none;
+  }
+
+  .topbar .search-toolbar .search-close-btn {
+    min-height: 40px;
+    height: 40px;
+    width: 34px;
+    min-width: 34px;
+  }
+
+  .topbar .options-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  .topbar .options-toolbar > #moreActionsToggle,
+  .topbar .options-toolbar > #togglePadaBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    height: 34px;
+    width: auto;
+    min-width: 0;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .topbar .options-toolbar .jump-navigation-section {
+    display: contents;
+  }
+
+  .topbar .options-toolbar #moreActionsToggle {
+    order: 1;
+  }
+  .topbar .options-toolbar #togglePadaBtn {
+    order: 2;
+  }
+
+  .topbar .script-selector {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 7px;
+    padding: 3px 0;
+  }
+
+  .topbar .script-selector label {
+    font-size: 10px;
+  }
+
+  .topbar .script-selector select {
+    min-height: 32px;
+    height: 32px;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  body.search-active .topbar .search-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .topbar .search-toolbar #moreActionsTogglePlaceholder {
+    display: none;
+  }
+}
+
+
+/* Navigation panel: explicit mode tabs and a calm, consistent field grid. */
+.jump-mode-tabs {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.jump-mode-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #172033;
+  color: #cbd5e1;
+  font: 600 13px/1.25 sans-serif;
+  cursor: pointer;
+}
+.jump-mode-tab.active,
+.jump-mode-tab[aria-selected="true"] {
+  background: #334b6b;
+  border-color: #8ba7c9;
+  color: #fff;
+}
+.visually-hidden-mode-select {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.jump-navigation-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "first second"
+    "third go";
+  gap: 10px;
+  width: 100%;
+}
+.jump-navigation-fields #wrapperJump1 { grid-area: first; }
+.jump-navigation-fields #wrapperJump2 { grid-area: second; }
+.jump-navigation-fields #wrapperJump3 { grid-area: third; }
+.jump-navigation-fields #jumpGo { grid-area: go; align-self: end; }
+
+@media (max-width: 600px) {
+  .jump-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .jump-mode-tabs { gap: 7px; }
+  .jump-mode-tab {
+    min-height: 42px;
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  .jump-navigation-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "first second"
+      "third go";
+    gap: 10px;
+  }
+  .jump-navigation-fields .input-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+  }
+  .jump-navigation-fields .input-list-wrapper label {
+    min-height: 1.3em;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .jump-navigation-fields input,
+  .jump-navigation-fields #jumpGo {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .jump-navigation-fields #wrapperJump3.hidden { display: none !important; }
+  .jump-navigation-fields #jumpGo {
+    display: block;
+    align-self: end;
+    white-space: nowrap;
+  }
+}
+
+
+/* Reader settings popover: keep preferences available without crowding
+   the reading header. */
+.settings-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 2;
+}
+.reader-settings-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 10px;
+  z-index: 1600;
+  width: min(340px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  box-shadow: 0 14px 36px rgba(0,0,0,.48);
+}
+.reader-settings-panel.hidden { display: none !important; }
+.settings-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.settings-panel-heading button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+.reader-settings-panel .script-selector {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 8px 10px;
+  align-items: center;
+  margin: 0 0 14px;
+}
+.reader-settings-panel .script-selector label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.reader-settings-panel .script-selector select,
+.settings-scroll-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.settings-scroll-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(110px, .8fr);
+  gap: 10px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #334155;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .topbar-head { gap: 8px; }
+  .settings-toggle { width: 34px; height: 34px; flex-basis: 34px; }
+  .reader-settings-panel { left: 8px; width: min(320px, calc(100vw - 24px)); }
+  .topbar-head .topbar-title-group h1 { font-size: 23px; }
+}
+
+
+/* The current Mandala/Sukta position is already represented in the reader;
+   keep it out of the header to reduce visual clutter. */
+#pageInfo {
+  display: none !important;
 }
