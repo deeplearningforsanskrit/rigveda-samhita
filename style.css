@@ -1653,32 +1653,39 @@ body {
     margin: 0;
   }
 
-  /* Match the navigation expand/collapse control to the compact More button. */
-  .topbar .navigation-toggle {
+  /* Both compact actions share one visual treatment, regardless of toolbar. */
+  .topbar .compact-action-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    justify-self: start;
     gap: 5px;
     width: max-content;
     min-width: 0;
     min-height: 42px;
+    margin: 0;
     padding: 7px 9px;
+    box-sizing: border-box;
     border: 1px solid #475569;
     border-radius: 8px;
     background: #172033;
     color: #e2e8f0;
     font: 600 12px/1.2 sans-serif;
     white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
   }
 
-  .topbar .navigation-toggle:hover,
-  .topbar .navigation-toggle[aria-expanded="true"] {
+  .topbar .compact-action-toggle:hover,
+  .topbar .compact-action-toggle[aria-expanded="true"] {
     background: #1e293b;
     border-color: #64748b;
   }
 
   .topbar .navigation-toggle-chevron {
-    font-size: 15px;
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1;
   }
 
   .topbar .search-toolbar .search-close-btn {
