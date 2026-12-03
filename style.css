@@ -1607,7 +1607,7 @@ body {
     overflow: visible;
     padding-bottom: 8px;
   }
-  body.search-active .topbar-content > :not(.search-toolbar) {
+  body.search-active .topbar-content > :not(.search-toolbar):not(#filterModal) {
     display: none !important;
   }
   body.search-active .search-toolbar {
