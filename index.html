@@ -59,6 +59,9 @@
         <option value="6000">6 seconds</option>
       </select>
     </div>
+    <div class="settings-install-row">
+      <button id="settingsInstallButton" type="button">⬇ ॲप</button>
+    </div>
   </div>
 
 <header class="topbar" id="topbar">
@@ -79,8 +82,15 @@
 <div class="nav-toolbar">
   <div class="nav-buttons">
     <button id="prevTop" class="nav-btn">← मागे</button>
-    <button id="shareBtn" class="nav-btn" type="button">शेअर करा</button>
-    <button id="copyAllBtn" class="nav-btn" type="button">क्लिपबोर्डवर नक्कल करा</button>
+    <div class="more-actions-wrap">
+      <button id="moreActionsToggle" class="nav-btn more-actions-toggle" type="button" aria-expanded="false" aria-controls="moreActionsMenu">अधिक ▾</button>
+      <div id="moreActionsMenu" class="more-actions-menu hidden">
+        <button id="shareBtn" type="button">दुवा पाठवा</button>
+        <button id="copyAllBtn" type="button">क्लिपबोर्डवर नक्कल करा</button>
+      </div>
+    </div>
+    <button id="headerInstallButton" class="nav-btn install-nav-btn" type="button">⬇ ॲप</button>
+    <button id="togglePadaBtn" class="nav-btn">पदपाठ: बंद</button>
     <button id="nextTop" class="nav-btn">पुढे →</button>
   </div>
 
@@ -92,8 +102,6 @@
 
 </div>
 <div class="options-toolbar">
-  <button id="moreActionsToggle" class="more-actions-toggle compact-action-toggle" type="button" aria-expanded="false">अधिक ▾</button>
-  <button id="togglePadaBtn" type="button">पदपाठ: बंद</button>
 
   <div class="jump-navigation-section">
     <span id="navigationTogglePlaceholder" aria-hidden="true"></span>
@@ -208,59 +216,49 @@
   </aside>
 
   <script>
-  // PWA install suggestion: use the native prompt where supported and
-  // provide browser-specific instructions on platforms that require manual install.
+  // PWA install suggestion and a persistent entry point in Reader Settings.
   (() => {
     const promptEl = document.getElementById('pwaInstallPrompt');
     const installButton = document.getElementById('pwaInstallButton');
+    const settingsInstallButton = document.getElementById('settingsInstallButton');
+    const headerInstallButton = document.getElementById('headerInstallButton');
     const helpEl = document.getElementById('pwaInstallHelp');
     const descriptionEl = document.getElementById('pwaInstallDescription');
     const closeButton = document.getElementById('pwaInstallClose');
     const laterButton = document.getElementById('pwaInstallLater');
     if (!promptEl || !installButton) return;
 
-    const DISMISS_KEY = 'rigveda-pwa-install-dismissed-until';
-    const DISMISS_DAYS = 30;
+    const SESSION_DISMISS_KEY = 'rigveda-pwa-install-dismissed-this-session';
     let deferredInstallPrompt = null;
     let isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
+    if (isStandalone && settingsInstallButton) settingsInstallButton.hidden = true;
+    if (isStandalone && headerInstallButton) headerInstallButton.hidden = true;
 
     const wasDismissed = () => {
-      try { return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now(); }
+      try { return sessionStorage.getItem(SESSION_DISMISS_KEY) === '1'; }
       catch (_) { return false; }
     };
     const dismiss = () => {
       promptEl.hidden = true;
-      try { localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 86400000)); }
+      try { sessionStorage.setItem(SESSION_DISMISS_KEY, '1'); }
       catch (_) { /* Storage may be unavailable; the prompt still closes. */ }
     };
     const showPrompt = () => {
       if (!isStandalone && !wasDismissed()) promptEl.hidden = false;
     };
 
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      installButton.textContent = 'Install app';
-      helpEl.hidden = true;
-      showPrompt();
-    });
-
-    window.addEventListener('appinstalled', () => {
-      isStandalone = true;
-      promptEl.hidden = true;
-      deferredInstallPrompt = null;
-    });
-
-    installButton.addEventListener('click', async () => {
+    const installOrExplain = async () => {
+      if (isStandalone) return;
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice && choice.outcome === 'accepted') promptEl.hidden = true;
-        else dismiss();
+        if (choice && choice.outcome === 'accepted') {
+          promptEl.hidden = true;
+        }
         return;
       }
 
@@ -271,13 +269,32 @@
         helpEl.textContent = 'Open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.';
       }
       descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
-      installButton.textContent = 'Got it';
-      installButton.addEventListener('click', dismiss, { once: true });
+      promptEl.hidden = false;
+    };
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      helpEl.hidden = true;
+      showPrompt();
     });
 
+    window.addEventListener('appinstalled', () => {
+      isStandalone = true;
+      promptEl.hidden = true;
+      deferredInstallPrompt = null;
+      if (settingsInstallButton) settingsInstallButton.hidden = true;
+      if (headerInstallButton) headerInstallButton.hidden = true;
+    });
+
+    installButton.addEventListener('click', installOrExplain);
+    if (settingsInstallButton) settingsInstallButton.addEventListener('click', installOrExplain);
+    if (headerInstallButton) headerInstallButton.addEventListener('click', installOrExplain);
     closeButton.addEventListener('click', dismiss);
     laterButton.addEventListener('click', dismiss);
 
+    // The custom suggestion also works on browsers that don't emit
+    // beforeinstallprompt (including iOS Safari and some in-app browsers).
     if (!isStandalone && !wasDismissed()) {
       window.setTimeout(showPrompt, 5000);
     }
