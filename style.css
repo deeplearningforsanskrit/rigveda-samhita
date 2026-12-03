@@ -1619,3 +1619,143 @@ body {
     font-size: 16px;
   }
 }
+
+
+/* Compact mobile reader header: group related actions instead of stacking
+   each toolbar into its own full-width row. */
+@media (max-width: 600px) {
+  .topbar .search-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    padding: 7px 0 5px;
+  }
+
+  .topbar .search-toolbar input {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+
+  .topbar .search-toolbar #filterBtn,
+  .topbar .search-toolbar .more-actions-toggle {
+    min-height: 42px;
+    padding: 7px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .topbar .search-toolbar .more-actions-toggle {
+    display: inline-flex;
+    margin: 0;
+  }
+
+  .topbar .search-toolbar .search-close-btn {
+    display: none;
+    width: 36px;
+    min-width: 36px;
+    min-height: 42px;
+    padding: 0;
+  }
+
+  body.search-active .topbar .search-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  body.search-active .topbar .search-toolbar .more-actions-toggle {
+    display: none;
+  }
+
+  body.search-active .topbar .search-toolbar .search-close-btn {
+    display: inline-flex;
+  }
+
+  .topbar .nav-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 3px 0 5px;
+  }
+
+  .topbar .nav-toolbar .page-info {
+    display: none;
+  }
+
+  .topbar .auto-scroll-toolbar {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .topbar .auto-scroll-toolbar label {
+    display: none;
+  }
+
+  .topbar .auto-scroll-toolbar button,
+  .topbar .auto-scroll-toolbar select {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .topbar .options-toolbar {
+    margin: 0;
+    padding: 3px 0 5px;
+  }
+
+  .topbar .script-selector {
+    gap: 6px 8px;
+    padding: 2px 0;
+    margin: 0;
+  }
+
+  .topbar .script-selector label {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .topbar .script-selector select {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .topbar #status {
+    margin: 3px 0 0;
+    padding: 0 0 5px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .topbar .header-attribution {
+    margin: 4px 0 6px;
+    padding-top: 5px;
+    gap: 4px 12px;
+    font-size: 10px;
+  }
+
+  .topbar .nav-toolbar.show-actions .nav-buttons {
+    position: absolute;
+    top: 52px;
+    right: 10px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(320px, calc(100vw - 20px));
+    padding: 8px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #0b1220;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+}
