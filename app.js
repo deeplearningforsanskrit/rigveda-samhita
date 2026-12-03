@@ -1307,9 +1307,8 @@ function syncCurrentPageFromScroll() {
   syncHeaderFieldsFromCurrentPage();
   updatePageInfo();
   updatePagerButtons();
-  setStatus(
-    `\n${page.items.length} mantras · Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`
-  );
+  // Keep the header status line reserved for contextual search feedback.
+  setStatus("");
 }
 
 let scrollTicking = false;
@@ -1337,9 +1336,8 @@ function renderBrowseMode(targetRef = null) {
   enablePagerButtons();
   updatePagerButtons();
 
-  setStatus(
-    `\n${page.items.length} mantras · Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`
-  );
+  // Keep the header status line reserved for contextual search feedback.
+  setStatus("");
 
   root.innerHTML = "";
   INFINITE_SCROLL_ACTIVE = true;
@@ -1368,7 +1366,6 @@ function renderSearchMode(rawQuery, mode, results) {
   } else if (mode === "fuzzy") {
     modeLabel = "Search results (Fuzzy match)";
   }
-  setStatus(`Found ${results.length} result${results.length === 1 ? "" : "s"} for "${rawQuery}"`);
   updatePageInfo(modeLabel);
 
   disablePagerButtons();
@@ -1386,6 +1383,7 @@ function renderSearchMode(rawQuery, mode, results) {
   if (activeFilters > 0) {
     statusText += ` [${activeFilters} filter${activeFilters === 1 ? "" : "s"} applied]`;
   }
+  setStatus(statusText);
 
   root.innerHTML = "";
 
