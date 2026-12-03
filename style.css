@@ -2358,18 +2358,23 @@ body {
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  /* Shared viewport-level layer for floating menus. */
+  /* Shared viewport-level layer for reusable floating menus/panels. */
   .floating-overlay-backdrop {
     position: fixed;
     inset: 0;
     z-index: 2999;
     background: rgba(0, 0, 0, 0.18);
   }
-  .more-actions-menu.floating-overlay-panel {
+  .floating-overlay-panel {
     position: fixed;
     left: 12px;
     right: 12px;
     z-index: 3000;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .more-actions-menu.floating-overlay-panel {
     display: flex;
     flex-direction: row;
     align-items: stretch;
