@@ -2358,9 +2358,14 @@ body {
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  /* On phones, render More as a full-width horizontal overlay. Move it
-     to body while open so the fixed header's scroll container cannot clip it. */
-  .more-actions-menu.mobile-overlay {
+  /* Shared viewport-level layer for floating menus. */
+  .floating-overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2999;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .more-actions-menu.floating-overlay-panel {
     position: fixed;
     left: 12px;
     right: 12px;
@@ -2375,7 +2380,7 @@ body {
     padding: 8px;
     border-radius: 10px;
   }
-  .more-actions-menu.mobile-overlay button {
+  .more-actions-menu.floating-overlay-panel button {
     flex: 1 1 0;
     width: 50%;
     min-width: 0;
