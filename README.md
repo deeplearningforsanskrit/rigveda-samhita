@@ -60,6 +60,62 @@ Keep production release versions separate from pull-request preview identifiers.
 
 The PR preview deployment URL currently follows the pattern `/pr-preview/pr-<PR number>/`. Keep that deployment identifier independent of the production release version.
 
+
+---
+
+## Development Roadmap (v1.9.0)
+
+Version **1.8.x** is reserved for bug fixes and small, low-risk improvements. The larger performance, architecture, and reading-experience initiative begins with **v1.9.0**. Implement it as small, independently testable pull requests; do not combine the entire roadmap into one change.
+
+### Roadmap
+
+1. **PR 1 — Data loading optimisation**
+   - Precache the Devanāgarī dataset as the default dataset.
+   - Fetch Kannada and Telugu datasets only when the user selects those scripts.
+   - Let the Service Worker cache alternate datasets on first successful fetch so they remain available offline afterwards.
+   - Verify repeat script switches use the cached response and do not download the same dataset again.
+   - Preserve the existing reader, search, transliteration, and script-switching behaviour.
+
+2. **PR 2 — Dataset deduplication investigation**
+   - Test whether Kannada and Telugu can be generated deterministically from Devanāgarī.
+   - Compare every converted verse against the existing datasets, including all Vedic accent marks and special characters.
+   - Do not remove either dataset unless the comparison is fully successful and reviewed.
+
+3. **PR 3 — Search performance investigation and optimisation**
+   - Measure current indexing and search performance before changing implementation.
+   - Evaluate moving index construction and fuzzy matching into a Web Worker.
+   - Consider a length-difference prefilter and Pada Pāṭha indexing.
+   - Preserve existing search ranking and matching behaviour unless regression tests demonstrate that a change is correct. Search accuracy takes priority over speed; performance changes are not a reason to alter ranking.
+
+4. **PR 4 — Code architecture and automated tests**
+   - Split the application into focused ES modules (data, search, i18n, and UI).
+   - Add Node unit tests for pure functions and Playwright smoke tests for each UI language.
+   - Include regression cases for Vedic accents, transliteration, references, Khandas, and existing search behaviour.
+
+5. **PR 5 — Reading experience**
+   - Remember the last-read location and scroll position, and offer a Continue Reading action.
+   - Add font-size and light/dark/sepia controls.
+   - Improve auto-scroll with a slider, tap-to-pause, and Wake Lock where supported, with graceful fallback.
+
+6. **PR 6 — Search and navigation UX**
+   - Show result counts, contextual snippets, highlighted matches, and the match mode (exact, compact, or fuzzy).
+   - Add recent jumps and type-ahead navigation with Enter-to-submit.
+   - Explain informational badges with accessible tap-to-explain help.
+   - Improve copy output to include the reference and a link, and announce copy feedback accessibly.
+
+### Cross-PR requirements
+
+- Preserve offline functionality. A dataset becomes available offline after it has been successfully downloaded and cached; do not imply that an unselected, never-downloaded script is available offline.
+- Avoid repeat downloads when a resource is already cached.
+- Preserve saved user preferences across app restarts.
+- Test on mobile browsers and the installed mobile PWA, as well as desktop.
+- Record before/after measurements when making performance changes.
+- Keep PRs focused, independently reviewable, and independently testable. Do not merge until the relevant regression and offline checks pass.
+
+### Search stability policy
+
+Search is a critical feature. Do not change matching rules, ranking, transliteration, or result ordering as part of general performance work. First establish a baseline and regression tests; then make narrowly scoped changes only when their correctness is demonstrated.
+
 ---
 
 ## Pushing an Update
