@@ -94,6 +94,9 @@ function applyUiLanguage() {
   setText("filterMandalaLabel", t.mandalaLabel + ":");
   setText("clearFiltersBtn", t.clear);
   setText("applyFiltersBtn", t.apply);
+  setText("jumpModeRik", t.rikMode);
+  setText("jumpModeAshtaka", t.ashtakaMode.replace(/\/वर्ग$/, ""));
+  syncJumpModeTabs();
   const jumpModeSelect = document.getElementById("jumpMode");
   if (jumpModeSelect) {
     jumpModeSelect.querySelector('option[value="rik"]').textContent = t.rikMode;
@@ -937,11 +940,33 @@ if (shareBtn) {
     });
   }
 
+  const jumpModeRik = document.getElementById("jumpModeRik");
+  const jumpModeAshtaka = document.getElementById("jumpModeAshtaka");
+  const syncJumpModeTabs = () => {
+    const currentMode = document.getElementById("jumpMode")?.value || "rik";
+    [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
+      if (!button) return;
+      const selected = currentMode === mode;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-selected", String(selected));
+    });
+  };
+  [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const select = document.getElementById("jumpMode");
+      if (!select || select.value === mode) return;
+      select.value = mode;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+
   const jumpMode = document.getElementById("jumpMode");
   if (jumpMode) {
     jumpMode.addEventListener("change", () => {
       updateJumpModeUI();
       syncHeaderFieldsFromCurrentPage();
+      syncJumpModeTabs();
     });
   }
 
