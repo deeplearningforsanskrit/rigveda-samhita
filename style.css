@@ -1841,17 +1841,42 @@ body {
 @media (max-width: 600px) {
   .jump-navigation-panel:not(.hidden) {
     position: fixed;
-    top: calc(var(--reader-header-height) + 8px);
+    top: var(--mobile-navigation-panel-top, calc(var(--reader-header-height) + 58px));
     left: 12px;
     right: 12px;
     width: auto !important;
     max-width: none;
-    max-height: calc(100dvh - var(--reader-header-height) - 20px);
+    max-height: calc(100dvh - var(--mobile-navigation-panel-top, calc(var(--reader-header-height) + 58px)) - 12px);
     overflow-y: auto;
     overscroll-behavior: contain;
     z-index: 1002;
     box-sizing: border-box;
     margin: 0;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+
+/* Keep the search field and filters visible while mobile navigation is open.
+   The close control is part of the overlay so it is always reachable. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    padding-top: 38px;
+  }
+
+  .navigation-panel-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 30px;
+    min-width: 30px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    background: #1e293b;
+    color: #f8fafc;
+    font: 22px/1 sans-serif;
+    cursor: pointer;
   }
 }
