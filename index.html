@@ -221,6 +221,7 @@
     const promptEl = document.getElementById('pwaInstallPrompt');
     const installButton = document.getElementById('pwaInstallButton');
     const settingsInstallButton = document.getElementById('settingsInstallButton');
+    const headerInstallButton = document.getElementById('headerInstallButton');
     const helpEl = document.getElementById('pwaInstallHelp');
     const descriptionEl = document.getElementById('pwaInstallDescription');
     const closeButton = document.getElementById('pwaInstallClose');
@@ -234,6 +235,7 @@
     let isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
     if (isStandalone && settingsInstallButton) settingsInstallButton.hidden = true;
+    if (isStandalone && headerInstallButton) headerInstallButton.hidden = true;
 
     const wasDismissed = () => {
       try { return sessionStorage.getItem(SESSION_DISMISS_KEY) === '1'; }
@@ -275,6 +277,7 @@
       deferredInstallPrompt = event;
       installButton.textContent = 'Install app';
       if (settingsInstallButton) settingsInstallButton.textContent = 'Install app';
+      if (headerInstallButton) headerInstallButton.textContent = 'Install app';
       helpEl.hidden = true;
       showPrompt();
     });
@@ -284,10 +287,12 @@
       promptEl.hidden = true;
       deferredInstallPrompt = null;
       if (settingsInstallButton) settingsInstallButton.hidden = true;
+      if (headerInstallButton) headerInstallButton.hidden = true;
     });
 
     installButton.addEventListener('click', installOrExplain);
     if (settingsInstallButton) settingsInstallButton.addEventListener('click', installOrExplain);
+    if (headerInstallButton) headerInstallButton.addEventListener('click', installOrExplain);
     closeButton.addEventListener('click', dismiss);
     laterButton.addEventListener('click', dismiss);
 
