@@ -82,8 +82,15 @@
 <div class="nav-toolbar">
   <div class="nav-buttons">
     <button id="prevTop" class="nav-btn">← मागे</button>
-    <button id="shareBtn" class="nav-btn" type="button">शेअर करा</button>
-    <button id="copyAllBtn" class="nav-btn" type="button">क्लिपबोर्डवर नक्कल करा</button>
+    <div class="more-actions-wrap">
+      <button id="moreActionsToggle" class="nav-btn more-actions-toggle" type="button" aria-expanded="false" aria-controls="moreActionsMenu">अधिक ▾</button>
+      <div id="moreActionsMenu" class="more-actions-menu hidden">
+        <button id="shareBtn" type="button">दुवा पाठवा</button>
+        <button id="copyAllBtn" type="button">क्लिपबोर्डवर नक्कल करा</button>
+      </div>
+    </div>
+    <button id="headerInstallButton" class="nav-btn install-nav-btn" type="button">Install app</button>
+    <button id="togglePadaBtn" class="nav-btn">पदपाठ: बंद</button>
     <button id="nextTop" class="nav-btn">पुढे →</button>
   </div>
 
@@ -95,8 +102,6 @@
 
 </div>
 <div class="options-toolbar">
-  <button id="moreActionsToggle" class="more-actions-toggle compact-action-toggle" type="button" aria-expanded="false">अधिक ▾</button>
-  <button id="togglePadaBtn" type="button">पदपाठ: बंद</button>
 
   <div class="jump-navigation-section">
     <span id="navigationTogglePlaceholder" aria-hidden="true"></span>
