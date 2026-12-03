@@ -14,7 +14,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", installApp: "अॅप स्थापित करा", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
+    settings: "सेटिंग्ज", installApp: "ॲप स्थापित करा", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
