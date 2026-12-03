@@ -14,7 +14,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
+    settings: "सेटिंग्ज", installApp: "अॅप स्थापित करा", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
@@ -25,7 +25,7 @@ const UI_TRANSLATIONS = {
     copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा"
   },
   en: {
-    settings: "Settings", scrollInterval: "Time per richa:", seconds: "seconds",
+    settings: "Settings", installApp: "Install app", scrollInterval: "Time per richa:", seconds: "seconds",
     language: "Language:", more: "More", previous: "← Previous", next: "Next →",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
@@ -36,7 +36,7 @@ const UI_TRANSLATIONS = {
     copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
+    settings: "సెట్టింగ్‌లు", installApp: "యాప్‌ను ఇన్‌స్టాల్ చేయండి", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
     language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
@@ -47,7 +47,7 @@ const UI_TRANSLATIONS = {
     copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "ಆ್ಯಪ್ ಸ್ಥಾಪಿಸಿ", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
     language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
@@ -80,6 +80,8 @@ function applyUiLanguage() {
     if (element) element.textContent = value;
   };
   setText("moreActionsToggle", t.more + " ▾");
+  setText("headerInstallButton", t.installApp);
+  setText("settingsInstallButton", t.installApp);
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
   setText("autoScrollIntervalLabel", t.scrollInterval);
