@@ -2259,3 +2259,25 @@ body {
 #pageInfo {
   display: none !important;
 }
+
+
+/* Keep Settings anchored to the pinned title row, not the page's
+   initial containing block. The previous absolute positioning placed
+   top: 100% below the viewport, making the panel appear not to open. */
+.reader-settings-panel {
+  position: fixed;
+  top: calc(var(--reader-header-height, 64px) + 8px);
+  left: 10px;
+  z-index: 1602;
+  max-height: calc(100vh - var(--reader-header-height, 64px) - 20px);
+  max-height: calc(100dvh - var(--reader-header-height, 64px) - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 600px) {
+  .reader-settings-panel {
+    left: 8px;
+    width: min(320px, calc(100vw - 24px));
+  }
+}
