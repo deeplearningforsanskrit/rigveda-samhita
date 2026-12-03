@@ -2053,3 +2053,10 @@ body {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
   }
 }
+
+
+@media (max-width: 600px) {
+  .topbar .search-toolbar #moreActionsTogglePlaceholder {
+    display: none;
+  }
+}
