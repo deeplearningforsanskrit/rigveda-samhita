@@ -5,7 +5,10 @@ let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scr
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = false;
-let CURRENT_SCRIPT = "devanagari";
+const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
+let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
+  ? SAVED_SCRIPT
+  : "devanagari";
 
 let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
@@ -772,6 +775,18 @@ function bindEvents() {
   }
   applyUiLanguage();
 
+  // Keep the reader's auto-scroll interval across visits on this browser.
+  const autoScrollInterval = document.getElementById("autoScrollInterval");
+  if (autoScrollInterval) {
+    const savedInterval = localStorage.getItem("rigvedaScrollInterval");
+    if (savedInterval && Array.from(autoScrollInterval.options).some(option => option.value === savedInterval)) {
+      autoScrollInterval.value = savedInterval;
+    }
+    autoScrollInterval.addEventListener("change", () => {
+      localStorage.setItem("rigvedaScrollInterval", autoScrollInterval.value);
+    });
+  }
+
   const settingsToggle = document.getElementById("settingsToggle");
   const settingsPanel = document.getElementById("readerSettingsPanel");
   const settingsClose = document.getElementById("settingsClose");
@@ -792,6 +807,8 @@ function bindEvents() {
   const scriptSelect = document.getElementById("scriptSelect");
 
 if (scriptSelect) {
+  // Restore the previously selected script when the reader is reopened.
+  scriptSelect.value = CURRENT_SCRIPT;
   scriptSelect.addEventListener("change", async (e) => {
     const newScript = e.target.value;
 
