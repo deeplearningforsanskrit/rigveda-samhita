@@ -850,18 +850,35 @@ if (shareBtn) {
   const moreActionsToggle = document.getElementById("moreActionsToggle");
   const moreActionsMenu = document.getElementById("moreActionsMenu");
   if (moreActionsToggle && moreActionsMenu) {
+    const moreActionsHome = moreActionsMenu.parentElement;
+    const moreActionsNextSibling = moreActionsMenu.nextSibling;
+    const mobileMoreActions = window.matchMedia("(max-width: 600px)");
     const closeMoreActions = () => {
       moreActionsMenu.classList.add("hidden");
+      moreActionsMenu.classList.remove("mobile-overlay");
+      moreActionsMenu.style.removeProperty("top");
+      if (moreActionsMenu.parentElement !== moreActionsHome) {
+        moreActionsHome.insertBefore(moreActionsMenu, moreActionsNextSibling);
+      }
       moreActionsToggle.setAttribute("aria-expanded", "false");
       moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + " ▾";
     };
     moreActionsToggle.addEventListener("click", (event) => {
       event.stopPropagation();
       const expanded = moreActionsMenu.classList.contains("hidden");
+      if (expanded && mobileMoreActions.matches) {
+        const toggleRect = moreActionsToggle.getBoundingClientRect();
+        document.body.appendChild(moreActionsMenu);
+        moreActionsMenu.classList.add("mobile-overlay");
+        moreActionsMenu.style.top = `${Math.min(toggleRect.bottom + 6, window.innerHeight - 70)}px`;
+      } else if (!expanded) {
+        closeMoreActions();
+      }
       moreActionsMenu.classList.toggle("hidden", !expanded);
       moreActionsToggle.setAttribute("aria-expanded", String(expanded));
       moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + (expanded ? " ▴" : " ▾");
     });
+    mobileMoreActions.addEventListener("change", closeMoreActions);
     document.addEventListener("click", (event) => {
       if (!moreActionsMenu.contains(event.target) && !moreActionsToggle.contains(event.target)) closeMoreActions();
     });
