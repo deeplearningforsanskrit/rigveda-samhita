@@ -828,43 +828,43 @@ if (shareBtn) {
 }
   const search = document.getElementById("search");
 
-  // On mobile, promote navigation to the primary search-row action and
-  // move secondary actions beside Pada Patha. Restore original positions on desktop.
+  // Keep the navigation control in the search row on narrow screens.
   const responsiveNavigationToggle = document.getElementById("navigationToggle");
-  const responsiveMoreToggle = document.getElementById("moreActionsToggle");
   const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
   const moreTogglePlaceholder = document.getElementById("moreActionsTogglePlaceholder");
-  const padaToggleForLayout = document.getElementById("togglePadaBtn");
-  const optionsToolbarForLayout = document.querySelector(".options-toolbar");
-  const searchToolbarForLayout = document.querySelector(".search-toolbar");
   const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
   const syncMobileHeaderLayout = () => {
     if (mobileHeaderLayout.matches) {
       if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
         moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
       }
-      if (responsiveMoreToggle && optionsToolbarForLayout && padaToggleForLayout) {
-        optionsToolbarForLayout.insertBefore(responsiveMoreToggle, padaToggleForLayout);
-      }
-    } else {
-      if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
-        navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
-      }
-      if (responsiveMoreToggle && moreTogglePlaceholder?.parentNode) {
-        moreTogglePlaceholder.parentNode.insertBefore(responsiveMoreToggle, moreTogglePlaceholder.nextSibling);
-      }
+    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
+      navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
     }
   };
   syncMobileHeaderLayout();
   mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
 
   const moreActionsToggle = document.getElementById("moreActionsToggle");
-  const navToolbar = document.querySelector(".nav-toolbar");
-  if (moreActionsToggle && navToolbar) {
-    moreActionsToggle.addEventListener("click", () => {
-      const expanded = navToolbar.classList.toggle("show-actions");
+  const moreActionsMenu = document.getElementById("moreActionsMenu");
+  if (moreActionsToggle && moreActionsMenu) {
+    const closeMoreActions = () => {
+      moreActionsMenu.classList.add("hidden");
+      moreActionsToggle.setAttribute("aria-expanded", "false");
+      moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + " ▾";
+    };
+    moreActionsToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const expanded = moreActionsMenu.classList.contains("hidden");
+      moreActionsMenu.classList.toggle("hidden", !expanded);
       moreActionsToggle.setAttribute("aria-expanded", String(expanded));
       moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + (expanded ? " ▴" : " ▾");
+    });
+    document.addEventListener("click", (event) => {
+      if (!moreActionsMenu.contains(event.target) && !moreActionsToggle.contains(event.target)) closeMoreActions();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMoreActions();
     });
   }
 
