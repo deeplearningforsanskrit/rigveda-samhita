@@ -865,6 +865,11 @@ if (shareBtn) {
       setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
     });
   }
+  const navigationPanelClose = document.getElementById("navigationPanelClose");
+  if (navigationPanelClose && navigationToggle) {
+    navigationPanelClose.addEventListener("click", () => navigationToggle.click());
+  }
+
   if (navigationToggle && jumpNavigationPanel) {
     navigationToggle.addEventListener("click", () => {
       const isExpanded = navigationToggle.getAttribute("aria-expanded") === "true";
@@ -875,10 +880,28 @@ if (shareBtn) {
       if (label) label.textContent = toggleLabel;
       navigationToggle.setAttribute("aria-label", toggleLabel);
       jumpNavigationPanel.classList.toggle("hidden", isExpanded);
-      // On mobile the panel is fixed over the reader, so reserving header
-      // space would unnecessarily shift the mantra content. Desktop keeps
-      // the original inline expansion and header-space calculation.
-      if (!window.matchMedia("(max-width: 600px)").matches) {
+      const isMobileNavigation = window.matchMedia("(max-width: 600px)").matches;
+      if (!isExpanded && isMobileNavigation) {
+        // Anchor the overlay below the live search toolbar, leaving the
+        // search field and filter controls accessible while navigating.
+        const searchToolbar = topbar?.querySelector(".search-toolbar");
+        const searchBottom = searchToolbar?.getBoundingClientRect().bottom;
+        const headerHeight = parseFloat(
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--reader-header-height")
+        ) || 0;
+        const panelTop = Math.max(
+          headerHeight + 8,
+          (Number.isFinite(searchBottom) ? searchBottom : headerHeight + 50) + 8
+        );
+        document.documentElement.style.setProperty(
+          "--mobile-navigation-panel-top",
+          `${panelTop}px`
+        );
+      }
+      // On mobile the panel floats below search and does not reserve header
+      // space. Desktop keeps the original inline expansion behaviour.
+      if (!isMobileNavigation) {
         requestAnimationFrame(syncExpandedHeaderSpace);
       }
     });
