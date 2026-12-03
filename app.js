@@ -875,7 +875,12 @@ if (shareBtn) {
       if (label) label.textContent = toggleLabel;
       navigationToggle.setAttribute("aria-label", toggleLabel);
       jumpNavigationPanel.classList.toggle("hidden", isExpanded);
-      requestAnimationFrame(syncExpandedHeaderSpace);
+      // On mobile the panel is fixed over the reader, so reserving header
+      // space would unnecessarily shift the mantra content. Desktop keeps
+      // the original inline expansion and header-space calculation.
+      if (!window.matchMedia("(max-width: 600px)").matches) {
+        requestAnimationFrame(syncExpandedHeaderSpace);
+      }
     });
   }
 
