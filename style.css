@@ -1364,12 +1364,6 @@ body {
   .navigation-toggle { grid-column: 2; grid-row: 1; }
   .jump-navigation-panel { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
 
-  #togglePadaBtn {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-  }
-
   .jump-controls {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1458,17 +1452,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  #togglePadaBtn {
-    justify-self: start;
-    width: fit-content;
-    max-width: 100%;
-    min-height: 36px;
-    padding: 7px 12px;
-    font-size: 12px;
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-
   .jump-controls #jumpGo {
     grid-column: auto;
     justify-self: stretch;
