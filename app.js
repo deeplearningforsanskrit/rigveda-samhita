@@ -84,7 +84,7 @@ function applyUiLanguage() {
   const navigationToggle = document.getElementById("navigationToggle");
   if (navigationToggle) {
     const expanded = navigationToggle.getAttribute("aria-expanded") === "true";
-    const toggleLabel = expanded ? t.navigationCollapse : t.navigationExpand;
+    const toggleLabel = expanded ? t.navigationCollapse : t.go;
     setText("navigationToggleLabel", toggleLabel);
     navigationToggle.setAttribute("aria-label", toggleLabel);
   }
@@ -766,6 +766,36 @@ if (shareBtn) {
 }
   const search = document.getElementById("search");
 
+  // On mobile, promote navigation to the primary search-row action and
+  // move secondary actions beside Pada Patha. Restore original positions on desktop.
+  const responsiveNavigationToggle = document.getElementById("navigationToggle");
+  const responsiveMoreToggle = document.getElementById("moreActionsToggle");
+  const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
+  const moreTogglePlaceholder = document.getElementById("moreActionsTogglePlaceholder");
+  const padaToggleForLayout = document.getElementById("togglePadaBtn");
+  const optionsToolbarForLayout = document.querySelector(".options-toolbar");
+  const searchToolbarForLayout = document.querySelector(".search-toolbar");
+  const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
+  const syncMobileHeaderLayout = () => {
+    if (mobileHeaderLayout.matches) {
+      if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
+        moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
+      }
+      if (responsiveMoreToggle && optionsToolbarForLayout && padaToggleForLayout) {
+        optionsToolbarForLayout.insertBefore(responsiveMoreToggle, padaToggleForLayout);
+      }
+    } else {
+      if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
+        navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
+      }
+      if (responsiveMoreToggle && moreTogglePlaceholder?.parentNode) {
+        moreTogglePlaceholder.parentNode.insertBefore(responsiveMoreToggle, moreTogglePlaceholder.nextSibling);
+      }
+    }
+  };
+  syncMobileHeaderLayout();
+  mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
+
   const moreActionsToggle = document.getElementById("moreActionsToggle");
   const navToolbar = document.querySelector(".nav-toolbar");
   if (moreActionsToggle && navToolbar) {
@@ -875,7 +905,7 @@ if (shareBtn) {
       const isExpanded = navigationToggle.getAttribute("aria-expanded") === "true";
       navigationToggle.setAttribute("aria-expanded", String(!isExpanded));
       const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
-      const toggleLabel = isExpanded ? UI_TRANSLATIONS[language].navigationExpand : UI_TRANSLATIONS[language].navigationCollapse;
+      const toggleLabel = isExpanded ? UI_TRANSLATIONS[language].navigationCollapse : UI_TRANSLATIONS[language].go;
       const label = navigationToggle.querySelector("#navigationToggleLabel");
       if (label) label.textContent = toggleLabel;
       navigationToggle.setAttribute("aria-label", toggleLabel);
