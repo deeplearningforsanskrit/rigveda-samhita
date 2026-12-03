@@ -1834,3 +1834,24 @@ body {
     font-size: 13px;
   }
 }
+
+
+/* Mobile-only floating navigation panel: opening it must not change the
+   fixed header height or move the reader content. Desktop stays inline. */
+@media (max-width: 600px) {
+  .jump-navigation-panel:not(.hidden) {
+    position: fixed;
+    top: calc(var(--reader-header-height) + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto !important;
+    max-width: none;
+    max-height: calc(100dvh - var(--reader-header-height) - 20px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1002;
+    box-sizing: border-box;
+    margin: 0;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
