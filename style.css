@@ -2060,3 +2060,103 @@ body {
     display: none;
   }
 }
+
+
+/* Navigation panel: explicit mode tabs and a calm, consistent field grid. */
+.jump-mode-tabs {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.jump-mode-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #172033;
+  color: #cbd5e1;
+  font: 600 13px/1.25 sans-serif;
+  cursor: pointer;
+}
+.jump-mode-tab.active,
+.jump-mode-tab[aria-selected="true"] {
+  background: #334b6b;
+  border-color: #8ba7c9;
+  color: #fff;
+}
+.visually-hidden-mode-select {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.jump-navigation-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "first second"
+    "third go";
+  gap: 10px;
+  width: 100%;
+}
+.jump-navigation-fields #wrapperJump1 { grid-area: first; }
+.jump-navigation-fields #wrapperJump2 { grid-area: second; }
+.jump-navigation-fields #wrapperJump3 { grid-area: third; }
+.jump-navigation-fields #jumpGo { grid-area: go; align-self: end; }
+
+@media (max-width: 600px) {
+  .jump-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .jump-mode-tabs { gap: 7px; }
+  .jump-mode-tab {
+    min-height: 42px;
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  .jump-navigation-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "first second"
+      "third go";
+    gap: 10px;
+  }
+  .jump-navigation-fields .input-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+  }
+  .jump-navigation-fields .input-list-wrapper label {
+    min-height: 1.3em;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .jump-navigation-fields input,
+  .jump-navigation-fields #jumpGo {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .jump-navigation-fields #wrapperJump3.hidden { display: none !important; }
+  .jump-navigation-fields #jumpGo {
+    display: block;
+    align-self: end;
+    white-space: nowrap;
+  }
+}
