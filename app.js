@@ -764,6 +764,72 @@ function updateScriptFont() {
 
   document.body.classList.add(`script-${CURRENT_SCRIPT}`);
 }
+// Shared controller for small floating menus/popovers. On mobile it portals
+// the panel to body and adds a dismissible backdrop so header overflow cannot
+// clip it. Reuse this for future anchored floating menus.
+function createFloatingOverlayController({ trigger, panel, mediaQuery = "(max-width: 600px)" }) {
+  const mobile = window.matchMedia(mediaQuery);
+  const home = panel.parentNode;
+  const placeholder = document.createComment("floating-overlay-placeholder");
+  home.insertBefore(placeholder, panel);
+  let backdrop = null;
+
+  const positionPanel = () => {
+    if (!mobile.matches || panel.parentNode !== document.body) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelHeight = panel.getBoundingClientRect().height;
+    const below = triggerRect.bottom + 8;
+    const top = below + panelHeight <= window.innerHeight - 12
+      ? below
+      : Math.max(12, triggerRect.top - panelHeight - 8);
+    panel.style.top = `${top}px`;
+  };
+
+  const open = () => {
+    if (mobile.matches) {
+      backdrop = document.createElement("div");
+      backdrop.className = "floating-overlay-backdrop";
+      backdrop.addEventListener("click", close);
+      document.body.appendChild(backdrop);
+      document.body.appendChild(panel);
+      panel.classList.add("floating-overlay-panel");
+    }
+    panel.classList.remove("hidden");
+    trigger.setAttribute("aria-expanded", "true");
+    positionPanel();
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener("scroll", positionPanel, true);
+  };
+
+  const close = () => {
+    panel.classList.add("hidden");
+    panel.classList.remove("floating-overlay-panel");
+    panel.style.removeProperty("top");
+    if (placeholder.parentNode && panel.parentNode !== home) {
+      placeholder.parentNode.insertBefore(panel, placeholder.nextSibling);
+    }
+    if (backdrop) {
+      backdrop.remove();
+      backdrop = null;
+    }
+    trigger.setAttribute("aria-expanded", "false");
+    window.removeEventListener("resize", positionPanel);
+    window.removeEventListener("scroll", positionPanel, true);
+  };
+
+  const toggle = () => panel.classList.contains("hidden") ? open() : close();
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !panel.classList.contains("hidden")) close();
+  });
+  mobile.addEventListener("change", close);
+  document.addEventListener("click", event => {
+    if (!panel.classList.contains("hidden") &&
+        !panel.contains(event.target) && !trigger.contains(event.target)) close();
+  });
+
+  return { open, close, toggle };
+}
+
 function bindEvents() {
   setupFilterModal();
   const uiLanguageSelect = document.getElementById("uiLanguageSelect");
@@ -850,23 +916,22 @@ if (shareBtn) {
   const moreActionsToggle = document.getElementById("moreActionsToggle");
   const moreActionsMenu = document.getElementById("moreActionsMenu");
   if (moreActionsToggle && moreActionsMenu) {
+    const moreActionsOverlay = createFloatingOverlayController({
+      trigger: moreActionsToggle,
+      panel: moreActionsMenu
+    });
     const closeMoreActions = () => {
-      moreActionsMenu.classList.add("hidden");
-      moreActionsToggle.setAttribute("aria-expanded", "false");
+      moreActionsOverlay.close();
       moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + " ▾";
     };
-    moreActionsToggle.addEventListener("click", (event) => {
+    moreActionsToggle.addEventListener("click", event => {
       event.stopPropagation();
-      const expanded = moreActionsMenu.classList.contains("hidden");
-      moreActionsMenu.classList.toggle("hidden", !expanded);
-      moreActionsToggle.setAttribute("aria-expanded", String(expanded));
+      moreActionsOverlay.toggle();
+      const expanded = moreActionsToggle.getAttribute("aria-expanded") === "true";
       moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + (expanded ? " ▴" : " ▾");
     });
-    document.addEventListener("click", (event) => {
-      if (!moreActionsMenu.contains(event.target) && !moreActionsToggle.contains(event.target)) closeMoreActions();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMoreActions();
+    moreActionsMenu.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", closeMoreActions);
     });
   }
 
