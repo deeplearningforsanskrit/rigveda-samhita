@@ -275,9 +275,6 @@
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
-      installButton.textContent = 'Install app';
-      if (settingsInstallButton) settingsInstallButton.textContent = 'Install app';
-      if (headerInstallButton) headerInstallButton.textContent = 'Install app';
       helpEl.hidden = true;
       showPrompt();
     });
