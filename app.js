@@ -81,27 +81,6 @@ function applyUiLanguage() {
   if (selector && selector.value !== language) selector.value = language;
   setText("copyAllBtn", t.copy);
   setText("floatingJumpLabel", t.floatingJump);
-  const floatingJumpToggle = document.getElementById("floatingJumpToggle");
-  if (floatingJumpToggle && topbar && navigationToggle && jumpNavigationPanel) {
-    floatingJumpToggle.addEventListener("click", () => {
-      // Reopen the header and the existing jump panel without duplicating
-      // the navigation controls or changing their current mode/state.
-      if (topbar.classList.contains("collapsed")) {
-        topbar.classList.remove("collapsed");
-        headerToggle?.setAttribute("aria-label", "Hide header");
-      }
-      if (navigationToggle.getAttribute("aria-expanded") !== "true") {
-        navigationToggle.click();
-      } else {
-        requestAnimationFrame(syncExpandedHeaderSpace);
-      }
-      headerToggleLockUntil = Date.now() + 700;
-      lastHeaderScrollY = window.scrollY;
-      floatingJumpToggle.setAttribute("aria-expanded", "true");
-      setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
-    });
-  }
-
   const navigationToggle = document.getElementById("navigationToggle");
   if (navigationToggle) {
     const expanded = navigationToggle.getAttribute("aria-expanded") === "true";
@@ -866,6 +845,26 @@ if (shareBtn) {
 
   const navigationToggle = document.getElementById("navigationToggle");
   const jumpNavigationPanel = document.getElementById("jumpNavigationPanel");
+  const floatingJumpToggle = document.getElementById("floatingJumpToggle");
+  if (floatingJumpToggle && topbar && navigationToggle && jumpNavigationPanel) {
+    floatingJumpToggle.addEventListener("click", () => {
+      // Reopen the header and the existing jump panel without duplicating
+      // the navigation controls or changing their current mode/state.
+      if (topbar.classList.contains("collapsed")) {
+        topbar.classList.remove("collapsed");
+        headerToggle?.setAttribute("aria-label", "Hide header");
+      }
+      if (navigationToggle.getAttribute("aria-expanded") !== "true") {
+        navigationToggle.click();
+      } else {
+        requestAnimationFrame(syncExpandedHeaderSpace);
+      }
+      headerToggleLockUntil = Date.now() + 700;
+      lastHeaderScrollY = window.scrollY;
+      floatingJumpToggle.setAttribute("aria-expanded", "true");
+      setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
+    });
+  }
   if (navigationToggle && jumpNavigationPanel) {
     navigationToggle.addEventListener("click", () => {
       const isExpanded = navigationToggle.getAttribute("aria-expanded") === "true";
