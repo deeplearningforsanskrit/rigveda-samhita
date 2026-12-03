@@ -2285,3 +2285,97 @@ body {
   cursor: pointer;
 }
 .settings-install-row button:active { background: #a31515; }
+
+
+/* Unified reader action row: Back | More | Install | Padapatha | Next. */
+.nav-toolbar .nav-buttons {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.nav-buttons > .nav-btn,
+.nav-buttons > #togglePadaBtn,
+.nav-buttons > .more-actions-wrap {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.nav-buttons > .nav-btn,
+.nav-buttons > #togglePadaBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 7px;
+  font: 600 13px/1.2 sans-serif;
+  white-space: normal;
+  text-align: center;
+}
+.nav-buttons .more-actions-wrap {
+  position: relative;
+}
+.nav-buttons .more-actions-toggle {
+  display: flex !important;
+  height: 100%;
+  cursor: pointer;
+}
+.more-actions-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 1700;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: max-content;
+  min-width: 190px;
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 7px;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #0f172a;
+  box-shadow: 0 12px 28px rgba(0,0,0,.42);
+}
+.more-actions-menu.hidden { display: none !important; }
+.more-actions-menu button {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font: 500 13px/1.25 sans-serif;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.more-actions-menu button:hover { background: #334155; }
+.nav-buttons .install-nav-btn {
+  border-color: #8B0000;
+  background: #8B0000;
+  color: #fff;
+}
+.nav-buttons .install-nav-btn:hover { background: #a31515; }
+.nav-buttons #togglePadaBtn { margin: 0; }
+@media (max-width: 600px) {
+  .nav-toolbar .nav-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .nav-buttons > .nav-btn,
+  .nav-buttons > #togglePadaBtn {
+    min-height: 42px;
+    padding: 5px 2px;
+    border-radius: 7px;
+    font-size: clamp(9px, 2.8vw, 11px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .more-actions-menu {
+    left: 0;
+    min-width: 165px;
+  }
+}
