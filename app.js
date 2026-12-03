@@ -14,7 +14,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
+    settings: "सेटिंग्ज", installApp: "⬇ App", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
@@ -36,7 +36,7 @@ const UI_TRANSLATIONS = {
     copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
+    settings: "సెట్టింగ్‌లు", installApp: "⬇ App", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
     language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
@@ -47,7 +47,7 @@ const UI_TRANSLATIONS = {
     copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ App", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
     language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
