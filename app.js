@@ -56,6 +56,18 @@ const UI_TRANSLATIONS = {
   }
 };
 
+function syncJumpModeTabs() {
+  const currentMode = document.getElementById("jumpMode")?.value || "rik";
+  const jumpModeRik = document.getElementById("jumpModeRik");
+  const jumpModeAshtaka = document.getElementById("jumpModeAshtaka");
+  [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
+    if (!button) return;
+    const selected = currentMode === mode;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+}
+
 function applyUiLanguage() {
   const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
   CURRENT_UI_LANGUAGE = language;
@@ -972,15 +984,7 @@ if (shareBtn) {
 
   const jumpModeRik = document.getElementById("jumpModeRik");
   const jumpModeAshtaka = document.getElementById("jumpModeAshtaka");
-  const syncJumpModeTabs = () => {
-    const currentMode = document.getElementById("jumpMode")?.value || "rik";
-    [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
-      if (!button) return;
-      const selected = currentMode === mode;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-selected", String(selected));
-    });
-  };
+
   [[jumpModeRik, "rik"], [jumpModeAshtaka, "ashtaka"]].forEach(([button, mode]) => {
     if (!button) return;
     button.addEventListener("click", () => {
