@@ -228,6 +228,7 @@
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
+    if (isStandalone && settingsInstallButton) settingsInstallButton.hidden = true;
 
     const wasDismissed = () => {
       try { return sessionStorage.getItem(SESSION_DISMISS_KEY) === '1'; }
