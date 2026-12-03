@@ -967,7 +967,7 @@ if (shareBtn) {
       const isExpanded = navigationToggle.getAttribute("aria-expanded") === "true";
       navigationToggle.setAttribute("aria-expanded", String(!isExpanded));
       const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
-      const toggleLabel = isExpanded ? UI_TRANSLATIONS[language].navigationCollapse : UI_TRANSLATIONS[language].go;
+      const toggleLabel = UI_TRANSLATIONS[language].go;
       const label = navigationToggle.querySelector("#navigationToggleLabel");
       if (label) label.textContent = toggleLabel;
       navigationToggle.setAttribute("aria-label", toggleLabel);
@@ -1119,6 +1119,7 @@ function onJumpGo() {
       return;
     }
 
+    closeJumpNavigationPanel();
     openEntryInContext(entry.ref);
     return;
   }
@@ -1144,7 +1145,15 @@ function onJumpGo() {
     return;
   }
 
+  closeJumpNavigationPanel();
   openEntryInContext(entry.ref);
+}
+
+function closeJumpNavigationPanel() {
+  const navigationToggle = document.getElementById("navigationToggle");
+  if (navigationToggle?.getAttribute("aria-expanded") === "true") {
+    navigationToggle.click();
+  }
 }
 
 function buildRikKey(mandala, sukta, richa) {
