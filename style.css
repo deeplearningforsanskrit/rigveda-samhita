@@ -2265,3 +2265,23 @@ body {
 #pageInfo {
   display: none !important;
 }
+
+
+.settings-install-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
+}
+.settings-install-row button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #8B0000;
+  border-radius: 8px;
+  color: #fff;
+  background: #8B0000;
+  font: 600 13px sans-serif;
+  cursor: pointer;
+}
+.settings-install-row button:active { background: #a31515; }
