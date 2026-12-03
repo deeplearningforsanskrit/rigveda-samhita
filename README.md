@@ -48,15 +48,31 @@ rigveda-samhita/
 
 ---
 
+## Release and Preview Versioning
+
+Keep production release versions separate from pull-request preview identifiers. Preview builds are for testing and must never consume or change the production semantic-version sequence.
+
+- **Production releases:** use semantic versioning, such as `v1.8.0`. Update the app's displayed release version and release metadata only for an actual production release.
+- **Pull-request previews:** identify each preview by its PR number, using `preview-<PR number>` (for example, `preview-29`). Do not label a preview as `v1.8.0` or increment the production release version for preview-only changes.
+- **Cache isolation:** preview builds must use a distinct cache identifier, such as `rigveda-preview-29`, rather than the production cache identifier. This prevents a preview Service Worker/cache from interfering with the installed production PWA.
+- **Production cache:** for a production release, set `version.json` to a release-specific cache identifier, such as `rigveda-v1.8.0`.
+- **Before publishing:** verify that the displayed app version, `version.json`, and deployment target all describe the same build type (production release or PR preview).
+
+The PR preview deployment URL currently follows the pattern `/pr-preview/pr-<PR number>/`. Keep that deployment identifier independent of the production release version.
+
+---
+
 ## Pushing an Update
 
 To force all users to fetch fresh assets after a deployment:
 
-1. Edit `version.json` and increment the version string:
+1. Edit `version.json` and increment the production cache version for a production deployment, for example:
    ```json
-   { "cache_version": "rigveda-v5" }
+   { "cache_version": "rigveda-v1.8.0" }
    ```
 2. Commit and push. The next time a user opens the app while online, the old cache is deleted and all assets are re-fetched automatically.
+
+For PR previews, use the PR-specific cache identifier described in [Release and Preview Versioning](#release-and-preview-versioning), not the production release identifier.
 
 ---
 
