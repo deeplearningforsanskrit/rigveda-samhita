@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
   pull-requests: write
   pages: write
   id-token: write
@@ -74,6 +75,30 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
+      # A job rerun can leave the artifact from its previous attempt behind.
+      # deploy-pages requires exactly one artifact with this name per workflow run.
+      - name: Remove stale Pages artifacts from previous attempts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner,
+              repo,
+              run_id: context.runId,
+              per_page: 100
+            });
+            for (const artifact of data.artifacts) {
+              if (artifact.name === 'github-pages') {
+                core.info(`Deleting stale Pages artifact ${artifact.id} from this run`);
+                await github.rest.actions.deleteArtifact({
+                  owner,
+                  repo,
+                  artifact_id: artifact.id
+                });
+              }
+            }
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
