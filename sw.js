@@ -3,14 +3,14 @@
 // When online, the authoritative version is always fetched from version.json.
 const FALLBACK_CACHE_NAME = 'rigveda-v4';
 
+// Precache only the default Devanagari dataset. Alternate scripts are fetched
+// on demand by app.js; the fetch handler below caches them after first use.
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './style.css',
   './rigveda.json',
-  './rigveda_kannada.json',
-  './rigveda_telugu.json',
   './app.js',
   './version.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
