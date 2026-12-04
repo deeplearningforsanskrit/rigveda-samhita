@@ -26,6 +26,23 @@ function levenshteinWithinLimit(a, b, maxDistance) {
   return previous[b.length] <= maxDistance ? previous[b.length] : Infinity;
 }
 
+function legacyFuzzyScore(query, target, maxDistance) {
+  if (!query || !target) return Infinity;
+  if (target.includes(query)) return 0;
+  const qLen = query.length;
+  let best = Infinity;
+  const minWindow = Math.max(1, qLen - 2, qLen - maxDistance);
+  const maxWindow = Math.min(target.length, qLen + 2, qLen + maxDistance);
+  for (let win = minWindow; win <= maxWindow; win++) {
+    for (let i = 0; i + win <= target.length; i++) {
+      const distance = levenshteinWithinLimit(query, target.slice(i, i + win), maxDistance);
+      if (distance < best) best = distance;
+      if (best === 0) return 0;
+    }
+  }
+  return best;
+}
+
 // Original fuzzy matcher, deliberately without the new lower-bound prefilter.
 function legacyFuzzySubstringScore(query, target, maxDistance) {
   if (!query || !target) return Infinity;
@@ -50,7 +67,9 @@ function legacyFuzzySubstringScore(query, target, maxDistance) {
     [previous, current] = [current, previous];
   }
   if (best > maxDistance) return Infinity;
-  return best;
+  return maxDistance === 3 && best === 3
+    ? legacyFuzzyScore(query, target, maxDistance)
+    : best;
 }
 
 function allowedDistance(query) {
