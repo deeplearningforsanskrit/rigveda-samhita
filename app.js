@@ -2070,8 +2070,8 @@ function fuzzyScore(queryCompact, targetCompact, maxDistance) {
 
 function fuzzySubstringScore(queryCompact, targetCompact, maxDistance) {
   if (!queryCompact || !targetCompact) return Infinity;
-  // A substring cannot be longer than its target. This lower-bound check is
-undefined
+  // A substring cannot be longer than its target; this lower bound is safe.
+  if (targetCompact.length < queryCompact.length - maxDistance) return Infinity;
 
   // Match against any substring in one pass instead of recomputing each window.
   const limit = maxDistance + 1;
