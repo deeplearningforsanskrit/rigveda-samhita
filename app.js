@@ -1839,20 +1839,69 @@ function openEntryInContext(ref) {
 }
 
 function centerAndHighlight(ref) {
-  requestAnimationFrame(() => {
-    const el = document.querySelector(`[data-ref="${cssEscape(ref)}"]`);
+  const scrollTargetIntoView = () => {
+    // Match the attribute value directly rather than relying on selector
+    // escaping; mantra references contain punctuation such as dots.
+    const el = Array.from(document.querySelectorAll("#results .mantra[data-ref]"))
+      .find(card => card.getAttribute("data-ref") === String(ref));
     if (!el) return;
 
-    el.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
+    const stickyHeader = document.querySelector(".sticky-topbar-head");
+    const headerBottom = stickyHeader
+      ? stickyHeader.getBoundingClientRect().bottom
+      : 0;
+    const targetDocumentTop = el.getBoundingClientRect().top + window.scrollY;
+    const topGap = 14;
+
+    // Place the selected Richa immediately below the pinned title row.
+    // scrollIntoView({ block: "center" }) is unreliable here because the
+    // fixed header and expanding/collapsing controls change the viewport
+    // offset while navigation is taking place.
+    window.scrollTo({
+      top: Math.max(0, targetDocumentTop - headerBottom - topGap),
+      behavior: "auto"
     });
 
-    el.classList.add("highlight");
-    setTimeout(() => {
-      el.classList.remove("highlight");
-    }, 2500);
-  });
+    requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+
+      // Reconcile any final layout shift (e.g. the header finishing its
+      // collapse transition or a font becoming available).
+      const currentHeader = document.querySelector(".sticky-topbar-head");
+      const currentHeaderBottom = currentHeader
+        ? currentHeader.getBoundingClientRect().bottom
+        : 0;
+      const actualTop = el.getBoundingClientRect().top;
+      const correction = actualTop - currentHeaderBottom - topGap;
+      if (Math.abs(correction) > 2) {
+        window.scrollBy({ top: correction, behavior: "auto" });
+      }
+
+      el.classList.add("highlight");
+      setTimeout(() => {
+        el.classList.remove("highlight");
+      }, 2500);
+    });
+  };
+
+  // A search result can be selected while the expanded controls are open.
+  // Collapse them first and let their reserved document space settle before
+  // measuring the target; otherwise the ResizeObserver compensation can
+  // move the reader after the initial scroll.
+  if (topbar && !topbar.classList.contains("collapsed")) {
+    topbar.classList.add("collapsed");
+    headerToggle?.setAttribute("aria-label", "Show header");
+    headerToggleLockUntil = Date.now() + 500;
+    lastHeaderScrollY = window.scrollY;
+
+    window.setTimeout(() => {
+      syncExpandedHeaderSpace();
+      requestAnimationFrame(() => requestAnimationFrame(scrollTargetIntoView));
+    }, 350);
+    return;
+  }
+
+  requestAnimationFrame(() => requestAnimationFrame(scrollTargetIntoView));
 }
 
 function toScriptDigits(value) {
