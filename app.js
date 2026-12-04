@@ -158,6 +158,105 @@ let PAGE_INDEX = new Map();      // "6-64" -> pageIndex
 
 const MAX_RESULTS = 200;
 
+// Search performance diagnostics are opt-in: append ?perf=1 to a preview URL.
+const SEARCH_PERF_ENABLED = new URLSearchParams(window.location.search).has("perf");
+let searchWorker = null;
+let searchWorkerReady = null;
+let searchWorkerRequestId = 0;
+const searchWorkerPending = new Map();
+
+function logSearchPerf(label, details) {
+  if (SEARCH_PERF_ENABLED) console.info("[SearchPerf]", label, details);
+}
+
+function initializeSearchWorker() {
+  if (typeof Worker === "undefined") return;
+
+  if (searchWorker) searchWorker.terminate();
+  searchWorker = null;
+  searchWorkerReady = null;
+  for (const pending of searchWorkerPending.values()) {
+    pending.reject(new Error("Search worker was restarted"));
+  }
+  searchWorkerPending.clear();
+
+  const startedAt = performance.now();
+  try {
+    const worker = new Worker("./search-worker.js");
+    searchWorker = worker;
+    searchWorkerReady = new Promise((resolve, reject) => {
+      worker.onmessage = (event) => {
+        const message = event.data || {};
+        if (message.type === "ready") {
+          logSearchPerf("worker index ready", {
+            entries: message.entryCount,
+            milliseconds: Number((performance.now() - startedAt).toFixed(2))
+          });
+          resolve(true);
+          return;
+        }
+        if (message.type === "result" || message.type === "error") {
+          const pending = searchWorkerPending.get(message.id);
+          if (!pending) return;
+          searchWorkerPending.delete(message.id);
+          if (message.type === "error") pending.reject(new Error(message.error || "Search worker failed"));
+          else pending.resolve(message.indexes || []);
+        }
+      };
+      worker.onerror = (event) => {
+        const error = new Error(event.message || "Search worker failed");
+        reject(error);
+        for (const pending of searchWorkerPending.values()) pending.reject(error);
+        searchWorkerPending.clear();
+        worker.terminate();
+        if (searchWorker === worker) searchWorker = null;
+      };
+      worker.postMessage({
+        type: "init",
+        entries: ENTRIES.map((item) => ({
+          ref: item.ref,
+          compactLatinRef: item.compactLatinRef,
+          compactLatinText: item.compactLatinText
+        }))
+      });
+    });
+    // Attach a handler immediately; search falls back to the main thread if
+    // worker creation or initialization is unavailable.
+    searchWorkerReady.catch(() => {});
+  } catch (error) {
+    console.warn("[Search] Worker unavailable; using main-thread search:", error);
+    searchWorker = null;
+    searchWorkerReady = null;
+  }
+}
+
+async function runWorkerFuzzySearch(query, allowed) {
+  if (!searchWorker || !searchWorkerReady) return null;
+  await searchWorkerReady;
+  if (!searchWorker) return null;
+
+  const id = ++searchWorkerRequestId;
+  return new Promise((resolve, reject) => {
+    searchWorkerPending.set(id, { resolve, reject });
+    searchWorker.postMessage({ type: "search", id, query, allowed, maxResults: MAX_RESULTS });
+  });
+}
+
+function searchFuzzyEntriesOnMainThread(query, allowed) {
+  const candidates = [];
+  for (const item of ENTRIES) {
+    const refScore = fuzzySubstringScore(query, item.compactLatinRef, allowed);
+    const textScore = fuzzySubstringScore(query, item.compactLatinText, allowed);
+    const score = Math.min(refScore, textScore);
+    if (score <= allowed) candidates.push({ item, score });
+  }
+  candidates.sort((a, b) => {
+    if (a.score !== b.score) return a.score - b.score;
+    return a.item.ref.localeCompare(b.item.ref);
+  });
+  return candidates.slice(0, MAX_RESULTS).map((candidate) => candidate.item);
+}
+
 let CURRENT_FILTERS = {
   ashtaka: "",
   adhyaya: "",
@@ -342,9 +441,15 @@ async function loadData(script = CURRENT_SCRIPT) {
 }
 
 function applyLoadedData(data) {
+  const indexStartedAt = performance.now();
   ENTRIES = flattenFlatRigvedaData(data);
   SUKTA_PAGES = buildSuktaPages(ENTRIES);
   buildIndexes();
+  logSearchPerf("main-thread index built", {
+    entries: ENTRIES.length,
+    milliseconds: Number((performance.now() - indexStartedAt).toFixed(2))
+  });
+  initializeSearchWorker();
 
   if (SUKTA_PAGES.length === 0) {
     setStatus("No data found");
@@ -1248,7 +1353,7 @@ function padInt(value, width) {
   return String(Number(value)).padStart(width, "0");
 }
 
-function onSearchInput(e) {
+async function onSearchInput(e) {
   const rawQuery = e.target.value.trim();
 
   if (!rawQuery) {
@@ -1261,7 +1366,20 @@ function onSearchInput(e) {
 
   setStatus("Searching...");
 
-  const { mode, results } = searchEntries(rawQuery);
+  const searchStartedAt = performance.now();
+  const { mode, results, perf } = await searchEntries(rawQuery);
+  const currentQuery = document.getElementById("search")?.value.trim() || "";
+  if (currentQuery !== rawQuery) return;
+  logSearchPerf("query", {
+    queryLength: rawQuery.length,
+    mode,
+    results: results.length,
+    exactMs: Number((perf.exactMs || 0).toFixed(2)),
+    compactMs: Number((perf.compactMs || 0).toFixed(2)),
+    fuzzyMs: Number((perf.fuzzyMs || 0).toFixed(2)),
+    worker: Boolean(perf.worker),
+    totalMs: Number((performance.now() - searchStartedAt).toFixed(2))
+  });
   LAST_SEARCH_RESULTS = results;
   LAST_SEARCH_MODE = mode;
   LAST_SEARCH_QUERY = rawQuery;
@@ -1952,6 +2070,8 @@ function fuzzyScore(queryCompact, targetCompact, maxDistance) {
 
 function fuzzySubstringScore(queryCompact, targetCompact, maxDistance) {
   if (!queryCompact || !targetCompact) return Infinity;
+  // A substring cannot be longer than its target; this lower bound is safe.
+  if (targetCompact.length < queryCompact.length - maxDistance) return Infinity;
 
   // Match against any substring in one pass instead of recomputing each window.
   const limit = maxDistance + 1;
@@ -2019,7 +2139,7 @@ function sortByPosition(list) {
   list.sort((a, b) => a.pos - b.pos);
 }
 
-function searchEntries(rawQuery) {
+async function searchEntries(rawQuery) {
   const devQuery = toDevanagari(rawQuery);
   const q = normalizeForSearch(devQuery);
   const qCompact = compactForSearch(q);
@@ -2031,83 +2151,80 @@ function searchEntries(rawQuery) {
     : normalizeLatinQuery(rawQuery);
   const latinCompactQ = compactForSearch(latinQ);
 
-  const hasLatinQuery = latinQ.length > 0;
-  const hasLatinCompactQuery = latinCompactQ.length > 0;
-
   if (!rawQuery.trim()) {
-    return {
-      mode: "default",
-      results: [],
-    };
+    return { mode: "default", results: [], perf: {} };
   }
 
+  const exactStartedAt = performance.now();
   const exact = [];
   for (const item of ENTRIES) {
     const pos = matchPosition(item, q, latinQ, false);
     if (pos !== Infinity) exact.push({ item, pos });
   }
   sortByPosition(exact);
+  const exactMs = performance.now() - exactStartedAt;
 
   if (exact.length > 0) {
     return {
       mode: "exact",
       results: exact.slice(0, MAX_RESULTS).map((x) => x.item),
+      perf: { exactMs, compactMs: 0, fuzzyMs: 0, worker: false }
     };
   }
 
+  const compactStartedAt = performance.now();
   const compact = [];
   for (const item of ENTRIES) {
     const pos = matchPosition(item, qCompact, latinCompactQ, true);
     if (pos !== Infinity) compact.push({ item, pos });
   }
   sortByPosition(compact);
+  const compactMs = performance.now() - compactStartedAt;
 
   if (compact.length > 0) {
     return {
       mode: "compact",
       results: compact.slice(0, MAX_RESULTS).map((x) => x.item),
+      perf: { exactMs, compactMs, fuzzyMs: 0, worker: false }
     };
   }
 
-  const baseLen = hasLatinCompactQuery ? latinCompactQ.length : 0;
+  const baseLen = latinCompactQ.length;
   if (baseLen < 3) {
     return {
       mode: "fuzzy",
       results: [],
+      perf: { exactMs, compactMs, fuzzyMs: 0, worker: false }
     };
   }
 
-  const fuzzyCandidates = [];
   const allowed =
     baseLen <= 4 ? 1 :
     baseLen <= 8 ? 2 : 3;
 
-  for (const item of ENTRIES) {
-    const latinRefScore = hasLatinCompactQuery
-      ? fuzzySubstringScore(latinCompactQ, item.compactLatinRef, allowed)
-      : Infinity;
-
-    const latinTextScore = hasLatinCompactQuery
-      ? fuzzySubstringScore(latinCompactQ, item.compactLatinText, allowed)
-      : Infinity;
-
-    const score = Math.min(latinRefScore, latinTextScore);
-
-    if (score <= allowed) {
-      fuzzyCandidates.push({ item, score });
+  const fuzzyStartedAt = performance.now();
+  let results;
+  let usedWorker = false;
+  try {
+    const indexes = await runWorkerFuzzySearch(latinCompactQ, allowed);
+    if (indexes !== null) {
+      results = indexes.map((index) => ENTRIES[index]).filter(Boolean);
+      usedWorker = true;
     }
+  } catch (error) {
+    console.warn("[Search] Worker search failed; using main thread:", error);
   }
-
-  fuzzyCandidates.sort((a, b) => {
-    if (a.score !== b.score) return a.score - b.score;
-    return a.item.ref.localeCompare(b.item.ref);
-  });
-
-
+  if (!results) results = searchFuzzyEntriesOnMainThread(latinCompactQ, allowed);
 
   return {
     mode: "fuzzy",
-    results: fuzzyCandidates.slice(0, MAX_RESULTS).map((x) => x.item),
+    results,
+    perf: {
+      exactMs,
+      compactMs,
+      fuzzyMs: performance.now() - fuzzyStartedAt,
+      worker: usedWorker
+    }
   };
 }
 function updateUrlFromCurrentPage() {

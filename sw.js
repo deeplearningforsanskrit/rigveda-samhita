@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './style.css',
   './rigveda.json',
   './app.js',
+  './search-worker.js',
   './version.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',

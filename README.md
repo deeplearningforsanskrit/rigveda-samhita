@@ -81,11 +81,14 @@ Version **1.8.x** is reserved for bug fixes and small, low-risk improvements. Th
    - Compare every converted verse against the existing datasets, including all Vedic accent marks and special characters.
    - Do not remove either dataset unless the comparison is fully successful and reviewed.
 
-3. **PR 3 — Search performance investigation and optimisation**
-   - Measure current indexing and search performance before changing implementation.
-   - Evaluate moving index construction and fuzzy matching into a Web Worker.
-   - Consider a length-difference prefilter and Pada Pāṭha indexing.
-   - Preserve existing search ranking and matching behaviour unless regression tests demonstrate that a change is correct. Search accuracy takes priority over speed; performance changes are not a reason to alter ranking.
+3. **PR 3 — Search performance optimisation**
+   - Keep exact and compact matching on the existing main-thread path.
+   - Run only the fuzzy fallback in a Web Worker, with a main-thread fallback when workers are unavailable.
+   - Add an exact lower-bound length prefilter to skip fuzzy comparisons that cannot match.
+   - Add opt-in timing diagnostics with `?perf=1` for dataset indexing, worker initialization, and each search tier.
+   - Do not index Pada Pāṭha in search in this PR because that would add new matches and change search behaviour; revisit only with explicit requirements and regression coverage.
+   - Preserve existing search ranking, transliteration, and result ordering.
+   - Run the fuzzy worker parity regression with `node scripts/test_search_worker.mjs`.
 
 4. **PR 4 — Code architecture and automated tests**
    - Split the application into focused ES modules (data, search, i18n, and UI).
