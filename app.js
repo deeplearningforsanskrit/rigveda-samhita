@@ -1580,6 +1580,9 @@ function buildInfoBadgeMarkup(item) {
 }
 
 function attachInfoBadgeHelp(card) {
+  card.querySelectorAll(".badge-explanation").forEach(help => {
+    help.addEventListener("click", event => event.stopPropagation());
+  });
   card.querySelectorAll(".info-badge").forEach(button => {
     button.addEventListener("click", event => {
       event.stopPropagation();
@@ -1588,7 +1591,6 @@ function attachInfoBadgeHelp(card) {
       const opening = help.hidden;
       help.hidden = !opening;
       button.setAttribute("aria-expanded", String(opening));
-      help.addEventListener("click", innerEvent => innerEvent.stopPropagation());
     });
   });
 }
