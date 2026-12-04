@@ -14,7 +14,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद",
+    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "प्रकाश", sepia: "सेपिया", continueReading: "वाचन पुढे सुरू ठेवा",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
@@ -25,7 +25,7 @@ const UI_TRANSLATIONS = {
     copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा"
   },
   en: {
-    settings: "Settings", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds",
+    settings: "Settings", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "Light", sepia: "Sepia", continueReading: "Continue reading",
     language: "Language:", more: "More", previous: "← Previous", next: "Next →",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
@@ -36,7 +36,7 @@ const UI_TRANSLATIONS = {
     copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు",
+    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "లైట్", sepia: "సెపియా", continueReading: "చదవడం కొనసాగించండి",
     language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
@@ -47,7 +47,7 @@ const UI_TRANSLATIONS = {
     copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಲೈಟ್", sepia: "ಸೆಪಿಯಾ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
     language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
@@ -71,6 +71,117 @@ function syncJumpModeTabs() {
   });
 }
 
+const READER_POSITION_KEY = "rigvedaLastReadPosition";
+const READER_FONT_SIZE_KEY = "rigvedaReaderFontSize";
+const READER_THEME_KEY = "rigvedaReaderTheme";
+
+function updateReaderControlLabels() {
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+  const interval = document.getElementById("autoScrollInterval");
+  const intervalOutput = document.getElementById("autoScrollIntervalValue");
+  if (interval && intervalOutput) intervalOutput.textContent = `${interval.value} ${t.seconds}`;
+  const fontSize = document.getElementById("readerFontSize");
+  const fontOutput = document.getElementById("readerFontSizeValue");
+  if (fontSize && fontOutput) fontOutput.textContent = `${fontSize.value} px`;
+  const theme = document.getElementById("readerTheme");
+  if (theme) {
+    const labels = { dark: t.dark, light: t.light, sepia: t.sepia };
+    Array.from(theme.options).forEach(option => {
+      option.textContent = labels[option.value] || option.value;
+    });
+  }
+}
+
+function applyReaderTheme(theme, persist = false) {
+  const allowed = ["dark", "light", "sepia"];
+  const selected = allowed.includes(theme) ? theme : "dark";
+  document.body.classList.remove("reader-theme-dark", "reader-theme-light", "reader-theme-sepia");
+  document.body.classList.add(`reader-theme-${selected}`);
+  const select = document.getElementById("readerTheme");
+  if (select) select.value = selected;
+  if (persist) localStorage.setItem(READER_THEME_KEY, selected);
+}
+
+function applyReaderFontSize(value, persist = false) {
+  const size = Math.max(18, Math.min(36, Number(value) || 24));
+  document.documentElement.style.setProperty("--reader-font-size", `${size}px`);
+  const slider = document.getElementById("readerFontSize");
+  if (slider) slider.value = String(size);
+  if (persist) localStorage.setItem(READER_FONT_SIZE_KEY, String(size));
+  updateReaderControlLabels();
+}
+
+function loadReaderPreferences() {
+  const savedFontSize = localStorage.getItem(READER_FONT_SIZE_KEY);
+  const savedTheme = localStorage.getItem(READER_THEME_KEY) || "dark";
+  applyReaderFontSize(savedFontSize || 24);
+  applyReaderTheme(savedTheme);
+}
+
+function saveReadingPosition() {
+  if (!INFINITE_SCROLL_ACTIVE || !SUKTA_PAGES[CURRENT_PAGE_INDEX]) return;
+  const stickyHeader = document.querySelector(".sticky-topbar-head");
+  const probe = (stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0) + 24;
+  const cards = Array.from(document.querySelectorAll("#results .sukta-section .mantra"));
+  const current = cards.find(card => card.getBoundingClientRect().bottom > probe) || cards[0];
+  const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
+  if (!page) return;
+  const position = {
+    mandala: page.mandala,
+    sukta: page.sukta,
+    ref: current?.getAttribute("data-ref") || null,
+    offset: current ? Math.round(current.getBoundingClientRect().top - probe) : 0,
+    savedAt: Date.now()
+  };
+  try { localStorage.setItem(READER_POSITION_KEY, JSON.stringify(position)); }
+  catch (error) { console.warn("[Reader] Could not save reading position:", error); }
+}
+
+function showContinueReadingIfAvailable() {
+  const button = document.getElementById("continueReadingButton");
+  if (!button) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("mandala") || params.has("sukta")) {
+    button.hidden = true;
+    return;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(READER_POSITION_KEY) || "null");
+    const pageIndex = saved ? PAGE_INDEX.get(`${Number(saved.mandala)}-${Number(saved.sukta)}`) : null;
+    button.hidden = pageIndex == null || pageIndex < 0;
+    button.dataset.pageIndex = button.hidden ? "" : String(pageIndex);
+    button.dataset.ref = saved?.ref || "";
+    button.dataset.offset = String(Number(saved?.offset) || 0);
+  } catch (_) {
+    button.hidden = true;
+  }
+}
+
+function continueReading() {
+  const button = document.getElementById("continueReadingButton");
+  const pageIndex = Number(button?.dataset.pageIndex);
+  if (!button || button.hidden || !Number.isInteger(pageIndex) || !SUKTA_PAGES[pageIndex]) return;
+  const ref = button.dataset.ref;
+  const offset = Number(button.dataset.offset) || 0;
+  CURRENT_PAGE_INDEX = pageIndex;
+  updateUrlFromCurrentPage();
+  renderBrowseMode();
+  button.hidden = true;
+  requestAnimationFrame(() => {
+    const card = ref
+      ? document.querySelector(`#results .mantra[data-ref="${cssEscape(ref)}"]`)
+      : null;
+    if (card) {
+      const stickyHeader = document.querySelector(".sticky-topbar-head");
+      const probe = (stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0) + 24;
+      window.scrollBy({ top: card.getBoundingClientRect().top - probe - offset, behavior: "auto" });
+      card.classList.add("highlight");
+      window.setTimeout(() => card.classList.remove("highlight"), 1800);
+    }
+    fillIfNeeded();
+  });
+}
+
 function applyUiLanguage() {
   const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
   CURRENT_UI_LANGUAGE = language;
@@ -85,12 +196,10 @@ function applyUiLanguage() {
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
   setText("autoScrollIntervalLabel", t.scrollInterval);
-  const intervalSelectForLabels = document.getElementById("autoScrollInterval");
-  if (intervalSelectForLabels) {
-    Array.from(intervalSelectForLabels.options).forEach(option => {
-      option.textContent = `${Number(option.value) / 1000} ${t.seconds}`;
-    });
-  }
+  setText("readerFontSizeLabel", t.fontSize);
+  setText("readerThemeLabel", t.theme);
+  setText("continueReadingButton", t.continueReading);
+  updateReaderControlLabels();
   setText("prevTop", t.previous);
   setText("nextTop", t.next);
   setText("prevBottom", t.previousSukta);
@@ -463,8 +572,12 @@ function applyLoadedData(data) {
   updatePadaToggleButton();
   updateJumpModeUI();
 
-  loadPageFromUrl();
+  const hasExplicitLocation = loadPageFromUrl();
   renderBrowseMode();
+  showContinueReadingIfAvailable();
+  if (hasExplicitLocation) {
+    document.getElementById("continueReadingButton")?.setAttribute("hidden", "");
+  }
 }
 
 function getScriptName(script) {
@@ -948,17 +1061,26 @@ function bindEvents() {
   }
   applyUiLanguage();
 
-  // Keep the reader's auto-scroll interval across visits on this browser.
+  loadReaderPreferences();
   const autoScrollInterval = document.getElementById("autoScrollInterval");
   if (autoScrollInterval) {
     const savedInterval = localStorage.getItem("rigvedaScrollInterval");
-    if (savedInterval && Array.from(autoScrollInterval.options).some(option => option.value === savedInterval)) {
-      autoScrollInterval.value = savedInterval;
+    if (savedInterval) {
+      const seconds = Number(savedInterval) > 10 ? Number(savedInterval) / 1000 : Number(savedInterval);
+      if (seconds >= 2 && seconds <= 6) autoScrollInterval.value = String(seconds);
     }
+    updateReaderControlLabels();
+    autoScrollInterval.addEventListener("input", updateReaderControlLabels);
     autoScrollInterval.addEventListener("change", () => {
-      localStorage.setItem("rigvedaScrollInterval", autoScrollInterval.value);
+      localStorage.setItem("rigvedaScrollInterval", String(Number(autoScrollInterval.value) * 1000));
+      if (autoScrollTimer !== null) startAutoScroll();
     });
   }
+  const readerFontSize = document.getElementById("readerFontSize");
+  readerFontSize?.addEventListener("input", () => applyReaderFontSize(readerFontSize.value, true));
+  const readerTheme = document.getElementById("readerTheme");
+  readerTheme?.addEventListener("change", () => applyReaderTheme(readerTheme.value, true));
+  document.getElementById("continueReadingButton")?.addEventListener("click", continueReading);
 
   const settingsToggle = document.getElementById("settingsToggle");
   const settingsPanel = document.getElementById("readerSettingsPanel");
@@ -1534,6 +1656,7 @@ window.addEventListener("scroll", () => {
     scrollTicking = false;
     fillIfNeeded();
     syncCurrentPageFromScroll();
+    saveReadingPosition();
   });
 }, { passive: true });
 
@@ -2318,6 +2441,21 @@ window.addEventListener("popstate", () => {
 
 let autoScrollTimer = null;
 let autoScrollCurrentCard = null;
+let autoScrollWakeLock = null;
+
+async function acquireAutoScrollWakeLock() {
+  if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+  try {
+    if (autoScrollWakeLock && !autoScrollWakeLock.released) return;
+    autoScrollWakeLock = await navigator.wakeLock.request("screen");
+    autoScrollWakeLock.addEventListener("release", () => {
+      autoScrollWakeLock = null;
+    }, { once: true });
+  } catch (error) {
+    // Wake Lock is optional; auto-scroll continues normally when unavailable.
+    console.info("[Reader] Screen Wake Lock unavailable:", error?.message || error);
+  }
+}
 
 function syncAutoScrollButtons(isRunning) {
   const buttons = [
@@ -2340,6 +2478,11 @@ function stopAutoScroll() {
   }
   autoScrollCurrentCard = null;
   syncAutoScrollButtons(false);
+  if (autoScrollWakeLock) {
+    const lock = autoScrollWakeLock;
+    autoScrollWakeLock = null;
+    lock.release().catch(() => {});
+  }
 }
 
 function scrollToMantra(card) {
@@ -2397,8 +2540,9 @@ function advanceAutoScroll() {
 function startAutoScroll() {
   if (!INFINITE_SCROLL_ACTIVE) return;
   stopAutoScroll();
-  const interval = Number(document.getElementById("autoScrollInterval")?.value || 1200);
+  const interval = Number(document.getElementById("autoScrollInterval")?.value || 3) * 1000;
   syncAutoScrollButtons(true);
+  acquireAutoScrollWakeLock();
   autoScrollTimer = window.setInterval(advanceAutoScroll, interval);
 }
 
@@ -2429,6 +2573,13 @@ function setupAutoScroll() {
   window.addEventListener("keydown", (event) => {
     if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
       stopAutoScroll();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && autoScrollTimer !== null) acquireAutoScrollWakeLock();
+    else if (document.visibilityState !== "visible" && autoScrollWakeLock) {
+      autoScrollWakeLock.release().catch(() => {});
+      autoScrollWakeLock = null;
     }
   });
 }
