@@ -101,10 +101,10 @@ Version **1.8.x** is reserved for bug fixes and small, low-risk improvements. Th
    - Use a 2–6 second per-Richa slider for auto-scroll, pause on manual touch/scroll, and request Screen Wake Lock where supported with graceful fallback.
 
 6. **PR 6 — Search and navigation UX**
-   - Show result counts, contextual snippets, highlighted matches, and the match mode (exact, compact, or fuzzy).
-   - Add recent jumps and type-ahead navigation with Enter-to-submit.
+   - Show a result count and the match mode (exact, compact, or fuzzy), with contextual snippets and safe in-script match highlighting.
+   - Keep a short, persistent list of recent mantra jumps and support Enter-to-submit from search and navigation fields.
    - Explain informational badges with accessible tap-to-explain help.
-   - Improve copy output to include the reference and a link, and announce copy feedback accessibly.
+   - Copy the reference, mantra text, optional visible Pada Pāṭha, and a direct Sukta link; announce feedback through a polite live region.
 
 ### Cross-PR requirements
 

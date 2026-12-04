@@ -14,7 +14,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "प्रकाश", sepia: "सेपिया", continueReading: "वाचन पुढे सुरू ठेवा",
+    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "प्रकाश", sepia: "सेपिया", continueReading: "वाचन पुढे सुरू ठेवा", resultCount: "निकाल", matchExact: "अचूक जुळणी", matchCompact: "अंतर/लिप्यंतरण जुळणी", matchFuzzy: "अंदाजे जुळणी", noResults: "निकाल सापडले नाहीत", recentJumps: "अलीकडील स्थाने", copied: "संदर्भ, मंत्र आणि दुवा नक्कल केला.", vdBadgeHelp: "हा मंत्र वसिष्ठ-द्वेषिणी म्हणून वर्गीकृत आहे.", khandaBadgeHelp: "हा मंत्र खण्ड विभागातील आहे.",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
@@ -25,7 +25,7 @@ const UI_TRANSLATIONS = {
     copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा"
   },
   en: {
-    settings: "Settings", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "Light", sepia: "Sepia", continueReading: "Continue reading",
+    settings: "Settings", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "Light", sepia: "Sepia", continueReading: "Continue reading", resultCount: "Results", matchExact: "Exact match", matchCompact: "Space-insensitive / transliteration match", matchFuzzy: "Fuzzy match", noResults: "No results found", recentJumps: "Recent jumps", copied: "Reference, mantra and link copied.", vdBadgeHelp: "This mantra is classified under Vasishtha-dveshini.", khandaBadgeHelp: "This mantra belongs to a Khanda section.",
     language: "Language:", more: "More", previous: "← Previous", next: "Next →",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
@@ -36,7 +36,7 @@ const UI_TRANSLATIONS = {
     copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "లైట్", sepia: "సెపియా", continueReading: "చదవడం కొనసాగించండి",
+    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "లైట్", sepia: "సెపియా", continueReading: "చదవడం కొనసాగించండి", resultCount: "ఫలితాలు", matchExact: "ఖచ్చితమైన సరిపోలిక", matchCompact: "ఖాళీలు లేని / లిప్యంతరీకరణ సరిపోలిక", matchFuzzy: "సుమారు సరిపోలిక", noResults: "ఫలితాలు కనబడలేదు", recentJumps: "ఇటీవలి స్థానాలు", copied: "సూచన, మంత్రం మరియు లింక్ కాపీ చేయబడ్డాయి.", vdBadgeHelp: "ఈ మంత్రం వసిష్ఠ ద్వేషిణి విభాగంలో వర్గీకరించబడింది.", khandaBadgeHelp: "ఈ మంత్రం ఖండ విభాగానికి చెందింది.",
     language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
@@ -47,7 +47,7 @@ const UI_TRANSLATIONS = {
     copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಲೈಟ್", sepia: "ಸೆಪಿಯಾ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಲೈಟ್", sepia: "ಸೆಪಿಯಾ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ", resultCount: "ಫಲಿತಾಂಶಗಳು", matchExact: "ನಿಖರ ಹೊಂದಾಣಿಕೆ", matchCompact: "ಸ್ಥಳಾವಕಾಶವಿಲ್ಲದ / ಲಿಪ್ಯಂತರ ಹೊಂದಾಣಿಕೆ", matchFuzzy: "ಅಂದಾಜು ಹೊಂದಾಣಿಕೆ", noResults: "ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ", recentJumps: "ಇತ್ತೀಚಿನ ಸ್ಥಳಗಳು", copied: "ಉಲ್ಲೇಖ, ಮಂತ್ರ ಮತ್ತು ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ.", vdBadgeHelp: "ಈ ಮಂತ್ರವನ್ನು ವಸಿಷ್ಠ ದ್ವೇಷಿಣಿ ವಿಭಾಗದಲ್ಲಿ ವರ್ಗೀಕರಿಸಲಾಗಿದೆ.", khandaBadgeHelp: "ಈ ಮಂತ್ರ ಖಂಡ ವಿಭಾಗಕ್ಕೆ ಸೇರಿದೆ.",
     language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
@@ -199,6 +199,7 @@ function applyUiLanguage() {
   setText("readerFontSizeLabel", t.fontSize);
   setText("readerThemeLabel", t.theme);
   setText("continueReadingButton", t.continueReading);
+  setText("recentJumpsLabel", t.recentJumps);
   updateReaderControlLabels();
   setText("prevTop", t.previous);
   setText("nextTop", t.next);
@@ -1048,6 +1049,37 @@ function createFloatingOverlayController({ trigger, panel, mediaQuery = "(max-wi
   return { open, close, toggle };
 }
 
+const RECENT_JUMPS_KEY = "rigvedaRecentJumps";
+
+function renderRecentJumps() {
+  const section = document.getElementById("recentJumpsSection");
+  const list = document.getElementById("recentJumpsList");
+  if (!section || !list) return;
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(RECENT_JUMPS_KEY) || "[]"); } catch (_) {}
+  section.hidden = recent.length === 0;
+  list.replaceChildren();
+  recent.slice(0, 6).forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recent-jump-item";
+    button.textContent = item.label || item.ref;
+    button.addEventListener("click", () => openEntryInContext(item.ref));
+    list.appendChild(button);
+  });
+}
+
+function addRecentJump(entry) {
+  if (!entry?.ref) return;
+  const item = { ref: entry.ref, label: `${entry.ref} · ${entry.mandala}.${String(entry.sukta).padStart(3, "0")}` };
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(RECENT_JUMPS_KEY) || "[]"); } catch (_) {}
+  recent = [item, ...recent.filter(old => old.ref !== item.ref)].slice(0, 6);
+  try { localStorage.setItem(RECENT_JUMPS_KEY, JSON.stringify(recent)); }
+  catch (error) { console.warn("[Navigation] Could not save recent jumps:", error); }
+  renderRecentJumps();
+}
+
 function bindEvents() {
   setupFilterModal();
   const uiLanguageSelect = document.getElementById("uiLanguageSelect");
@@ -1060,6 +1092,7 @@ function bindEvents() {
     });
   }
   applyUiLanguage();
+  renderRecentJumps();
 
   loadReaderPreferences();
   const autoScrollInterval = document.getElementById("autoScrollInterval");
@@ -1122,6 +1155,12 @@ if (shareBtn) {
   shareBtn.addEventListener("click", shareCurrentSukta);
 }
   const search = document.getElementById("search");
+  search?.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    onSearchInput({ target: search });
+  });
 
   // Keep the navigation control in the search row on narrow screens.
   const responsiveNavigationToggle = document.getElementById("navigationToggle");
@@ -1482,6 +1521,8 @@ async function onSearchInput(e) {
     LAST_SEARCH_RESULTS = [];
     LAST_SEARCH_MODE = null;
     LAST_SEARCH_QUERY = "";
+    const summary = document.getElementById("searchSummary");
+    if (summary) summary.hidden = true;
     renderBrowseMode();
     return;
   }
@@ -1522,6 +1563,104 @@ function goToPage(index) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function buildInfoBadgeMarkup(item) {
+  const safeRef = String(item.ref || "entry").replace(/[^a-zA-Z0-9_-]/g, "-");
+  const isVD = VASISHTHA_DVESHINI.has(`${item.mandala}.${item.sukta}.${item.mantra}`);
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+  const badges = [];
+  if (isVD) {
+    const id = `badge-help-vd-${safeRef}`;
+    badges.push(`<span class="info-badge-wrap"><button class="info-badge vd-badge" type="button" aria-expanded="false" aria-controls="${id}">वसिष्ठ-द्वेषिणी ⓘ</button><span id="${id}" class="badge-explanation" hidden>${escapeHtml(t.vdBadgeHelp)}</span></span>`);
+  }
+  if (item.is_khanda) {
+    const id = `badge-help-khanda-${safeRef}`;
+    badges.push(`<span class="info-badge-wrap"><button class="info-badge khanda-badge" type="button" aria-expanded="false" aria-controls="${id}">खण्ड ⓘ</button><span id="${id}" class="badge-explanation" hidden>${escapeHtml(t.khandaBadgeHelp)}</span></span>`);
+  }
+  return badges.join(" ");
+}
+
+function attachInfoBadgeHelp(card) {
+  card.querySelectorAll(".badge-explanation").forEach(help => {
+    help.addEventListener("click", event => event.stopPropagation());
+  });
+  card.querySelectorAll(".info-badge").forEach(button => {
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      const help = document.getElementById(button.getAttribute("aria-controls"));
+      if (!help) return;
+      const opening = help.hidden;
+      help.hidden = !opening;
+      button.setAttribute("aria-expanded", String(opening));
+    });
+  });
+}
+
+function buildNormalizedSourceMap(input) {
+  const text = String(input ?? "");
+  let normalized = "";
+  const sourceMap = [];
+  const accentMarks = /[\u0951\u0952\u1CD0-\u1CFA\uA8E0-\uA8F1]/;
+  const punctuation = /[।॥.,;:!?'"“”‘’()[\]{}\-—_/\\]/;
+  for (let i = 0; i < text.length;) {
+    const ch = String.fromCodePoint(text.codePointAt(i));
+    const end = i + ch.length;
+    let chunk = "";
+    if (accentMarks.test(ch)) chunk = "";
+    else if (/[०-९]/.test(ch)) chunk = String("०१२३४५६७८९".indexOf(ch));
+    else if (punctuation.test(ch) || /\s/.test(ch)) chunk = " ";
+    else chunk = ch.normalize("NFC").toLowerCase();
+    for (const unit of chunk) {
+      if (unit === " " && (!normalized || normalized.endsWith(" "))) continue;
+      normalized += unit;
+      sourceMap.push({ start: i, end });
+    }
+    i = end;
+  }
+  while (normalized.endsWith(" ")) { normalized = normalized.slice(0, -1); sourceMap.pop(); }
+  return { normalized, sourceMap };
+}
+
+function buildSearchSnippet(item, rawQuery) {
+  const source = String(item.text || "");
+  const query = normalizeForSearch(toDevanagari(rawQuery));
+  const { normalized, sourceMap } = buildNormalizedSourceMap(source);
+  const matchIndex = query ? normalized.indexOf(query) : -1;
+  if (matchIndex < 0 || !sourceMap[matchIndex] || !sourceMap[matchIndex + query.length - 1]) {
+    const snippet = source.slice(0, 118);
+    return `<div class="search-snippet">${escapeHtml(snippet)}${source.length > 118 ? "…" : ""}</div>`;
+  }
+  const matchStart = sourceMap[matchIndex].start;
+  const matchEnd = sourceMap[matchIndex + query.length - 1].end;
+  const start = Math.max(0, matchStart - 42);
+  const end = Math.min(source.length, matchEnd + 66);
+  return `<div class="search-snippet">${start > 0 ? "…" : ""}${escapeHtml(source.slice(start, matchStart))}<mark>${escapeHtml(source.slice(matchStart, matchEnd))}</mark>${escapeHtml(source.slice(matchEnd, end))}${end < source.length ? "…" : ""}</div>`;
+}
+
+function getEntryShareUrl(item) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("mandala", String(item.mandala));
+  url.searchParams.set("sukta", String(item.sukta));
+  url.hash = "";
+  return url.href;
+}
+
+function announceCopyFeedback(message, element = null) {
+  const live = document.getElementById("copyAnnouncement");
+  if (live) live.textContent = message;
+  if (element) {
+    element.classList.add("copy-complete");
+    window.setTimeout(() => element.classList.remove("copy-complete"), 1500);
+  }
+}
+
+async function copyEntryToClipboard(item, element) {
+  const lines = [item.ref, item.text];
+  if (SHOW_PADA_PATHA && item.padaPatha) lines.push(item.padaPatha);
+  lines.push(getEntryShareUrl(item));
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+  await copyToClipboard(lines.join("\n"), element, t.copied);
+}
+
 function buildMantraCard(item) {
   const card = document.createElement("div");
   const vdKey = `${item.mandala}.${item.sukta}.${item.mantra}`;
@@ -1534,10 +1673,7 @@ function buildMantraCard(item) {
   card.setAttribute("data-ref", item.ref);
 
   card.innerHTML = `
-    <div class="ref">${escapeHtml(item.ref)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-      ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
-
-    </div>
+    <div class="ref">${escapeHtml(item.ref)} ${buildInfoBadgeMarkup(item)}</div>
     <div class="meta-ref">
       ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
     </div>
@@ -1549,12 +1685,14 @@ function buildMantraCard(item) {
     }
   `;
 
+  attachInfoBadgeHelp(card);
   const refEl = card.querySelector(".ref");
   if (refEl) {
     refEl.style.cursor = "pointer";
     refEl.addEventListener("click", (e) => {
+      if (e.target.closest(".info-badge-wrap")) return;
       e.stopPropagation();
-      copyToClipboard(item.ref, refEl);
+      copyEntryToClipboard(item, refEl);
     });
   }
 
@@ -1563,7 +1701,7 @@ function buildMantraCard(item) {
     textEl.style.cursor = "pointer";
     textEl.addEventListener("click", (e) => {
       e.stopPropagation();
-      copyToClipboard(item.text, textEl);
+      copyEntryToClipboard(item, textEl);
     });
   }
 
@@ -1572,7 +1710,7 @@ function buildMantraCard(item) {
     padaEl.style.cursor = "pointer";
     padaEl.addEventListener("click", (e) => {
       e.stopPropagation();
-      copyToClipboard(item.padaPatha, padaEl);
+      copyEntryToClipboard(item, padaEl);
     });
   }
 
@@ -1676,6 +1814,8 @@ function renderBrowseMode(targetRef = null) {
 
   // Keep the header status line reserved for contextual search feedback.
   setStatus("");
+  const searchSummary = document.getElementById("searchSummary");
+  if (searchSummary) searchSummary.hidden = true;
 
   root.innerHTML = "";
   INFINITE_SCROLL_ACTIVE = true;
@@ -1722,11 +1862,19 @@ function renderSearchMode(rawQuery, mode, results) {
     statusText += ` [${activeFilters} filter${activeFilters === 1 ? "" : "s"} applied]`;
   }
   setStatus(statusText);
+  const summary = document.getElementById("searchSummary");
+  if (summary) {
+    const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+    const modeText = mode === "exact" ? t.matchExact : mode === "compact" ? t.matchCompact : t.matchFuzzy;
+    summary.hidden = false;
+    summary.textContent = `${t.resultCount}: ${results.length} · ${modeText}`;
+  }
 
   root.innerHTML = "";
 
   if (results.length === 0) {
-    root.innerHTML = `<div class="mantra">No results</div>`;
+    const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+    root.innerHTML = `<div class="mantra">${escapeHtml(t.noResults)}</div>`;
     return;
   }
 
@@ -1740,12 +1888,11 @@ function renderSearchMode(rawQuery, mode, results) {
   (isVD ? " vasishtha-dveshini" : "");
    
   card.innerHTML = `
-      <div class="ref">${escapeHtml(item.ref)} · Mandala ${item.mandala} · Sukta ${String(item.sukta).padStart(3, "0")}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड </span>' : ""}
-</div>
+      <div class="ref">${escapeHtml(item.ref)} · Mandala ${item.mandala} · Sukta ${String(item.sukta).padStart(3, "0")} ${buildInfoBadgeMarkup(item)}</div>
       <div class="meta-ref">
         ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
       </div>
+      ${buildSearchSnippet(item, rawQuery)}
       <div class="samhita-text">${escapeHtml(item.text)}</div>
       ${
         SHOW_PADA_PATHA && item.padaPatha
@@ -1753,6 +1900,8 @@ function renderSearchMode(rawQuery, mode, results) {
           : ""
       }
     `;
+
+    attachInfoBadgeHelp(card);
 
     // --- LONG PRESS & CLICK HANDLING FOR MOBILE/DESKTOP ---
     let touchTimer = null;
@@ -1766,11 +1915,12 @@ function renderSearchMode(rawQuery, mode, results) {
 
       // 1. Mobile Touch Events
       element.addEventListener("touchstart", (e) => {
+        if (e.target.closest(".info-badge")) return;
         isLongPress = false;
         // Start a timer for 600ms to detect a long press
         touchTimer = setTimeout(() => {
           isLongPress = true;
-          copyToClipboard(textToCopy, element);
+          copyEntryToClipboard(item, element);
           
           // Provide a light haptic feedback vibration if supported
           if (navigator.vibrate) navigator.vibrate(50); 
@@ -1797,9 +1947,10 @@ function renderSearchMode(rawQuery, mode, results) {
       // 2. Desktop Click Event Fallback
       element.addEventListener("click", (e) => {
         // On mobile touchend handles it; on desktop, standard clicks copy text without navigation
+        if (e.target.closest(".info-badge")) return;
         if (e.pointerType === "mouse" || !("ontouchstart" in window)) {
-          e.stopPropagation(); 
-          copyToClipboard(textToCopy, element);
+          e.stopPropagation();
+          copyEntryToClipboard(item, element);
         }
       });
     };
@@ -1830,29 +1981,81 @@ function openEntryInContext(ref) {
   if (pageIndex == null) return;
 
   CURRENT_PAGE_INDEX = pageIndex;
+  addRecentJump(entry);
 
   const search = document.getElementById("search");
   if (search) search.value = "";
   document.body.classList.remove("search-active");
+  const summary = document.getElementById("searchSummary");
+  if (summary) summary.hidden = true;
 
   renderBrowseMode(ref);
 }
 
 function centerAndHighlight(ref) {
-  requestAnimationFrame(() => {
-    const el = document.querySelector(`[data-ref="${cssEscape(ref)}"]`);
+  const scrollTargetIntoView = () => {
+    // Match the attribute value directly rather than relying on selector
+    // escaping; mantra references contain punctuation such as dots.
+    const el = Array.from(document.querySelectorAll("#results .mantra[data-ref]"))
+      .find(card => card.getAttribute("data-ref") === String(ref));
     if (!el) return;
 
-    el.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
+    const stickyHeader = document.querySelector(".sticky-topbar-head");
+    const headerBottom = stickyHeader
+      ? stickyHeader.getBoundingClientRect().bottom
+      : 0;
+    const targetDocumentTop = el.getBoundingClientRect().top + window.scrollY;
+    const topGap = 14;
+
+    // Place the selected Richa immediately below the pinned title row.
+    // scrollIntoView({ block: "center" }) is unreliable here because the
+    // fixed header and expanding/collapsing controls change the viewport
+    // offset while navigation is taking place.
+    window.scrollTo({
+      top: Math.max(0, targetDocumentTop - headerBottom - topGap),
+      behavior: "auto"
     });
 
-    el.classList.add("highlight");
-    setTimeout(() => {
-      el.classList.remove("highlight");
-    }, 2500);
-  });
+    requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+
+      // Reconcile any final layout shift (e.g. the header finishing its
+      // collapse transition or a font becoming available).
+      const currentHeader = document.querySelector(".sticky-topbar-head");
+      const currentHeaderBottom = currentHeader
+        ? currentHeader.getBoundingClientRect().bottom
+        : 0;
+      const actualTop = el.getBoundingClientRect().top;
+      const correction = actualTop - currentHeaderBottom - topGap;
+      if (Math.abs(correction) > 2) {
+        window.scrollBy({ top: correction, behavior: "auto" });
+      }
+
+      el.classList.add("highlight");
+      setTimeout(() => {
+        el.classList.remove("highlight");
+      }, 2500);
+    });
+  };
+
+  // A search result can be selected while the expanded controls are open.
+  // Collapse them first and let their reserved document space settle before
+  // measuring the target; otherwise the ResizeObserver compensation can
+  // move the reader after the initial scroll.
+  if (topbar && !topbar.classList.contains("collapsed")) {
+    topbar.classList.add("collapsed");
+    headerToggle?.setAttribute("aria-label", "Show header");
+    headerToggleLockUntil = Date.now() + 500;
+    lastHeaderScrollY = window.scrollY;
+
+    window.setTimeout(() => {
+      syncExpandedHeaderSpace();
+      requestAnimationFrame(() => requestAnimationFrame(scrollTargetIntoView));
+    }, 350);
+    return;
+  }
+
+  requestAnimationFrame(() => requestAnimationFrame(scrollTargetIntoView));
 }
 
 function toScriptDigits(value) {
@@ -1929,18 +2132,15 @@ function cssEscape(value) {
   return String(value).replace(/["\\]/g, "\\$&");
 }
 
-async function copyToClipboard(text, el) {
+async function copyToClipboard(text, el, message = null) {
   try {
     await navigator.clipboard.writeText(text);
-    const originalText = el.textContent;
-    el.textContent = "नक्कल झाली!";
-    el.style.opacity = "0.7";
-    setTimeout(() => {
-      el.textContent = originalText;
-      el.style.opacity = "1";
-    }, 1500);
+    const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+    announceCopyFeedback(message || t.copied, el);
   } catch (err) {
     console.error("Failed to copy:", err);
+    const live = document.getElementById("copyAnnouncement");
+    if (live) live.textContent = err?.name === "NotAllowedError" ? "Clipboard permission denied." : "Copy failed.";
   }
 }
 
@@ -1957,9 +2157,13 @@ function getAllVisibleText() {
   for (const mantra of mantras) {
     const samhita = mantra.querySelector(".samhita-text")?.textContent || "";
     const pada = mantra.querySelector(".pada-patha")?.textContent || "";
+    const ref = mantra.getAttribute("data-ref") || "";
+    const entry = RIK_INDEX.get(normalizeDotRef(ref));
 
+    if (ref) lines.push(ref);
     lines.push(samhita);
     if (pada) lines.push(pada);
+    if (entry) lines.push(getEntryShareUrl(entry));
     lines.push("");
   }
 
@@ -1976,7 +2180,7 @@ async function copyAllVisible() {
   }
   try {
     await navigator.clipboard.writeText(text);
-    if (btn) { btn.textContent = text.split("\n").length + " " + t.copiedLines; setTimeout(() => { btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en).copy; }, 2000); }
+    announceCopyFeedback(text.split("\n").length + " " + t.copiedLines, btn);
   } catch (err) { console.error("Failed to copy all:", err); }
 }
 
