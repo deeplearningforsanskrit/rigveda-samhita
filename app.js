@@ -2048,13 +2048,8 @@ function searchEntries(rawQuery) {
   }
   sortByPosition(exact);
 
-  if (exact.length > 0) {
-    return {
-      mode: "exact",
-      results: exact.slice(0, MAX_RESULTS).map((x) => x.item),
-    };
-  }
-
+  // Always run the space-insensitive matcher as well. Some queries have
+  // exact matches but also match additional mantras when spaces are ignored.
   const compact = [];
   for (const item of ENTRIES) {
     const pos = matchPosition(item, qCompact, latinCompactQ, true);
@@ -2062,10 +2057,22 @@ function searchEntries(rawQuery) {
   }
   sortByPosition(compact);
 
-  if (compact.length > 0) {
+  // Keep exact matches first, then append compact matches not already present.
+  // A ref identifies a mantra uniquely across the flattened dataset.
+  const combined = [];
+  const seenRefs = new Set();
+  for (const match of [...exact, ...compact]) {
+    if (seenRefs.has(match.item.ref)) continue;
+    seenRefs.add(match.item.ref);
+    combined.push(match.item);
+    if (combined.length >= MAX_RESULTS) break;
+  }
+
+  if (combined.length > 0) {
     return {
-      mode: "compact",
-      results: compact.slice(0, MAX_RESULTS).map((x) => x.item),
+      // Retain the highest-priority match mode for existing UI labels.
+      mode: exact.length > 0 ? "exact" : "compact",
+      results: combined,
     };
   }
 
