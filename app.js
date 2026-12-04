@@ -1588,6 +1588,7 @@ function attachInfoBadgeHelp(card) {
       const opening = help.hidden;
       help.hidden = !opening;
       button.setAttribute("aria-expanded", String(opening));
+      help.addEventListener("click", innerEvent => innerEvent.stopPropagation());
     });
   });
 }
@@ -1687,7 +1688,7 @@ function buildMantraCard(item) {
   if (refEl) {
     refEl.style.cursor = "pointer";
     refEl.addEventListener("click", (e) => {
-      if (e.target.closest(".info-badge")) return;
+      if (e.target.closest(".info-badge-wrap")) return;
       e.stopPropagation();
       copyEntryToClipboard(item, refEl);
     });
