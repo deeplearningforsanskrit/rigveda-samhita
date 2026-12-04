@@ -151,6 +151,10 @@
     <button id="jumpGo" type="button">जा</button>
     </div>
   </div>
+    <div class="recent-jumps" id="recentJumpsSection" hidden>
+      <strong id="recentJumpsLabel">अलीकडील स्थाने</strong>
+      <div id="recentJumpsList" class="recent-jumps-list"></div>
+    </div>
     </div>
   </div>
 </div>
@@ -200,6 +204,7 @@
   <button id="floatingJumpToggle" class="floating-jump" type="button" aria-label="Open mantra navigation">↗ <span id="floatingJumpLabel">जा</span></button>
   <button id="floatingAutoScrollToggle" class="floating-auto-scroll" type="button" aria-pressed="false" aria-label="Start mantra auto-scroll">▶ Auto-scroll</button>
 
+    <div id="searchSummary" class="search-summary" aria-live="polite" hidden></div>
     <div id="results"></div>
     <div id="scrollSentinel" aria-hidden="true"></div>
 
@@ -210,6 +215,7 @@
     </div>
   </main>
 
+  <div id="copyAnnouncement" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
   <script src="app.js"></script>
 
 
