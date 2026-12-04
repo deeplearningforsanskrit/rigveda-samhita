@@ -1521,6 +1521,8 @@ async function onSearchInput(e) {
     LAST_SEARCH_RESULTS = [];
     LAST_SEARCH_MODE = null;
     LAST_SEARCH_QUERY = "";
+    const summary = document.getElementById("searchSummary");
+    if (summary) summary.hidden = true;
     renderBrowseMode();
     return;
   }
@@ -1809,6 +1811,8 @@ function renderBrowseMode(targetRef = null) {
 
   // Keep the header status line reserved for contextual search feedback.
   setStatus("");
+  const searchSummary = document.getElementById("searchSummary");
+  if (searchSummary) searchSummary.hidden = true;
 
   root.innerHTML = "";
   INFINITE_SCROLL_ACTIVE = true;
@@ -1908,6 +1912,7 @@ function renderSearchMode(rawQuery, mode, results) {
 
       // 1. Mobile Touch Events
       element.addEventListener("touchstart", (e) => {
+        if (e.target.closest(".info-badge")) return;
         isLongPress = false;
         // Start a timer for 600ms to detect a long press
         touchTimer = setTimeout(() => {
@@ -1939,9 +1944,10 @@ function renderSearchMode(rawQuery, mode, results) {
       // 2. Desktop Click Event Fallback
       element.addEventListener("click", (e) => {
         // On mobile touchend handles it; on desktop, standard clicks copy text without navigation
+        if (e.target.closest(".info-badge")) return;
         if (e.pointerType === "mouse" || !("ontouchstart" in window)) {
-          e.stopPropagation(); 
-          copyToClipboard(textToCopy, element);
+          e.stopPropagation();
+          copyEntryToClipboard(item, element);
         }
       });
     };
