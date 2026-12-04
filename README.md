@@ -88,6 +88,7 @@ Version **1.8.x** is reserved for bug fixes and small, low-risk improvements. Th
    - Add opt-in timing diagnostics with `?perf=1` for dataset indexing, worker initialization, and each search tier.
    - Do not index Pada Pāṭha in search in this PR because that would add new matches and change search behaviour; revisit only with explicit requirements and regression coverage.
    - Preserve existing search ranking, transliteration, and result ordering.
+   - Run the fuzzy worker parity regression with `node scripts/test_search_worker.mjs`.
 
 4. **PR 4 — Code architecture and automated tests**
    - Split the application into focused ES modules (data, search, i18n, and UI).
