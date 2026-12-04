@@ -2227,15 +2227,91 @@ body {
   font-size: 13px;
   box-sizing: border-box;
 }
-.settings-scroll-row {
+.settings-preference-row {
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(110px, .8fr);
+  grid-template-columns: minmax(0,1fr) minmax(130px, 1fr);
   gap: 10px;
   align-items: center;
   padding-top: 10px;
+  margin-top: 10px;
   border-top: 1px solid #334155;
   font-size: 12px;
 }
+.settings-preference-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.settings-range-control {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.settings-range-control input[type="range"] { width: 100%; min-width: 0; accent-color: #60a5fa; }
+.settings-range-control output { min-width: 42px; text-align: right; white-space: nowrap; font: 12px sans-serif; }
+.continue-reading-button {
+  display: block;
+  margin: 10px auto 14px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #60a5fa;
+  border-radius: 999px;
+  background: #1e3a5f;
+  color: #fff;
+  font: 600 14px/1.2 sans-serif;
+  cursor: pointer;
+}
+.continue-reading-button[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .settings-preference-row { grid-template-columns: 1fr; gap: 6px; }
+  .settings-range-control { grid-template-columns: minmax(0,1fr) auto; }
+}
+
+/* Reader appearance preferences. Controls and content share the selected palette. */
+body.reader-theme-light { background: #f5f5f4; color: #292524; }
+body.reader-theme-light .mantra { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .samhita-text { color: #292524; }
+body.reader-theme-light .pada-patha { color: #9f1239; border-color: #e7e5e4; }
+body.reader-theme-light .ref { color: #1d4ed8; }
+body.reader-theme-light .mantra.khanda { background: #fffbeb; border-color: #d97706; }
+body.reader-theme-light .mantra.highlight { background: #dbeafe; border-color: #2563eb; }
+body.reader-theme-light .sticky-topbar-head,
+body.reader-theme-light .topbar { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .topbar button,
+body.reader-theme-light .topbar input,
+body.reader-theme-light .topbar select,
+body.reader-theme-light .settings-toggle { background: #f5f5f4; color: #292524; border-color: #a8a29e; }
+body.reader-theme-light .reader-settings-panel { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .reader-settings-panel select { background: #f5f5f4; color: #292524; }
+body.reader-theme-light .continue-reading-button { background: #dbeafe; color: #1e3a8a; }
+body.reader-theme-sepia { background: #f4ecd8; color: #433422; }
+body.reader-theme-sepia .mantra { background: #fbf4e4; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .samhita-text { color: #433422; }
+body.reader-theme-sepia .pada-patha { color: #8b3f35; border-color: #e1d2b6; }
+body.reader-theme-sepia .ref { color: #805b2b; }
+body.reader-theme-sepia .mantra.khanda { background: #f8e9c8; border-color: #b7791f; }
+body.reader-theme-sepia .mantra.highlight { background: #efe0bd; border-color: #9a6b2f; }
+body.reader-theme-sepia .sticky-topbar-head,
+body.reader-theme-sepia .topbar { background: #eee2c7; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .topbar button,
+body.reader-theme-sepia .topbar input,
+body.reader-theme-sepia .topbar select,
+body.reader-theme-sepia .settings-toggle { background: #f8f0df; color: #433422; border-color: #b8a582; }
+body.reader-theme-sepia .reader-settings-panel { background: #fbf4e4; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .reader-settings-panel select { background: #f8f0df; color: #433422; }
+body.reader-theme-sepia .continue-reading-button { background: #e8d8b5; color: #5b4325; }
+
+body .mantra { font-size: var(--reader-font-size, 24px) !important; }
+body .pada-patha { font-size: calc(var(--reader-font-size, 24px) * .92) !important; }
+
 @media (max-width: 600px) {
   .topbar-head { gap: 8px; }
   .settings-toggle { width: 34px; height: 34px; flex-basis: 34px; }
