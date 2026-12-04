@@ -143,6 +143,33 @@ The text is stored in `rigveda.json` — a flat key-value structure keyed by Rik
 
 The accent marks use standard Unicode: `U+0951` (Udātta), `U+0952` (Anudātta), and the Vedic Extensions block `U+1CD0–U+1CFA`.
 
+
+### Script dataset deduplication investigation (PR 2)
+
+A read-only comparison utility is available at `scripts/compare_script_datasets.py`. Run it from the repository root with:
+
+```bash
+python scripts/compare_script_datasets.py
+python scripts/compare_script_datasets.py --json
+```
+
+The utility applies the same fixed-codepoint conversion currently used by `app.js` and compares every entry key, the Samhita text, the accent-bearing Samhita field, the Pada Patha field, and non-text metadata. It reports exact differences separately from differences that disappear when single and double danda punctuation is treated as equivalent. It does not edit any dataset.
+
+**Initial comparison of the deployed datasets (10,587 entries in each file):**
+
+| Script / field | Exact differences | Danda-only differences | Other differences |
+|---|---:|---:|---:|
+| Kannada — `text` | 10,574 | 10,572 | 2 |
+| Kannada — `samh_dev_acc` | 10,562 | 10,562 | 0 |
+| Kannada — `pada_dev_acc` | 10,562 | 10,562 | 0 |
+| Telugu — `text` | 10,575 | 9,924 | 651 |
+| Telugu — `samh_dev_acc` | 10,562 | 9,919 | 643 |
+| Telugu — `pada_dev_acc` | 10,562 | 10,534 | 28 |
+
+The key sets and non-text metadata match in this comparison. Most exact differences are punctuation: the alternate-script datasets commonly use the two-character `।।` sequence where the Devanagari dataset uses `॥`. The Kannada `text` field also has two non-punctuation differences; one is the initial sacred syllable represented as `ॐ` in Devanagari versus `ಓಂ`, which the current fixed-offset converter produces as `ओं`. Telugu has additional content/spelling differences after punctuation normalization.
+
+**Conclusion: deduplication is not safe yet.** The current converter is not a lossless round trip for all fields. Keep both alternate datasets. The counts above are diagnostic, not a claim that all punctuation-only differences are automatically safe to normalize: Vedic accents and every remaining orthographic difference must be reviewed before any data-generation or deletion proposal.
+
 ---
 
 ## Local Development
