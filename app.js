@@ -2447,9 +2447,15 @@ async function acquireAutoScrollWakeLock() {
   if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
   try {
     if (autoScrollWakeLock && !autoScrollWakeLock.released) return;
-    autoScrollWakeLock = await navigator.wakeLock.request("screen");
+    const lock = await navigator.wakeLock.request("screen");
+    // The request may resolve after the reader has already been paused.
+    if (autoScrollTimer === null || document.visibilityState !== "visible") {
+      await lock.release();
+      return;
+    }
+    autoScrollWakeLock = lock;
     autoScrollWakeLock.addEventListener("release", () => {
-      autoScrollWakeLock = null;
+      if (autoScrollWakeLock === lock) autoScrollWakeLock = null;
     }, { once: true });
   } catch (error) {
     // Wake Lock is optional; auto-scroll continues normally when unavailable.
