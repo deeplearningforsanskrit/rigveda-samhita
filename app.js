@@ -1646,13 +1646,16 @@ function renderSuktaCollectionReader() {
   disablePagerButtons();
   updatePageInfo(collection.name);
   root.innerHTML = "";
-  root.appendChild(createSuktaBackToSamhitaButton());
+  const navigation = document.createElement("div");
+  navigation.className = "collection-navigation";
+  navigation.appendChild(createSuktaBackToSamhitaButton());
   const back = document.createElement("button");
   back.type = "button";
   back.className = "collection-back-button";
   back.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.backToCollections || "← All Suktas";
   back.addEventListener("click", renderSuktaCollectionList);
-  root.appendChild(back);
+  navigation.appendChild(back);
+  root.appendChild(navigation);
   const heading = document.createElement("h2");
   heading.className = "collection-reader-title";
   heading.textContent = collection.name;
