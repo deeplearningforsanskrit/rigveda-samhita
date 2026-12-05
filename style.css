@@ -2474,7 +2474,8 @@ body.collections-view .collection-navigation .collection-return-button {
 /* Six compact primary actions share one consistent row, including Suktani. */
 .nav-toolbar .nav-buttons {
   display: grid !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* auto-fit collapses the unused track when the install action is hidden. */
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   align-items: stretch;
   gap: 6px;
   width: 100%;
@@ -2517,7 +2518,8 @@ body.collections-view .collection-navigation .collection-return-button {
 }
 @media (max-width: 600px) {
   .nav-toolbar .nav-buttons {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    /* Keep all visible actions equally sized with no reserved install-button slot. */
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 4px;
   }
   .nav-buttons > .nav-btn,
