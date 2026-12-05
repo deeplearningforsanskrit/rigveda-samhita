@@ -1,0 +1,24 @@
+[
+  {
+    "id": "pratah-sukta",
+    "name": "प्रातः सूक्त",
+    "sections": [
+      {
+        "mandala": 7,
+        "sukta": 41
+      }
+    ],
+    "slug": "pratahsuktam"
+  },
+  {
+    "id": "ratri-sukta",
+    "name": "रात्रि सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 127
+      }
+    ],
+    "slug": "ratrisuktam"
+  }
+]

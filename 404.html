@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ऋग्वेद संहिता</title>
+</head>
+<body>
+  <p>Opening the requested Sūkta…</p>
+  <script>
+    (function () {
+      // GitHub Pages serves this file for nested paths that do not have a
+      // physical directory. Send Suktani links through the app shell while
+      // preserving the repository or PR-preview deployment prefix.
+      var match = window.location.pathname.match(/^(.*)\/suktani(?:\/([^/]+))?\/?$/);
+      if (match) {
+        var base = match[1] || "";
+        var slug = match[2] || "list";
+        window.location.replace(base + "/?suktani=" + encodeURIComponent(slug));
+        return;
+      }
+      document.body.textContent = "Page not found. Please return to Rigveda Samhita.";
+    })();
+  </script>
+</body>
+</html>
