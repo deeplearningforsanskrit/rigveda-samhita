@@ -170,3 +170,7 @@ Then open `http://localhost:8000`. The Service Worker will register but cache-ve
 वन्दे गुरु परम्पराम्
 
 Developed by [Abhijit Deo](https://abhi-glitchhg.github.io/) · [Project Website](https://deeplearningforsanskrit.github.io/)
+
+## Shareable Suktani links
+
+Curated Suktas have stable, shareable paths. Open `/suktani/` for the collection list, or open an individual collection directly, for example `/suktani/pratahsuktam` and `/suktani/ratrisuktam`. The GitHub Pages `404.html` fallback routes these nested paths back through the app shell so direct links and refreshes work on both production and PR preview deployments.
