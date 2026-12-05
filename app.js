@@ -447,6 +447,8 @@ async function loadData(script = CURRENT_SCRIPT) {
 function applyLoadedData(data) {
   const indexStartedAt = performance.now();
   ENTRIES = flattenFlatRigvedaData(data);
+  const suktasToggle = document.getElementById("suktasToggle");
+  if (suktasToggle) suktasToggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
   SUKTA_PAGES = buildSuktaPages(ENTRIES);
   buildIndexes();
   logSearchPerf("main-thread index built", {
@@ -950,6 +952,8 @@ function bindEvents() {
       CURRENT_UI_LANGUAGE = UI_TRANSLATIONS[event.target.value] ? event.target.value : "mr";
       localStorage.setItem("rigvedaUiLanguage", CURRENT_UI_LANGUAGE);
       applyUiLanguage();
+      if (COLLECTION_LIST_OPEN) renderSuktaCollectionList();
+      else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader();
     });
   }
   applyUiLanguage();
@@ -1652,7 +1656,7 @@ async function loadSuktaCollections() {
     const data = await response.json();
     SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
     const toggle = document.getElementById("suktasToggle");
-    if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0;
+    if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
   } catch (error) {
     console.warn("[Suktas] Could not load collection definitions:", error);
     const toggle = document.getElementById("suktasToggle");
