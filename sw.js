@@ -14,6 +14,7 @@ const ASSETS_TO_CACHE = [
   './app.js',
   './search-worker.js',
   './version.json',
+  './suktas.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
