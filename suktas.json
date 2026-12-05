@@ -8,5 +8,15 @@
         "sukta": 41
       }
     ]
+  },
+  {
+    "id": "ratri-sukta",
+    "name": "रात्रि सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 127
+      }
+    ]
   }
 ]
