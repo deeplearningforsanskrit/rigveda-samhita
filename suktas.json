@@ -20,5 +20,16 @@
       }
     ],
     "slug": "ratrisuktam"
+  },
+  {
+    "id": "brahmanaspati-sukta",
+    "name": "ब्रह्मणस्पति सूक्त",
+    "sections": [
+      {
+        "mandala": 2,
+        "sukta": 23
+      }
+    ],
+    "slug": "brahmanaspati-suktam"
   }
 ]
