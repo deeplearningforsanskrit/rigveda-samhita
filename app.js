@@ -954,8 +954,8 @@ function bindEvents() {
       CURRENT_UI_LANGUAGE = UI_TRANSLATIONS[event.target.value] ? event.target.value : "mr";
       localStorage.setItem("rigvedaUiLanguage", CURRENT_UI_LANGUAGE);
       applyUiLanguage();
-      if (COLLECTION_LIST_OPEN) renderSuktaCollectionList();
-      else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader();
+      if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+      else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader(false);
     });
   }
   applyUiLanguage();
