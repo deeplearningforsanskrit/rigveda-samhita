@@ -8,6 +8,7 @@ const FALLBACK_CACHE_NAME = 'rigveda-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './404.html',
   './manifest.json',
   './style.css',
   './rigveda.json',
