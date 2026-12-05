@@ -222,6 +222,7 @@
     const promptEl = document.getElementById('pwaInstallPrompt');
     const installButton = document.getElementById('pwaInstallButton');
     const settingsInstallButton = document.getElementById('settingsInstallButton');
+    const settingsInstallRow = document.querySelector('.settings-install-row');
     const headerInstallButton = document.getElementById('headerInstallButton');
     const helpEl = document.getElementById('pwaInstallHelp');
     const descriptionEl = document.getElementById('pwaInstallDescription');
@@ -240,6 +241,7 @@
     const syncInstallButtonVisibility = () => {
       isStandalone = isPwaInstalled();
       if (settingsInstallButton) settingsInstallButton.hidden = isStandalone;
+      if (settingsInstallRow) settingsInstallRow.hidden = isStandalone;
       if (headerInstallButton) headerInstallButton.hidden = isStandalone;
       if (isStandalone) promptEl.hidden = true;
     };
@@ -299,6 +301,7 @@
       promptEl.hidden = true;
       deferredInstallPrompt = null;
       if (settingsInstallButton) settingsInstallButton.hidden = true;
+      if (settingsInstallRow) settingsInstallRow.hidden = true;
       if (headerInstallButton) headerInstallButton.hidden = true;
     });
 
