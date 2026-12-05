@@ -233,10 +233,23 @@
     let deferredInstallPrompt = null;
     let isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    let isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    // Shared PWA-installed check: use the same detection for every install entry point.
+    const isPwaInstalled = () => window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
-    if (isStandalone && settingsInstallButton) settingsInstallButton.hidden = true;
-    if (isStandalone && headerInstallButton) headerInstallButton.hidden = true;
+    let isStandalone = isPwaInstalled();
+    const syncInstallButtonVisibility = () => {
+      isStandalone = isPwaInstalled();
+      if (settingsInstallButton) settingsInstallButton.hidden = isStandalone;
+      if (headerInstallButton) headerInstallButton.hidden = isStandalone;
+      if (isStandalone) promptEl.hidden = true;
+    };
+    syncInstallButtonVisibility();
+    const displayModeQuery = window.matchMedia('(display-mode: standalone)');
+    if (displayModeQuery.addEventListener) {
+      displayModeQuery.addEventListener('change', syncInstallButtonVisibility);
+    } else if (displayModeQuery.addListener) {
+      displayModeQuery.addListener(syncInstallButtonVisibility);
+    }
 
     const wasDismissed = () => {
       try { return sessionStorage.getItem(SESSION_DISMISS_KEY) === '1'; }
@@ -281,6 +294,7 @@
     });
 
     window.addEventListener('appinstalled', () => {
+      // Some browsers don't update display-mode immediately after installation.
       isStandalone = true;
       promptEl.hidden = true;
       deferredInstallPrompt = null;
