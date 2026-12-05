@@ -470,9 +470,11 @@ function applyLoadedData(data) {
   updateJumpModeUI();
 
   loadPageFromUrl();
-  if (COLLECTION_LIST_OPEN) renderSuktaCollectionList();
-  else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader();
-  else renderBrowseMode();
+  if (!restoreSuktaniRouteFromLocation()) {
+    if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+    else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader(false);
+    else renderBrowseMode();
+  }
 }
 
 function getScriptName(script) {
@@ -1556,7 +1558,53 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 
+function getSuktaniBasePath() {
+  const path = window.location.pathname;
+  const routeMatch = path.match(/^(.*)\/suktani(?:\/[^/]+)?\/?$/);
+  const base = routeMatch ? routeMatch[1] : path.replace(/\/$/, "");
+  return base || "";
+}
+
+function updateSuktaniUrl(slug = null, replace = false) {
+  const base = getSuktaniBasePath();
+  const target = slug ? `${base}/suktani/${slug}` : `${base}/suktani/`;
+  const method = replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", target);
+}
+
+function readSuktaniRoute() {
+  const pathMatch = window.location.pathname.match(/\/suktani(?:\/([^/]+))?\/?$/);
+  if (pathMatch) return { isSuktani: true, slug: pathMatch[1] || null };
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("suktani")) {
+    const slug = params.get("suktani");
+    return { isSuktani: true, slug: slug && slug !== "list" ? slug : null, fromFallback: true };
+  }
+  return { isSuktani: false, slug: null };
+}
+
+function restoreSuktaniRouteFromLocation() {
+  const route = readSuktaniRoute();
+  if (!route.isSuktani || !ENTRIES.length || !SUKTA_COLLECTIONS.length) return false;
+  if (route.fromFallback) updateSuktaniUrl(route.slug, true);
+  if (!route.slug) {
+    renderSuktaCollectionList(false);
+    return true;
+  }
+  const collection = SUKTA_COLLECTIONS.find(item => item.slug === route.slug);
+  if (!collection) {
+    renderSuktaCollectionList(false);
+    return true;
+  }
+  CURRENT_COLLECTION_ID = collection.id;
+  COLLECTION_LIST_OPEN = false;
+  renderSuktaCollectionReader(false);
+  return true;
+}
+
 function returnToRigvedaSamhita() {
+  const base = getSuktaniBasePath();
+  window.history.pushState({}, "", `${base}/` || "/");
   document.body.classList.remove("collections-view");
   COLLECTION_LIST_OPEN = false;
   CURRENT_COLLECTION_ID = null;
@@ -1573,12 +1621,13 @@ function createSuktaBackToSamhitaButton() {
   return button;
 }
 
-function renderSuktaCollectionList() {
+function renderSuktaCollectionList(updateHistory = true) {
   const root = document.getElementById("results");
   if (!root) return;
   INFINITE_SCROLL_ACTIVE = false;
   COLLECTION_LIST_OPEN = true;
   CURRENT_COLLECTION_ID = null;
+  if (updateHistory) updateSuktaniUrl();
   document.body.classList.add("collections-view");
   disablePagerButtons();
   updatePageInfo(UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collections || "Suktas");
@@ -1602,7 +1651,8 @@ function renderSuktaCollectionList() {
     button.addEventListener("click", () => {
       CURRENT_COLLECTION_ID = collection.id;
       COLLECTION_LIST_OPEN = false;
-      renderSuktaCollectionReader();
+      if (collection.slug) updateSuktaniUrl(collection.slug);
+      renderSuktaCollectionReader(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     list.appendChild(button);
@@ -1633,7 +1683,7 @@ function resolveSuktaCollectionEntries(collection) {
   return selected;
 }
 
-function renderSuktaCollectionReader() {
+function renderSuktaCollectionReader(updateHistory = true) {
   const root = document.getElementById("results");
   const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
   if (!root || !collection) {
@@ -1642,6 +1692,7 @@ function renderSuktaCollectionReader() {
   }
   INFINITE_SCROLL_ACTIVE = false;
   COLLECTION_LIST_OPEN = false;
+  if (updateHistory && collection.slug) updateSuktaniUrl(collection.slug);
   document.body.classList.add("collections-view");
   disablePagerButtons();
   updatePageInfo(collection.name);
@@ -1653,7 +1704,7 @@ function renderSuktaCollectionReader() {
   back.type = "button";
   back.className = "collection-back-button";
   back.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.backToCollections || "← All Suktas";
-  back.addEventListener("click", renderSuktaCollectionList);
+  back.addEventListener("click", () => renderSuktaCollectionList());
   navigation.appendChild(back);
   root.appendChild(navigation);
   const heading = document.createElement("h2");
@@ -1679,6 +1730,7 @@ async function loadSuktaCollections() {
     SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
     const toggle = document.getElementById("suktasToggle");
     if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
+    restoreSuktaniRouteFromLocation();
   } catch (error) {
     console.warn("[Suktas] Could not load collection definitions:", error);
     const toggle = document.getElementById("suktasToggle");
@@ -2466,9 +2518,8 @@ function loadPageFromUrl() {
   return true;
 }
 window.addEventListener("popstate", () => {
-  if (loadPageFromUrl()) {
-    renderBrowseMode();
-  }
+  if (restoreSuktaniRouteFromLocation()) return;
+  if (loadPageFromUrl()) renderBrowseMode();
 });
 
 let autoScrollTimer = null;
