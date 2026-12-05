@@ -2532,3 +2532,11 @@ body.collections-view .collection-navigation .collection-return-button {
     word-break: normal;
   }
 }
+
+
+/* The native hidden attribute must win over the navigation row's flex/grid rules. */
+#headerInstallButton[hidden],
+#settingsInstallButton[hidden],
+#pwaInstallPrompt[hidden] {
+  display: none !important;
+}
