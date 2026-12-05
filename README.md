@@ -40,6 +40,7 @@ rigveda-samhita/
 ├── app.js           # All rendering, search, navigation logic
 ├── style.css        # Styling and typography
 ├── rigveda.json     # Full text data (Samhitā + Pada Pāṭha, with accents)
+├── suktas.json      # Curated Sūkta collections as ordered source sections
 ├── sw.js            # Service Worker with version-aware cache busting
 ├── manifest.json    # PWA manifest
 ├── version.json     # Cache version string — bump to push updates to users
