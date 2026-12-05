@@ -2427,3 +2427,20 @@ body.collections-view .reader-toolbar,
 body.collections-view #scrollSentinel,
 body.collections-view #floatingJumpToggle,
 body.collections-view #floatingAutoScrollToggle { display: none !important; }
+
+/* Keep the exit from the curated collections unmistakably visible on mobile. */
+body.collections-view .collection-return-button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  position: relative;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  white-space: normal;
+  opacity: 1;
+}
