@@ -20,5 +20,80 @@
       }
     ],
     "slug": "ratrisuktam"
+  },
+  {
+    "id": "brahmanaspati-sukta",
+    "name": "ब्रह्मणस्पति सूक्त",
+    "sections": [
+      {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [1]
+      },
+      {
+        "mandala": 1,
+        "sukta": 18,
+        "mantras": [1, 2, 3, 4, 5]
+      },
+      {
+        "mandala": 1,
+        "sukta": 40,
+        "mantras": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+      },
+      {
+        "mandala": 2,
+        "sukta": 24
+      },
+      {
+        "mandala": 2,
+        "sukta": 25
+      },
+      {
+        "mandala": 2,
+        "sukta": 26,
+        "mantras": [1, 2, 3, 4]
+      },
+      {
+        "mandala": 7,
+        "sukta": 97,
+        "mantras": [3]
+      },
+      {
+        "mandala": 7,
+        "sukta": 97,
+        "mantras": [9]
+      },
+      {
+        "mandala": 10,
+        "sukta": 155,
+        "mantras": [2]
+      },
+      {
+        "mandala": 6,
+        "sukta": 75,
+        "mantras": [17]
+      },
+      {
+        "mandala": 10,
+        "sukta": 164,
+        "mantras": [4]
+      },
+      {
+        "mandala": 10,
+        "sukta": 112,
+        "mantras": [9]
+      },
+      {
+        "mandala": 10,
+        "sukta": 60,
+        "mantras": [12]
+      }
+    ],
+    "slug": "brahmanaspati-suktam"
   }
 ]
