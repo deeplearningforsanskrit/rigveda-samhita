@@ -2542,3 +2542,6 @@ body.collections-view .collection-navigation .collection-return-button {
 #pwaInstallPrompt[hidden] {
   display: none !important;
 }
+
+/* Hide the settings install row itself to avoid an empty divider after installation. */
+.settings-install-row[hidden] { display: none !important; }
