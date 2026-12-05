@@ -1593,6 +1593,7 @@ function restoreSuktaniRouteFromLocation() {
   }
   const collection = SUKTA_COLLECTIONS.find(item => item.slug === route.slug);
   if (!collection) {
+    updateSuktaniUrl(null, true);
     renderSuktaCollectionList(false);
     return true;
   }
@@ -2519,7 +2520,8 @@ function loadPageFromUrl() {
 }
 window.addEventListener("popstate", () => {
   if (restoreSuktaniRouteFromLocation()) return;
-  if (loadPageFromUrl()) renderBrowseMode();
+  loadPageFromUrl();
+  renderBrowseMode();
 });
 
 let autoScrollTimer = null;
