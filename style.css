@@ -2469,3 +2469,66 @@ body.collections-view .collection-navigation .collection-return-button {
   text-align: center;
   white-space: normal;
 }
+
+
+/* Six compact primary actions share one consistent row, including Suktani. */
+.nav-toolbar .nav-buttons {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+.nav-buttons > .nav-btn,
+.nav-buttons > #togglePadaBtn,
+.nav-buttons > .more-actions-wrap {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+.nav-buttons > .nav-btn,
+.nav-buttons > #togglePadaBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nav-buttons .more-actions-wrap .more-actions-toggle {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 3px;
+  font-size: 12px;
+  white-space: normal;
+}
+.nav-buttons .suktas-nav-btn {
+  border-color: #64748b;
+  background: #1e293b;
+  font-weight: 700;
+}
+.nav-buttons .suktas-nav-btn:not(:disabled):hover {
+  background: #334155;
+  border-color: #94a3b8;
+}
+@media (max-width: 600px) {
+  .nav-toolbar .nav-buttons {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .nav-buttons > .nav-btn,
+  .nav-buttons > #togglePadaBtn,
+  .nav-buttons .more-actions-wrap .more-actions-toggle {
+    min-height: 44px;
+    padding: 5px 1px;
+    border-radius: 7px;
+    font-size: clamp(8px, 2.65vw, 10px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
