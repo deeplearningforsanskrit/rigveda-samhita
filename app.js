@@ -1567,7 +1567,7 @@ function returnToRigvedaSamhita() {
 function createSuktaBackToSamhitaButton() {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "collection-back-button";
+  button.className = "collection-back-button collection-return-button";
   button.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.backToSamhita || "← Rigveda Samhita";
   button.addEventListener("click", returnToRigvedaSamhita);
   return button;
@@ -1587,8 +1587,8 @@ function renderSuktaCollectionList() {
   list.className = "sukta-collection-list";
   const heading = document.createElement("h2");
   heading.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collections || "Suktas";
-  list.appendChild(heading);
   list.appendChild(createSuktaBackToSamhitaButton());
+  list.appendChild(heading);
   if (!SUKTA_COLLECTIONS.length) {
     const empty = document.createElement("p");
     empty.textContent = "No collections available.";
