@@ -25,7 +25,274 @@
     "id": "pavamana-sukta",
     "name": "पवमान सूक्त",
     "sections": [
-      {\n        "mandala": 9,\n        "sukta": 1\n      },\n      {\n        "mandala": 9,\n        "sukta": 2\n      },\n      {\n        "mandala": 9,\n        "sukta": 3\n      },\n      {\n        "mandala": 9,\n        "sukta": 4\n      },\n      {\n        "mandala": 9,\n        "sukta": 5\n      },\n      {\n        "mandala": 9,\n        "sukta": 6\n      },\n      {\n        "mandala": 9,\n        "sukta": 7\n      },\n      {\n        "mandala": 9,\n        "sukta": 8\n      },\n      {\n        "mandala": 9,\n        "sukta": 9\n      },\n      {\n        "mandala": 9,\n        "sukta": 10\n      },\n      {\n        "mandala": 9,\n        "sukta": 11\n      },\n      {\n        "mandala": 9,\n        "sukta": 12\n      },\n      {\n        "mandala": 9,\n        "sukta": 13\n      },\n      {\n        "mandala": 9,\n        "sukta": 14\n      },\n      {\n        "mandala": 9,\n        "sukta": 15\n      },\n      {\n        "mandala": 9,\n        "sukta": 16\n      },\n      {\n        "mandala": 9,\n        "sukta": 17\n      },\n      {\n        "mandala": 9,\n        "sukta": 18\n      },\n      {\n        "mandala": 9,\n        "sukta": 19\n      },\n      {\n        "mandala": 9,\n        "sukta": 20\n      },\n      {\n        "mandala": 9,\n        "sukta": 21\n      },\n      {\n        "mandala": 9,\n        "sukta": 22\n      },\n      {\n        "mandala": 9,\n        "sukta": 23\n      },\n      {\n        "mandala": 9,\n        "sukta": 24\n      },\n      {\n        "mandala": 9,\n        "sukta": 25\n      },\n      {\n        "mandala": 9,\n        "sukta": 26\n      },\n      {\n        "mandala": 9,\n        "sukta": 27\n      },\n      {\n        "mandala": 9,\n        "sukta": 28\n      },\n      {\n        "mandala": 9,\n        "sukta": 29\n      },\n      {\n        "mandala": 9,\n        "sukta": 30\n      },\n      {\n        "mandala": 9,\n        "sukta": 31\n      },\n      {\n        "mandala": 9,\n        "sukta": 32\n      },\n      {\n        "mandala": 9,\n        "sukta": 33\n      },\n      {\n        "mandala": 9,\n        "sukta": 34\n      },\n      {\n        "mandala": 9,\n        "sukta": 35\n      },\n      {\n        "mandala": 9,\n        "sukta": 36\n      },\n      {\n        "mandala": 9,\n        "sukta": 37\n      },\n      {\n        "mandala": 9,\n        "sukta": 38\n      },\n      {\n        "mandala": 9,\n        "sukta": 39\n      },\n      {\n        "mandala": 9,\n        "sukta": 40\n      },\n      {\n        "mandala": 9,\n        "sukta": 41\n      },\n      {\n        "mandala": 9,\n        "sukta": 42\n      },\n      {\n        "mandala": 9,\n        "sukta": 43\n      },\n      {\n        "mandala": 9,\n        "sukta": 44\n      },\n      {\n        "mandala": 9,\n        "sukta": 45\n      },\n      {\n        "mandala": 9,\n        "sukta": 46\n      },\n      {\n        "mandala": 9,\n        "sukta": 47\n      },\n      {\n        "mandala": 9,\n        "sukta": 48\n      },\n      {\n        "mandala": 9,\n        "sukta": 49\n      },\n      {\n        "mandala": 9,\n        "sukta": 50\n      },\n      {\n        "mandala": 9,\n        "sukta": 51\n      },\n      {\n        "mandala": 9,\n        "sukta": 52\n      },\n      {\n        "mandala": 9,\n        "sukta": 53\n      },\n      {\n        "mandala": 9,\n        "sukta": 54\n      },\n      {\n        "mandala": 9,\n        "sukta": 55\n      },\n      {\n        "mandala": 9,\n        "sukta": 56\n      },\n      {\n        "mandala": 9,\n        "sukta": 57\n      },\n      {\n        "mandala": 9,\n        "sukta": 58\n      },\n      {\n        "mandala": 9,\n        "sukta": 59\n      },\n      {\n        "mandala": 9,\n        "sukta": 60\n      },\n      {\n        "mandala": 9,\n        "sukta": 61\n      },\n      {\n        "mandala": 9,\n        "sukta": 62\n      },\n      {\n        "mandala": 9,\n        "sukta": 63\n      },\n      {\n        "mandala": 9,\n        "sukta": 64\n      },\n      {\n        "mandala": 9,\n        "sukta": 65\n      },\n      {\n        "mandala": 9,\n        "sukta": 66\n      },\n      {\n        "mandala": 9,\n        "sukta": 67\n      }
+      {
+        "mandala": 9,
+        "sukta": 1
+      },
+      {
+        "mandala": 9,
+        "sukta": 2
+      },
+      {
+        "mandala": 9,
+        "sukta": 3
+      },
+      {
+        "mandala": 9,
+        "sukta": 4
+      },
+      {
+        "mandala": 9,
+        "sukta": 5
+      },
+      {
+        "mandala": 9,
+        "sukta": 6
+      },
+      {
+        "mandala": 9,
+        "sukta": 7
+      },
+      {
+        "mandala": 9,
+        "sukta": 8
+      },
+      {
+        "mandala": 9,
+        "sukta": 9
+      },
+      {
+        "mandala": 9,
+        "sukta": 10
+      },
+      {
+        "mandala": 9,
+        "sukta": 11
+      },
+      {
+        "mandala": 9,
+        "sukta": 12
+      },
+      {
+        "mandala": 9,
+        "sukta": 13
+      },
+      {
+        "mandala": 9,
+        "sukta": 14
+      },
+      {
+        "mandala": 9,
+        "sukta": 15
+      },
+      {
+        "mandala": 9,
+        "sukta": 16
+      },
+      {
+        "mandala": 9,
+        "sukta": 17
+      },
+      {
+        "mandala": 9,
+        "sukta": 18
+      },
+      {
+        "mandala": 9,
+        "sukta": 19
+      },
+      {
+        "mandala": 9,
+        "sukta": 20
+      },
+      {
+        "mandala": 9,
+        "sukta": 21
+      },
+      {
+        "mandala": 9,
+        "sukta": 22
+      },
+      {
+        "mandala": 9,
+        "sukta": 23
+      },
+      {
+        "mandala": 9,
+        "sukta": 24
+      },
+      {
+        "mandala": 9,
+        "sukta": 25
+      },
+      {
+        "mandala": 9,
+        "sukta": 26
+      },
+      {
+        "mandala": 9,
+        "sukta": 27
+      },
+      {
+        "mandala": 9,
+        "sukta": 28
+      },
+      {
+        "mandala": 9,
+        "sukta": 29
+      },
+      {
+        "mandala": 9,
+        "sukta": 30
+      },
+      {
+        "mandala": 9,
+        "sukta": 31
+      },
+      {
+        "mandala": 9,
+        "sukta": 32
+      },
+      {
+        "mandala": 9,
+        "sukta": 33
+      },
+      {
+        "mandala": 9,
+        "sukta": 34
+      },
+      {
+        "mandala": 9,
+        "sukta": 35
+      },
+      {
+        "mandala": 9,
+        "sukta": 36
+      },
+      {
+        "mandala": 9,
+        "sukta": 37
+      },
+      {
+        "mandala": 9,
+        "sukta": 38
+      },
+      {
+        "mandala": 9,
+        "sukta": 39
+      },
+      {
+        "mandala": 9,
+        "sukta": 40
+      },
+      {
+        "mandala": 9,
+        "sukta": 41
+      },
+      {
+        "mandala": 9,
+        "sukta": 42
+      },
+      {
+        "mandala": 9,
+        "sukta": 43
+      },
+      {
+        "mandala": 9,
+        "sukta": 44
+      },
+      {
+        "mandala": 9,
+        "sukta": 45
+      },
+      {
+        "mandala": 9,
+        "sukta": 46
+      },
+      {
+        "mandala": 9,
+        "sukta": 47
+      },
+      {
+        "mandala": 9,
+        "sukta": 48
+      },
+      {
+        "mandala": 9,
+        "sukta": 49
+      },
+      {
+        "mandala": 9,
+        "sukta": 50
+      },
+      {
+        "mandala": 9,
+        "sukta": 51
+      },
+      {
+        "mandala": 9,
+        "sukta": 52
+      },
+      {
+        "mandala": 9,
+        "sukta": 53
+      },
+      {
+        "mandala": 9,
+        "sukta": 54
+      },
+      {
+        "mandala": 9,
+        "sukta": 55
+      },
+      {
+        "mandala": 9,
+        "sukta": 56
+      },
+      {
+        "mandala": 9,
+        "sukta": 57
+      },
+      {
+        "mandala": 9,
+        "sukta": 58
+      },
+      {
+        "mandala": 9,
+        "sukta": 59
+      },
+      {
+        "mandala": 9,
+        "sukta": 60
+      },
+      {
+        "mandala": 9,
+        "sukta": 61
+      },
+      {
+        "mandala": 9,
+        "sukta": 62
+      },
+      {
+        "mandala": 9,
+        "sukta": 63
+      },
+      {
+        "mandala": 9,
+        "sukta": 64
+      },
+      {
+        "mandala": 9,
+        "sukta": 65
+      },
+      {
+        "mandala": 9,
+        "sukta": 66
+      },
+      {
+        "mandala": 9,
+        "sukta": 67
+      }
     ],
     "slug": "pavamanasukta"
   },
