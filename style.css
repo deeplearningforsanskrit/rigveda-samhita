@@ -2792,3 +2792,7 @@ body.reader-theme-sepia input[type="range"] {
   accent-color: #57534e;
 }
 
+
+
+/* The pinned title row is the expand affordance while search/navigation is collapsed. */
+.sticky-topbar-head:has(+ .topbar.collapsed) { cursor: pointer; }
