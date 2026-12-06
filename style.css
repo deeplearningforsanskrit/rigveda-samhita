@@ -235,8 +235,10 @@ main {
   display: block;
   margin-bottom: 8px;
   color: #93c5fd;
-  font-size: 14px;
-  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: sans-serif;
+  overflow-wrap: anywhere;
 }
 
 .samhita-text {
@@ -368,12 +370,7 @@ main {
   color: #ffffff;
 }
 
-.meta-ref {
-  margin-bottom: 8px;
-  color: #94a3b8;
-  font-size: 13px;
-  font-family: sans-serif;
-}
+
 
 .topbar {
   position: sticky;
