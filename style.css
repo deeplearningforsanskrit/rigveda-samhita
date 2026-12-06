@@ -2494,10 +2494,9 @@ body .pada-patha { font-size: calc(var(--reader-font-size, 24px) * .92) !importa
 .collection-back-button { margin: 4px 0 16px; }
 .collection-reader-title { margin-top: 4px; }
 .collection-empty { color: #fca5a5; }
-/* The collection index stays minimal, but an individual Sukta reader
-   keeps the expandable header controls available (including Share). */
-body.collections-view.suktani-list-view .topbar .search-toolbar,
-body.collections-view.suktani-list-view .topbar .nav-toolbar,
+/* Keep the Suktani list's search and navigation/share controls available
+   when its header is expanded. Only hide controls that do not apply to
+   collection views; the individual reader retains the same header behaviour. */
 body.collections-view .topbar .suktas-entry-toolbar,
 body.collections-view .topbar .options-toolbar,
 body.collections-view .topbar #status,
