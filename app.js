@@ -1949,7 +1949,15 @@ function formatMantraReference(item) {
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
   const number = value => toScriptDigits(value ?? 0);
 
-  return `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}, ${t.mantra} ${number(item.mantra)} | ${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}, ${t.varga} ${number(item.varga)}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
+  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}, ${t.varga} ${number(item.varga)}`;
+
+  // Khanda entries represent a section/range, not an individual mantra.
+  if (item.is_khanda) {
+    return `${samhitaReference} | ${arrangementReference}`;
+  }
+
+  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${arrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
