@@ -2310,6 +2310,69 @@ body.reader-theme-sepia .reader-settings-panel { background: #fbf4e4; color: #43
 body.reader-theme-sepia .reader-settings-panel select { background: #f8f0df; color: #433422; }
 body.reader-theme-sepia .continue-reading-button { background: #e8d8b5; color: #5b4325; }
 
+/* The expanded Go/navigation panel must follow the selected reader palette too. */
+body.reader-theme-light .jump-navigation-panel {
+  background: #fff;
+  color: #292524;
+  border-color: #d6d3d1;
+  box-shadow: 0 12px 32px rgba(41, 37, 36, 0.16);
+}
+body.reader-theme-light .jump-navigation-panel .jump-controls label,
+body.reader-theme-light .jump-navigation-panel .input-list-wrapper label {
+  color: #57534e;
+}
+body.reader-theme-light .jump-navigation-panel .jump-mode-tab {
+  background: #f5f5f4;
+  color: #44403c;
+  border-color: #a8a29e;
+}
+body.reader-theme-light .jump-navigation-panel .jump-mode-tab.active,
+body.reader-theme-light .jump-navigation-panel .jump-mode-tab[aria-selected="true"] {
+  background: #e7e5e4;
+  color: #1c1917;
+  border-color: #78716c;
+}
+body.reader-theme-light .jump-navigation-panel input,
+body.reader-theme-light .jump-navigation-panel select,
+body.reader-theme-light .jump-navigation-panel #jumpGo,
+body.reader-theme-light .jump-navigation-panel .navigation-panel-close {
+  background: #f5f5f4;
+  color: #292524;
+  border-color: #a8a29e;
+  color-scheme: light;
+}
+body.reader-theme-sepia .jump-navigation-panel {
+  background: #fbf4e4;
+  color: #433422;
+  border-color: #d6c6a5;
+  box-shadow: 0 12px 32px rgba(67, 52, 34, 0.18);
+}
+body.reader-theme-sepia .jump-navigation-panel .jump-controls label,
+body.reader-theme-sepia .jump-navigation-panel .input-list-wrapper label {
+  color: #6b563b;
+}
+body.reader-theme-sepia .jump-navigation-panel .jump-mode-tab {
+  background: #f8f0df;
+  color: #5b4325;
+  border-color: #b8a582;
+}
+body.reader-theme-sepia .jump-navigation-panel .jump-mode-tab.active,
+body.reader-theme-sepia .jump-navigation-panel .jump-mode-tab[aria-selected="true"] {
+  background: #e8d8b5;
+  color: #433422;
+  border-color: #9a8056;
+}
+body.reader-theme-sepia .jump-navigation-panel input,
+body.reader-theme-sepia .jump-navigation-panel select,
+body.reader-theme-sepia .jump-navigation-panel #jumpGo,
+body.reader-theme-sepia .jump-navigation-panel .navigation-panel-close {
+  background: #f8f0df;
+  color: #433422;
+  border-color: #b8a582;
+  color-scheme: light;
+}
+
+
 body .mantra { font-size: var(--reader-font-size, 24px) !important; }
 body .pada-patha { font-size: calc(var(--reader-font-size, 24px) * .92) !important; }
 
@@ -2494,10 +2557,9 @@ body .pada-patha { font-size: calc(var(--reader-font-size, 24px) * .92) !importa
 .collection-back-button { margin: 4px 0 16px; }
 .collection-reader-title { margin-top: 4px; }
 .collection-empty { color: #fca5a5; }
-/* The collection index stays minimal, but an individual Sukta reader
-   keeps the expandable header controls available (including Share). */
-body.collections-view.suktani-list-view .topbar .search-toolbar,
-body.collections-view.suktani-list-view .topbar .nav-toolbar,
+/* Keep the Suktani list's search and navigation/share controls available
+   when its header is expanded. Only hide controls that do not apply to
+   collection views; the individual reader retains the same header behaviour. */
 body.collections-view .topbar .suktas-entry-toolbar,
 body.collections-view .topbar .options-toolbar,
 body.collections-view .topbar #status,
@@ -2906,4 +2968,25 @@ body.reader-theme-sepia .mantra-collections a:focus-visible {
 }
 body.reader-theme-sepia .mantra-collections a:focus-visible {
   outline-color: #805b2b;
+}
+
+
+/* Serious Reading: uninterrupted mantra flow, with spacing only at Varga boundaries. */
+body.serious-reading-mode .mantra {
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.serious-reading-mode .mantra-reference,
+body.serious-reading-mode .sukta-divider {
+  display: none !important;
+}
+body.serious-reading-mode .mantra.varga-start {
+  padding-top: 24px;
+}
+body.serious-reading-mode .mantra + .mantra {
+  margin-top: 0;
 }
