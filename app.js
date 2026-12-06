@@ -1155,7 +1155,7 @@ function bindEvents() {
     const savedInterval = localStorage.getItem("rigvedaScrollInterval");
     if (savedInterval) {
       const seconds = Number(savedInterval) > 10 ? Number(savedInterval) / 1000 : Number(savedInterval);
-      if (seconds >= 2 && seconds <= 6) autoScrollInterval.value = String(seconds);
+      if (seconds >= 2 && seconds <= 20) autoScrollInterval.value = String(seconds);
     }
     updateReaderControlLabels();
     autoScrollInterval.addEventListener("input", updateReaderControlLabels);
