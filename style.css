@@ -2544,6 +2544,9 @@ body.collections-view .collection-navigation .collection-return-button {
 .settings-install-row[hidden] { display: none !important; }
 
 
+/* Linked Suktani are opt-in and remain hidden unless enabled in reader settings. */
+body:not(.show-linked-suktani) .mantra-collections { display: none; }
+
 /* Show curated Suktani memberships as direct links from each mantra. */
 .mantra-collections {
   display: flex;
