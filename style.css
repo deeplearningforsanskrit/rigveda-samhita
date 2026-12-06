@@ -2833,11 +2833,22 @@ body.reader-theme-sepia input#search {
   appearance: none;
 }
 
-
-/* Keep the cache-clearing action clearly distinguishable in every theme. */
-#clearCachedDataBtn {
-  border: 1px solid #64748b;
+/* Make the cache-clearing action easy to spot in light and sepia themes. */
+.reader-settings-panel #clearCachedDataBtn {
+  border: 2px solid #64748b;
+  border-radius: 8px;
 }
-body.reader-theme-light #clearCachedDataBtn {
-  border: 1px solid #78716c;
+body.reader-theme-light .reader-settings-panel #clearCachedDataBtn {
+  border-color: #57534e;
+  background: #f8fafc;
+  color: #292524;
+}
+body.reader-theme-sepia .reader-settings-panel #clearCachedDataBtn {
+  border-color: #6b5b45;
+  background: #f4ead8;
+  color: #3f3428;
+}
+.reader-settings-panel #clearCachedDataBtn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
