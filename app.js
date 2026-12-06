@@ -145,7 +145,7 @@ function saveReadingPosition() {
   if (!page) return;
   const position = {
     mandala: page.mandala,
-    sukta: page.sukta,
+    sukta: page.suktaId ?? page.sukta,
     ref: current?.getAttribute("data-ref") || null,
     offset: current ? Math.round(current.getBoundingClientRect().top - probe) : 0,
     savedAt: Date.now()
@@ -164,7 +164,7 @@ function showContinueReadingIfAvailable() {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(READER_POSITION_KEY) || "null");
-    const pageIndex = saved ? PAGE_INDEX.get(`${Number(saved.mandala)}-${Number(saved.sukta)}`) : null;
+    const pageIndex = saved ? PAGE_INDEX.get(`${Number(saved.mandala)}-${String(saved.sukta)}`) : null;
     button.hidden = pageIndex == null || pageIndex < 0;
     button.dataset.pageIndex = button.hidden ? "" : String(pageIndex);
     button.dataset.ref = saved?.ref || "";
@@ -527,7 +527,7 @@ function syncHeaderFieldsFromCurrentPage() {
 
   if (jumpMode === "rik") {
     jump1.value = String(page.mandala ?? 1);
-    jump2.value = String(page.sukta ?? 1);
+    jump2.value = String(page.suktaId ?? page.sukta ?? 1);
     jump3.value = "1";
   } else {
     const firstItem = page.items?.[0];
@@ -728,6 +728,10 @@ function flattenFlatRigvedaData(data) {
 
       mandala: rikParsed.mandala,
       sukta: rikParsed.sukta,
+      suktaId: rikParsed.suktaId,
+      suktaSortOrder: rikParsed.suktaSortOrder,
+      suktaVariant: rikParsed.suktaVariant,
+      pageKey: rikParsed.pageKey,
       mantra: rikParsed.mantra,
 
       ashtaka: ashtakaParsed.ashtaka,
@@ -735,6 +739,7 @@ function flattenFlatRigvedaData(data) {
       varga: ashtakaParsed.varga,
       ashtakaRicha: ashtakaParsed.richa,
       is_khanda: isKhanda,
+      is_parishisht: value?.is_parishisht === true || rikParsed.isParishishta,
       entryId: rikParsed.mantra ?? 0,
     }));
   }
@@ -743,8 +748,11 @@ function flattenFlatRigvedaData(data) {
     if ((a.mandala ?? Infinity) !== (b.mandala ?? Infinity)) {
       return (a.mandala ?? Infinity) - (b.mandala ?? Infinity);
     }
-    if ((a.sukta ?? Infinity) !== (b.sukta ?? Infinity)) {
-      return (a.sukta ?? Infinity) - (b.sukta ?? Infinity);
+    if ((a.suktaSortOrder ?? Infinity) !== (b.suktaSortOrder ?? Infinity)) {
+      return (a.suktaSortOrder ?? Infinity) - (b.suktaSortOrder ?? Infinity);
+    }
+    if ((a.suktaVariant ?? 0) !== (b.suktaVariant ?? 0)) {
+      return (a.suktaVariant ?? 0) - (b.suktaVariant ?? 0);
     }
     return (a.mantra ?? Infinity) - (b.mantra ?? Infinity);
   });
@@ -761,12 +769,17 @@ function makeEntryObject({
   padaPatha,
   mandala,
   sukta,
+  suktaId,
+  suktaSortOrder,
+  suktaVariant,
+  pageKey,
   mantra,
   ashtaka,
   adhyaya,
   varga,
   ashtakaRicha,
   is_khanda,
+  is_parishisht,
   entryId
 }) {
   // Search index is always built from the Devanagari form, so every
@@ -786,6 +799,10 @@ function makeEntryObject({
 
     mandala,
     sukta,
+    suktaId,
+    suktaSortOrder,
+    suktaVariant,
+    pageKey,
     mantra,
 
     ashtaka,
@@ -793,6 +810,7 @@ function makeEntryObject({
     varga,
     ashtakaRicha,
     is_khanda,
+    is_parishisht,
 
     entryId,
 
@@ -809,19 +827,26 @@ function makeEntryObject({
 }
 
 function parseRikRef(ref) {
-  const m = String(ref ?? "").match(/^(\d+)\.(\d+)\.(\d+)$/);
+  // Canonical: MM.SSS.RR
+  // Parishishta: MM.SSS-Parishisht.RR, a distinct Sukta after SSS.
+  const m = String(ref ?? "").match(/^(\d+)\.(\d+)(-Parishisht)?\.(\d+)$/i);
   if (!m) {
     return {
-      mandala: null,
-      sukta: null,
-      mantra: null,
+      mandala: null, sukta: null, suktaId: null,
+      suktaSortOrder: null, suktaVariant: 0, pageKey: null,
+      isParishishta: false, mantra: null
     };
   }
-
+  const mandala = Number(m[1]);
+  const sukta = Number(m[2]);
+  const isParishishta = Boolean(m[3]);
+  const suktaId = `${sukta}${isParishishta ? "-Parishisht" : ""}`;
   return {
-    mandala: Number(m[1]),
-    sukta: Number(m[2]),
-    mantra: Number(m[3]),
+    mandala, sukta, suktaId, suktaSortOrder: sukta,
+    suktaVariant: isParishishta ? 1 : 0,
+    pageKey: `${mandala}-${suktaId}`,
+    isParishishta,
+    mantra: Number(m[4]),
   };
 }
 
@@ -846,35 +871,33 @@ function parseAshtakaRef(ref) {
 
 function buildSuktaPages(entries) {
   const map = new Map();
-
   for (const item of entries) {
-    const key = `${item.mandala}-${item.sukta}`;
-
+    const key = item.pageKey || `${item.mandala}-${item.suktaId ?? item.sukta}`;
     if (!map.has(key)) {
       map.set(key, {
-        key,
-        mandala: item.mandala,
-        sukta: item.sukta,
+        key, mandala: item.mandala, sukta: item.sukta,
+        suktaId: item.suktaId ?? String(item.sukta),
+        suktaSortOrder: item.suktaSortOrder ?? item.sukta,
+        suktaVariant: item.suktaVariant ?? 0,
+        is_parishisht: item.is_parishisht === true,
         items: [],
       });
     }
-
     map.get(key).items.push(item);
   }
-
   const pages = [...map.values()];
-
   pages.sort((a, b) => {
     if ((a.mandala ?? Infinity) !== (b.mandala ?? Infinity)) {
       return (a.mandala ?? Infinity) - (b.mandala ?? Infinity);
     }
-    return (a.sukta ?? Infinity) - (b.sukta ?? Infinity);
+    if ((a.suktaSortOrder ?? Infinity) !== (b.suktaSortOrder ?? Infinity)) {
+      return (a.suktaSortOrder ?? Infinity) - (b.suktaSortOrder ?? Infinity);
+    }
+    return (a.suktaVariant ?? 0) - (b.suktaVariant ?? 0);
   });
-
   for (const page of pages) {
     page.items.sort((a, b) => (a.mantra ?? Infinity) - (b.mantra ?? Infinity));
   }
-
   return pages;
 }
 
@@ -893,7 +916,7 @@ function buildIndexes() {
   }
 
   SUKTA_PAGES.forEach((page, index) => {
-    PAGE_INDEX.set(`${page.mandala}-${page.sukta}`, index);
+    PAGE_INDEX.set(page.key, index);
   });
 }
 
@@ -1527,7 +1550,10 @@ function onJumpGo() {
     // Default to first mantra if omitted by interface configurations
     if (!v3) v3 = "1";
 
-    const key = buildRikKey(v1, v2, v3);
+    const parishishtaMatch = v2.match(/^(\d+)-Parishisht$/i);
+    const key = parishishtaMatch
+      ? `${padInt(v1, 2)}.${padInt(parishishtaMatch[1], 3)}-Parishisht.${padInt(v3, 2)}`
+      : buildRikKey(v1, v2, v3);
     const entry = RIK_INDEX.get(key);
 
     if (!entry) {
@@ -1645,6 +1671,7 @@ function goToPage(index) {
 }
 
 function getSuktaCollectionsForEntry(item) {
+  if (item.is_parishisht) return [];
   return SUKTA_COLLECTIONS.filter(collection =>
     (collection.sections || []).some(section => {
       if (Number(section.mandala) !== Number(item.mandala) ||
@@ -1780,7 +1807,7 @@ function appendSuktaSection(pageIndex, withDivider) {
   if (withDivider) {
     const divider = document.createElement("div");
     divider.className = "sukta-divider";
-    divider.textContent = `Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`;
+    divider.textContent = `Mandala ${page.mandala} · Sukta ${page.suktaId ?? String(page.sukta).padStart(3, "0")}`;
     section.appendChild(divider);
   }
 
@@ -2208,8 +2235,7 @@ function openEntryInContext(ref) {
   const entry = RIK_INDEX.get(normalizeDotRef(ref));
   if (!entry) return;
 
-  const pageKey = `${entry.mandala}-${entry.sukta}`;
-  const pageIndex = PAGE_INDEX.get(pageKey);
+  const pageIndex = PAGE_INDEX.get(entry.pageKey || `${entry.mandala}-${entry.suktaId ?? entry.sukta}`);
 
   if (pageIndex == null) return;
 
@@ -2255,8 +2281,11 @@ function formatMantraReference(item) {
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
   const number = value => toScriptDigits(value ?? 0);
 
-  const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
+  const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${toScriptDigits(item.suktaId ?? item.sukta)}`;
   const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
+  if (item.is_parishisht) {
+    return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} · परिशिष्ट`;
+  }
 
   // Khanda entries represent a section/range, not an individual mantra.
   if (item.is_khanda) {
@@ -2276,9 +2305,11 @@ function updatePageInfo(overrideText = null) {
     const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
     const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
     const mandala = toScriptDigits(page.mandala);
-    const sukta = toScriptDigits(String(page.sukta).padStart(3, "0"));
+    const suktaLabel = page.is_parishisht
+      ? toScriptDigits(page.suktaId)
+      : toScriptDigits(String(page.sukta).padStart(3, "0"));
     const position = toScriptDigits(`${CURRENT_PAGE_INDEX + 1}/${SUKTA_PAGES.length}`);
-    text = `${t.mandala} ${mandala} · ${t.sukta} ${sukta} · ${position}`;
+    text = `${t.mandala} ${mandala} · ${t.sukta} ${suktaLabel} · ${position}`;
   }
 
   if (top) top.textContent = text;
@@ -2756,12 +2787,12 @@ function updateUrlFromCurrentPage() {
   const url = new URL(window.location);
 
   url.searchParams.set("mandala", page.mandala);
-  url.searchParams.set("sukta", page.sukta);
+  url.searchParams.set("sukta", page.suktaId ?? page.sukta);
 
   history.replaceState(
     {
       mandala: page.mandala,
-      sukta: page.sukta
+      sukta: page.suktaId ?? page.sukta
     },
     "",
     url
@@ -2795,7 +2826,7 @@ function getCurrentShareUrl() {
   // use the same query parameters understood by loadPageFromUrl().
   const url = new URL(window.location.href);
   url.searchParams.set("mandala", page.mandala);
-  url.searchParams.set("sukta", page.sukta);
+  url.searchParams.set("sukta", page.suktaId ?? page.sukta);
   return url.toString();
 }
 
@@ -2839,13 +2870,9 @@ function loadPageFromUrl() {
   const params = new URLSearchParams(window.location.search);
 
   const mandala = Number(params.get("mandala"));
-  const sukta = Number(params.get("sukta"));
-
-  if (!mandala || !sukta) {
-    return false;
-  }
-
-  const pageIndex = PAGE_INDEX.get(`${mandala}-${sukta}`);
+  const suktaId = String(params.get("sukta") ?? "").trim();
+  if (!mandala || !suktaId) return false;
+  const pageIndex = PAGE_INDEX.get(`${mandala}-${suktaId}`);
 
   if (pageIndex == null) {
     return false;
