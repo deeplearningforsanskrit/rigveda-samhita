@@ -25,9 +25,7 @@
     </div>
     <span id="appVersion" class="app-version" aria-label="App version"></span>
     <a id="reportIssueLink" class="report-issue-link" href="https://wa.me/919869202194?text=Hello%2C%20I%20would%20like%20to%20report%20an%20issue%20with%20the%20Rigveda%20Samhita%20website%3A%20" target="_blank" rel="noopener noreferrer" aria-label="Report a website issue on WhatsApp">🐞 <span>त्रुटी कळवा</span></a>
-    <button id="headerToggle" class="header-toggle" type="button" aria-label="Hide header">
-      <span class="chevron">»</span>
-    </button>
+
   </div>
   <div id="readerSettingsPanel" class="reader-settings-panel hidden" aria-label="Reader settings">
     <div class="settings-panel-heading">
@@ -49,14 +47,26 @@
     <option value="telugu">తెలుగు</option>
   </select>
 </div>
-    <div class="settings-scroll-row">
-      <label id="autoScrollIntervalLabel" for="autoScrollInterval">ऋचा /</label>
-      <select id="autoScrollInterval" aria-label="Time per richa">
-        <option value="2000">2 seconds</option>
-        <option value="3000" selected>3 seconds</option>
-        <option value="4000">4 seconds</option>
-        <option value="5000">5 seconds</option>
-        <option value="6000">6 seconds</option>
+    <div class="settings-preference-row">
+      <label id="autoScrollIntervalLabel" for="autoScrollInterval">एका ऋचेसाठी वेळ:</label>
+      <div class="settings-range-control">
+        <input id="autoScrollInterval" type="range" min="2" max="20" step="1" value="3" aria-label="Time per richa">
+        <output id="autoScrollIntervalValue" for="autoScrollInterval">3 सेकंद</output>
+      </div>
+    </div>
+    <div class="settings-preference-row">
+      <label id="readerFontSizeLabel" for="readerFontSize">अक्षरांचा आकार:</label>
+      <div class="settings-range-control">
+        <input id="readerFontSize" type="range" min="18" max="36" step="1" value="24" aria-label="Reader font size">
+        <output id="readerFontSizeValue" for="readerFontSize">24 px</output>
+      </div>
+    </div>
+    <div class="settings-preference-row">
+      <label id="readerThemeLabel" for="readerTheme">वाचनाची रंगसंगती:</label>
+      <select id="readerTheme" aria-label="Reading theme">
+        <option value="dark">गडद</option>
+        <option value="light">प्रकाश</option>
+        <option value="sepia">सेपिया</option>
       </select>
     </div>
     <div class="settings-scroll-row">
@@ -192,6 +202,7 @@
   </div>
 </header>
   <main>
+  <button id="continueReadingButton" class="continue-reading-button" type="button" hidden>वाचन पुढे सुरू ठेवा</button>
   <div class="floating-controls">
     <button id="floatingJumpToggle" class="floating-jump" type="button" aria-label="Open mantra navigation">↗ <span id="floatingJumpLabel">जा</span></button>
     <button id="floatingAutoScrollToggle" class="floating-auto-scroll" type="button" aria-pressed="false" aria-label="Start mantra auto-scroll">▶ Auto-scroll</button>

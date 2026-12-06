@@ -97,9 +97,9 @@ Version **1.8.x** is reserved for bug fixes and small, low-risk improvements. Th
    - Include regression cases for Vedic accents, transliteration, references, Khandas, and existing search behaviour.
 
 5. **PR 5 — Reading experience**
-   - Remember the last-read location and scroll position, and offer a Continue Reading action.
-   - Add font-size and light/dark/sepia controls.
-   - Improve auto-scroll with a slider, tap-to-pause, and Wake Lock where supported, with graceful fallback.
+   - Save the current Sukta and visible mantra reference/offset, and offer a Continue Reading action when no explicit URL location is supplied.
+   - Add persistent font-size and dark/light/sepia controls.
+   - Use a 2–6 second per-Richa slider for auto-scroll, pause on manual touch/scroll, and request Screen Wake Lock where supported with graceful fallback.
 
 6. **PR 6 — Search and navigation UX**
    - Show result counts, contextual snippets, highlighted matches, and the match mode (exact, compact, or fuzzy).

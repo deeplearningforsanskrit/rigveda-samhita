@@ -2230,13 +2230,89 @@ body {
 }
 .settings-scroll-row {
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(110px, .8fr);
+  grid-template-columns: minmax(0,1fr) minmax(130px, 1fr);
   gap: 10px;
   align-items: center;
   padding-top: 10px;
+  margin-top: 10px;
   border-top: 1px solid #334155;
   font-size: 12px;
 }
+.settings-preference-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.settings-range-control {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.settings-range-control input[type="range"] { width: 100%; min-width: 0; accent-color: #60a5fa; }
+.settings-range-control output { min-width: 42px; text-align: right; white-space: nowrap; font: 12px sans-serif; }
+.continue-reading-button {
+  display: block;
+  margin: 10px auto 14px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #60a5fa;
+  border-radius: 999px;
+  background: #1e3a5f;
+  color: #fff;
+  font: 600 14px/1.2 sans-serif;
+  cursor: pointer;
+}
+.continue-reading-button[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .settings-preference-row { grid-template-columns: 1fr; gap: 6px; }
+  .settings-range-control { grid-template-columns: minmax(0,1fr) auto; }
+}
+
+/* Reader appearance preferences. Controls and content share the selected palette. */
+body.reader-theme-light { background: #f5f5f4; color: #292524; }
+body.reader-theme-light .mantra { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .samhita-text { color: #292524; }
+body.reader-theme-light .pada-patha { color: #9f1239; border-color: #e7e5e4; }
+body.reader-theme-light .ref { color: #1d4ed8; }
+body.reader-theme-light .mantra.khanda { background: #fffbeb; border-color: #d97706; }
+body.reader-theme-light .mantra.highlight { background: #dbeafe; border-color: #2563eb; }
+body.reader-theme-light .sticky-topbar-head,
+body.reader-theme-light .topbar { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .topbar button,
+body.reader-theme-light .topbar input,
+body.reader-theme-light .topbar select,
+body.reader-theme-light .settings-toggle { background: #f5f5f4; color: #292524; border-color: #a8a29e; }
+body.reader-theme-light .reader-settings-panel { background: #fff; color: #292524; border-color: #d6d3d1; }
+body.reader-theme-light .reader-settings-panel select { background: #f5f5f4; color: #292524; }
+body.reader-theme-light .continue-reading-button { background: #dbeafe; color: #1e3a8a; }
+body.reader-theme-sepia { background: #f4ecd8; color: #433422; }
+body.reader-theme-sepia .mantra { background: #fbf4e4; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .samhita-text { color: #433422; }
+body.reader-theme-sepia .pada-patha { color: #8b3f35; border-color: #e1d2b6; }
+body.reader-theme-sepia .ref { color: #805b2b; }
+body.reader-theme-sepia .mantra.khanda { background: #f8e9c8; border-color: #b7791f; }
+body.reader-theme-sepia .mantra.highlight { background: #efe0bd; border-color: #9a6b2f; }
+body.reader-theme-sepia .sticky-topbar-head,
+body.reader-theme-sepia .topbar { background: #eee2c7; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .topbar button,
+body.reader-theme-sepia .topbar input,
+body.reader-theme-sepia .topbar select,
+body.reader-theme-sepia .settings-toggle { background: #f8f0df; color: #433422; border-color: #b8a582; }
+body.reader-theme-sepia .reader-settings-panel { background: #fbf4e4; color: #433422; border-color: #d6c6a5; }
+body.reader-theme-sepia .reader-settings-panel select { background: #f8f0df; color: #433422; }
+body.reader-theme-sepia .continue-reading-button { background: #e8d8b5; color: #5b4325; }
+
+body .mantra { font-size: var(--reader-font-size, 24px) !important; }
+body .pada-patha { font-size: calc(var(--reader-font-size, 24px) * .92) !important; }
+
 @media (max-width: 600px) {
   .topbar-head { gap: 8px; }
   .settings-toggle { width: 34px; height: 34px; flex-basis: 34px; }
@@ -2418,8 +2494,10 @@ body {
 .collection-back-button { margin: 4px 0 16px; }
 .collection-reader-title { margin-top: 4px; }
 .collection-empty { color: #fca5a5; }
-body.collections-view .topbar .search-toolbar,
-body.collections-view .topbar .nav-toolbar,
+/* The collection index stays minimal, but an individual Sukta reader
+   keeps the expandable header controls available (including Share). */
+body.collections-view.suktani-list-view .topbar .search-toolbar,
+body.collections-view.suktani-list-view .topbar .nav-toolbar,
 body.collections-view .topbar .suktas-entry-toolbar,
 body.collections-view .topbar .options-toolbar,
 body.collections-view .topbar #status,
@@ -2603,4 +2681,229 @@ body:not(.show-linked-suktani) .mantra-collections { display: none; }
     position: static;
     pointer-events: auto;
   }
+}
+
+/* Apply the selected reading palette consistently to every control and header credit. */
+body.reader-theme-light {
+  --reader-control-bg: #f5f5f4;
+  --reader-control-text: #292524;
+  --reader-control-border: #a8a29e;
+  --reader-control-hover: #e7e5e4;
+  --reader-panel-bg: #fff;
+  --reader-panel-border: #d6d3d1;
+  --reader-muted: #57534e;
+}
+body.reader-theme-sepia {
+  --reader-control-bg: #f8f0df;
+  --reader-control-text: #433422;
+  --reader-control-border: #b8a582;
+  --reader-control-hover: #eee2c7;
+  --reader-panel-bg: #fbf4e4;
+  --reader-panel-border: #d6c6a5;
+  --reader-muted: #6b5740;
+}
+
+body.reader-theme-light .header-tagline,
+body.reader-theme-sepia .header-tagline {
+  color: var(--reader-control-text);
+}
+body.reader-theme-light .header-attribution,
+body.reader-theme-sepia .header-attribution,
+body.reader-theme-light .auto-scroll-toolbar,
+body.reader-theme-sepia .auto-scroll-toolbar,
+body.reader-theme-light .script-selector label,
+body.reader-theme-sepia .script-selector label {
+  color: var(--reader-muted);
+}
+
+/* All buttons use the same neutral control treatment in light and sepia modes. */
+body.reader-theme-light button,
+body.reader-theme-sepia button,
+body.reader-theme-light .report-issue-link,
+body.reader-theme-sepia .report-issue-link {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-bg) !important;
+  border-color: var(--reader-control-border) !important;
+  box-shadow: none;
+}
+body.reader-theme-light button:hover,
+body.reader-theme-sepia button:hover,
+body.reader-theme-light .report-issue-link:hover,
+body.reader-theme-sepia .report-issue-link:hover,
+body.reader-theme-light button:focus-visible,
+body.reader-theme-sepia button:focus-visible {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-hover) !important;
+  border-color: var(--reader-control-border) !important;
+}
+body.reader-theme-light .reader-settings-panel,
+body.reader-theme-sepia .reader-settings-panel,
+body.reader-theme-light .modal-content,
+body.reader-theme-sepia .modal-content,
+body.reader-theme-light .more-actions-menu,
+body.reader-theme-sepia .more-actions-menu,
+body.reader-theme-light .pwa-install-prompt,
+body.reader-theme-sepia .pwa-install-prompt {
+  color: var(--reader-control-text);
+  background: var(--reader-panel-bg);
+  border-color: var(--reader-panel-border);
+}
+body.reader-theme-light .reader-settings-panel *,
+body.reader-theme-sepia .reader-settings-panel *,
+body.reader-theme-light .modal-content *,
+body.reader-theme-sepia .modal-content *,
+body.reader-theme-light .pwa-install-prompt *,
+body.reader-theme-sepia .pwa-install-prompt * {
+  color: inherit;
+}
+body.reader-theme-light .reader-settings-panel select,
+body.reader-theme-sepia .reader-settings-panel select,
+body.reader-theme-light .modal-content select,
+body.reader-theme-sepia .modal-content select,
+body.reader-theme-light .topbar input,
+body.reader-theme-sepia .topbar input {
+  color: var(--reader-control-text);
+  background: var(--reader-control-bg);
+  border-color: var(--reader-control-border);
+}
+body.reader-theme-light .pwa-install-copy p,
+body.reader-theme-sepia .pwa-install-copy p {
+  color: var(--reader-muted);
+}
+body.reader-theme-light .header-attribution a,
+body.reader-theme-sepia .header-attribution a,
+body.reader-theme-light .footer a,
+body.reader-theme-sepia .footer a {
+  color: #1d4ed8;
+}
+body.reader-theme-light .footer,
+body.reader-theme-sepia .footer {
+  color: var(--reader-muted);
+  border-color: var(--reader-panel-border);
+}
+body.reader-theme-light .more-actions-menu,
+body.reader-theme-sepia .more-actions-menu {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+}
+body.reader-theme-light .auto-scroll-toolbar,
+body.reader-theme-sepia .auto-scroll-toolbar {
+  color: var(--reader-muted);
+}
+body.reader-theme-light input[type="range"],
+body.reader-theme-sepia input[type="range"] {
+  accent-color: #57534e;
+}
+
+
+
+/* The pinned title row is the expand affordance while search/navigation is collapsed. */
+.sticky-topbar-head:has(+ .topbar.collapsed) { cursor: pointer; }
+
+
+/* Keep the search field readable when a light reading theme is selected. */
+body.reader-theme-light .topbar .search-toolbar input#search {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-bg) !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+}
+body.reader-theme-sepia .topbar .search-toolbar input#search {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-bg) !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+}
+
+/* Final override for the search field: keep it light in light/sepia reader
+   themes, including the compact mobile and focused-search layouts. */
+body.reader-theme-light .topbar .search-toolbar,
+body.reader-theme-sepia .topbar .search-toolbar {
+  background: transparent !important;
+}
+body.reader-theme-light .topbar .search-toolbar input#search,
+body.reader-theme-light .topbar input#search,
+body.reader-theme-light input#search,
+body.reader-theme-sepia .topbar .search-toolbar input#search,
+body.reader-theme-sepia .topbar input#search,
+body.reader-theme-sepia input#search {
+  color: var(--reader-control-text) !important;
+  background-color: var(--reader-control-bg) !important;
+  background-image: none !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Make the cache-clearing action easy to spot in light and sepia themes. */
+.reader-settings-panel #clearCachedDataBtn {
+  border: 2px solid #64748b;
+  border-radius: 8px;
+}
+body.reader-theme-light .reader-settings-panel #clearCachedDataBtn {
+  border-color: #57534e;
+  background: #f8fafc;
+  color: #292524;
+}
+body.reader-theme-sepia .reader-settings-panel #clearCachedDataBtn {
+  border-color: #6b5b45;
+  background: #f4ead8;
+  color: #3f3428;
+}
+.reader-settings-panel #clearCachedDataBtn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+
+/* Use readable theme-aware colours for Suktani names and collection links. */
+body.reader-theme-light .sukta-collection-list h2,
+body.reader-theme-light .collection-reader-title {
+  color: #292524;
+}
+body.reader-theme-sepia .sukta-collection-list h2,
+body.reader-theme-sepia .collection-reader-title {
+  color: #433422;
+}
+body.reader-theme-light .sukta-collection-item {
+  color: #292524;
+  background: #fff;
+  border-color: #d6d3d1;
+}
+body.reader-theme-light .sukta-collection-item:hover {
+  color: #292524;
+  background: #f5f5f4;
+  border-color: #a8a29e;
+}
+body.reader-theme-sepia .sukta-collection-item {
+  color: #433422;
+  background: #fbf4e4;
+  border-color: #d6c6a5;
+}
+body.reader-theme-sepia .sukta-collection-item:hover {
+  color: #433422;
+  background: #f4ecd8;
+  border-color: #b8a582;
+}
+body.reader-theme-light .mantra-collections-label {
+  color: #57534e;
+}
+body.reader-theme-light .mantra-collections a,
+body.reader-theme-light .mantra-collections a:hover,
+body.reader-theme-light .mantra-collections a:focus-visible {
+  color: #1d4ed8;
+}
+body.reader-theme-light .mantra-collections a:focus-visible {
+  outline-color: #1d4ed8;
+}
+body.reader-theme-sepia .mantra-collections-label {
+  color: #6b5b45;
+}
+body.reader-theme-sepia .mantra-collections a,
+body.reader-theme-sepia .mantra-collections a:hover,
+body.reader-theme-sepia .mantra-collections a:focus-visible {
+  color: #805b2b;
+}
+body.reader-theme-sepia .mantra-collections a:focus-visible {
+  outline-color: #805b2b;
 }
