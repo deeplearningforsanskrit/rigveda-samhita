@@ -2584,3 +2584,12 @@ body:not(.show-linked-suktani) .mantra-collections { display: none; }
   outline-offset: 3px;
   border-radius: 3px;
 }
+
+
+/* Lift the floating Jaa and Swayam Scroll controls slightly on mobile. */
+@media (max-width: 480px) {
+  #floatingJumpToggle,
+  #floatingAutoScrollToggle {
+    bottom: max(22px, calc(env(safe-area-inset-bottom) + 8px));
+  }
+}
