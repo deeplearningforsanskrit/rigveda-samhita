@@ -299,7 +299,7 @@ const headerToggle = document.getElementById("headerToggle");
     const versionData = await response.json();
     const cacheVersion = versionData?.cache_version;
     if (typeof cacheVersion === "string" && cacheVersion.trim()) {
-      const displayVersion = cacheVersion.replace(/^rigveda-v?/i, "v");
+      const displayVersion = cacheVersion.replace(/^rigveda-/i, "");
       versionLabel.textContent = displayVersion;
       versionLabel.title = "App version " + displayVersion;
     }
