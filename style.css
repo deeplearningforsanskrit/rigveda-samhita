@@ -2506,17 +2506,6 @@ body.collections-view .reader-toolbar,
 body.collections-view #scrollSentinel,
 body.collections-view #floatingJumpToggle { display: none !important; }
 
-body.collections-view.suktani-reader-view .topbar .search-toolbar,
-body.collections-view.suktani-reader-view .topbar .nav-toolbar {
-  display: flex !important;
-}
-body.collections-view.suktani-reader-view .topbar .search-toolbar {
-  visibility: visible;
-}
-body.collections-view.suktani-reader-view .topbar .nav-toolbar {
-  visibility: visible;
-}
-
 /* Keep the exit from the curated collections unmistakably visible on mobile. */
 body.collections-view .collection-return-button {
   display: inline-flex !important;
