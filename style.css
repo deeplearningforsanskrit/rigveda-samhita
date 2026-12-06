@@ -2224,6 +2224,12 @@ body {
   font-size: 13px;
   box-sizing: border-box;
 }
+#showLinkedSuktaniToggle {
+  width: 18px;
+  height: 18px;
+  justify-self: start;
+  accent-color: #64748b;
+}
 .settings-scroll-row {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(110px, .8fr);
