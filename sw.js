@@ -1,7 +1,7 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-सौराष्ट्रिका-नारी';
+const FALLBACK_CACHE_NAME = 'rigveda-गीती';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
