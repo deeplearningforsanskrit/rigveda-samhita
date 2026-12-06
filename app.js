@@ -97,7 +97,7 @@ function updateReaderControlLabels() {
 
 function applyReaderTheme(theme, persist = false) {
   const allowed = ["dark", "light", "sepia"];
-  const selected = allowed.includes(theme) ? theme : "dark";
+  const selected = allowed.includes(theme) ? theme : "sepia";
   document.body.classList.remove("reader-theme-dark", "reader-theme-light", "reader-theme-sepia");
   document.body.classList.add(`reader-theme-${selected}`);
   const select = document.getElementById("readerTheme");
@@ -116,7 +116,7 @@ function applyReaderFontSize(value, persist = false) {
 
 function loadReaderPreferences() {
   const savedFontSize = localStorage.getItem(READER_FONT_SIZE_KEY);
-  const savedTheme = localStorage.getItem(READER_THEME_KEY) || "dark";
+  const savedTheme = localStorage.getItem(READER_THEME_KEY) || "sepia";
   applyReaderFontSize(savedFontSize || 24);
   applyReaderTheme(savedTheme);
 }
