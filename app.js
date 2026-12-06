@@ -467,8 +467,16 @@ if (stickyHeader && topbar) {
   stickyHeader.addEventListener("click", (event) => {
     if (!topbar.classList.contains("collapsed")) return;
     if (event.target.closest("#settingsToggle, #readerSettingsPanel, a, button, select, input")) return;
+    // Expanding changes the reserved header height and may adjust scrollY.
+    // Ignore that programmatic scroll so the auto-collapse handler does not
+    // immediately hide the search bar again.
+    headerToggleLockUntil = Date.now() + 800;
+    lastHeaderScrollY = window.scrollY;
     topbar.classList.remove("collapsed");
-    requestAnimationFrame(syncExpandedHeaderSpace);
+    requestAnimationFrame(() => {
+      syncExpandedHeaderSpace();
+      lastHeaderScrollY = window.scrollY;
+    });
   });
 }
 
@@ -485,7 +493,6 @@ window.addEventListener("scroll", () => {
   if (Date.now() < headerToggleLockUntil) return;
 
   topbar.classList.add("collapsed");
-  headerToggle?.setAttribute("aria-label", "Show header");
 }, { passive: true });
 
 
