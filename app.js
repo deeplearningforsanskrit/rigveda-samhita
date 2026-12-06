@@ -2755,13 +2755,35 @@ function updateUrlFromCurrentPage() {
   );
 }
 function getCurrentShareUrl() {
-  const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
-  if (!page) return location.href;
+  // A curated Suktani reader has its own stable route. Do not fall back to
+  // CURRENT_PAGE_INDEX (which is unrelated and defaults to the first Sukta).
+  if (CURRENT_COLLECTION_ID) return window.location.href;
 
-  const mandala = String(page.mandala).padStart(2, "0");
-  const sukta = String(page.sukta).padStart(3, "0");
+  // In the continuous reader, CURRENT_PAGE_INDEX is the starting page, while
+  // the reader may have scrolled through several appended Suktas. Share the
+  // Sukta containing the mantra currently at the top of the viewport.
+  const visibleMantra = Array.from(
+    document.querySelectorAll("#results .mantra[data-ref]")
+  ).find(card => card.getBoundingClientRect().bottom > 0);
 
-  return `https://deeplearningforsanskrit.github.io/rigveda-samhita/preview/sukta/${mandala}-${sukta}.html`;
+  let page = null;
+  const visibleRef = visibleMantra?.dataset.ref;
+  if (visibleRef) {
+    page = SUKTA_PAGES.find(candidate =>
+      candidate.items?.some(item => item.ref === visibleRef)
+    ) || null;
+  }
+
+  // Fall back to the selected Sukta when no mantra is currently visible.
+  page ||= SUKTA_PAGES[CURRENT_PAGE_INDEX];
+  if (!page) return window.location.href;
+
+  // Preserve the current deployment path (production or PR preview) and
+  // use the same query parameters understood by loadPageFromUrl().
+  const url = new URL(window.location.href);
+  url.searchParams.set("mandala", page.mandala);
+  url.searchParams.set("sukta", page.sukta);
+  return url.toString();
 }
 
 async function shareCurrentSukta() {
