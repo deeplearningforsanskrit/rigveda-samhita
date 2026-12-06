@@ -1,0 +1,315 @@
+[
+  {
+    "id": "pratah-sukta",
+    "name": "प्रातः सूक्त",
+    "sections": [
+      {
+        "mandala": 7,
+        "sukta": 41
+      }
+    ],
+    "slug": "pratahsuktam"
+  },
+  {
+    "id": "ratri-sukta",
+    "name": "रात्रि सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 127
+      }
+    ],
+    "slug": "ratrisuktam"
+  },
+  {
+    "id": "pavamana-sukta",
+    "name": "पवमान सूक्त",
+    "sections": [
+      {
+        "mandala": 9,
+        "sukta": 1
+      },
+      {
+        "mandala": 9,
+        "sukta": 2
+      },
+      {
+        "mandala": 9,
+        "sukta": 3
+      },
+      {
+        "mandala": 9,
+        "sukta": 4
+      },
+      {
+        "mandala": 9,
+        "sukta": 5
+      },
+      {
+        "mandala": 9,
+        "sukta": 6
+      },
+      {
+        "mandala": 9,
+        "sukta": 7
+      },
+      {
+        "mandala": 9,
+        "sukta": 8
+      },
+      {
+        "mandala": 9,
+        "sukta": 9
+      },
+      {
+        "mandala": 9,
+        "sukta": 10
+      },
+      {
+        "mandala": 9,
+        "sukta": 11
+      },
+      {
+        "mandala": 9,
+        "sukta": 12
+      },
+      {
+        "mandala": 9,
+        "sukta": 13
+      },
+      {
+        "mandala": 9,
+        "sukta": 14
+      },
+      {
+        "mandala": 9,
+        "sukta": 15
+      },
+      {
+        "mandala": 9,
+        "sukta": 16
+      },
+      {
+        "mandala": 9,
+        "sukta": 17
+      },
+      {
+        "mandala": 9,
+        "sukta": 18
+      },
+      {
+        "mandala": 9,
+        "sukta": 19
+      },
+      {
+        "mandala": 9,
+        "sukta": 20
+      },
+      {
+        "mandala": 9,
+        "sukta": 21
+      },
+      {
+        "mandala": 9,
+        "sukta": 22
+      },
+      {
+        "mandala": 9,
+        "sukta": 23
+      },
+      {
+        "mandala": 9,
+        "sukta": 24
+      },
+      {
+        "mandala": 9,
+        "sukta": 25
+      },
+      {
+        "mandala": 9,
+        "sukta": 26
+      },
+      {
+        "mandala": 9,
+        "sukta": 27
+      },
+      {
+        "mandala": 9,
+        "sukta": 28
+      },
+      {
+        "mandala": 9,
+        "sukta": 29
+      },
+      {
+        "mandala": 9,
+        "sukta": 30
+      },
+      {
+        "mandala": 9,
+        "sukta": 31
+      },
+      {
+        "mandala": 9,
+        "sukta": 32
+      },
+      {
+        "mandala": 9,
+        "sukta": 33
+      },
+      {
+        "mandala": 9,
+        "sukta": 34
+      },
+      {
+        "mandala": 9,
+        "sukta": 35
+      },
+      {
+        "mandala": 9,
+        "sukta": 36
+      },
+      {
+        "mandala": 9,
+        "sukta": 37
+      },
+      {
+        "mandala": 9,
+        "sukta": 38
+      },
+      {
+        "mandala": 9,
+        "sukta": 39
+      },
+      {
+        "mandala": 9,
+        "sukta": 40
+      },
+      {
+        "mandala": 9,
+        "sukta": 41
+      },
+      {
+        "mandala": 9,
+        "sukta": 42
+      },
+      {
+        "mandala": 9,
+        "sukta": 43
+      },
+      {
+        "mandala": 9,
+        "sukta": 44
+      },
+      {
+        "mandala": 9,
+        "sukta": 45
+      },
+      {
+        "mandala": 9,
+        "sukta": 46
+      },
+      {
+        "mandala": 9,
+        "sukta": 47
+      },
+      {
+        "mandala": 9,
+        "sukta": 48
+      },
+      {
+        "mandala": 9,
+        "sukta": 49
+      },
+      {
+        "mandala": 9,
+        "sukta": 50
+      },
+      {
+        "mandala": 9,
+        "sukta": 51
+      },
+      {
+        "mandala": 9,
+        "sukta": 52
+      },
+      {
+        "mandala": 9,
+        "sukta": 53
+      },
+      {
+        "mandala": 9,
+        "sukta": 54
+      },
+      {
+        "mandala": 9,
+        "sukta": 55
+      },
+      {
+        "mandala": 9,
+        "sukta": 56
+      },
+      {
+        "mandala": 9,
+        "sukta": 57
+      },
+      {
+        "mandala": 9,
+        "sukta": 58
+      },
+      {
+        "mandala": 9,
+        "sukta": 59
+      },
+      {
+        "mandala": 9,
+        "sukta": 60
+      },
+      {
+        "mandala": 9,
+        "sukta": 61
+      },
+      {
+        "mandala": 9,
+        "sukta": 62
+      },
+      {
+        "mandala": 9,
+        "sukta": 63
+      },
+      {
+        "mandala": 9,
+        "sukta": 64
+      },
+      {
+        "mandala": 9,
+        "sukta": 65
+      },
+      {
+        "mandala": 9,
+        "sukta": 66
+      },
+      {
+        "mandala": 9,
+        "sukta": 67
+      }
+    ],
+    "slug": "pavamanasukta"
+  },
+  {
+    "id": "purusha-sukta",
+    "name": "पुरुष सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 90
+      },
+      {
+        "mandala": 1,
+        "sukta": 22,
+        "mantra": 17
+      }
+    ],
+    "slug": "purushasukta"
+  }
+]

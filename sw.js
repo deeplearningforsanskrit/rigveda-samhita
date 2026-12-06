@@ -1,19 +1,21 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-v4';
+const FALLBACK_CACHE_NAME = 'rigveda-सौराष्ट्रिका-नारी';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './404.html',
   './manifest.json',
   './style.css',
   './rigveda.json',
   './app.js',
   './search-worker.js',
   './version.json',
+  './suktas.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
@@ -120,6 +122,19 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
+      // Data files must be revalidated against the network so a manual cache
+      // clear (or a fresh load) always gets the latest published JSON.
+      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/.test(requestURL.pathname);
+      if (isDataFile) {
+        try {
+          const networkResponse = await fetch(event.request, { cache: "no-store" });
+          if (networkResponse.ok) await cache.put(event.request, networkResponse.clone());
+          return networkResponse;
+        } catch {
+          return (await cache.match(event.request)) || Response.error();
+        }
+      }
+
       // All other assets: cache-first, fall back to network
       const cached = await cache.match(event.request);
       if (cached) return cached;
@@ -140,7 +155,21 @@ self.addEventListener('fetch', (event) => {
 // ─── MESSAGE: manual update trigger from the page ────────────────────────────
 // The page can post { type: 'CHECK_UPDATE' } to force an immediate re-check.
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'CHECK_UPDATE') {
+  if (event.data?.type === 'CLEAR_DATA_CACHE') {
+    event.waitUntil((async () => {
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/;
+      for (const cacheName of await caches.keys()) {
+        const cache = await caches.open(cacheName);
+        for (const request of await cache.keys()) {
+          if (dataFilePattern.test(new URL(request.url).pathname)) {
+            await cache.delete(request);
+          }
+        }
+      }
+      event.source?.postMessage({ type: 'DATA_CACHE_CLEARED' });
+    })());
+    console.log('[SW] Rigveda and Suktani data caches cleared');
+  } else if (event.data?.type === 'CHECK_UPDATE') {
     event.waitUntil((async () => {
       // Re-read the published version, then use the same safe cache-and-cleanup
       // sequence as activation. Do not delete old data until the new cache is ready.

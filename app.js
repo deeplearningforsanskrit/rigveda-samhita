@@ -1,5 +1,8 @@
 let ENTRIES = [];
 let SUKTA_PAGES = [];
+let SUKTA_COLLECTIONS = [];
+let CURRENT_COLLECTION_ID = null;
+let COLLECTION_LIST_OPEN = false;
 let CURRENT_PAGE_INDEX = 0;
 let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scrolling
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
@@ -14,7 +17,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "प्रकाश", sepia: "सेपिया", continueReading: "वाचन पुढे सुरू ठेवा",
+    settings: "सेटिंग्ज", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "प्रकाश", sepia: "सेपिया", continueReading: "वाचन पुढे सुरू ठेवा",
     language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
@@ -22,10 +25,10 @@ const UI_TRANSLATIONS = {
     mandala: "मंडल", sukta: "सूक्त",
     autoScrollStart: "▶ स्वयंस्क्रोल सुरू करा", autoScrollPause: "Ⅱ थांबवा",
     autoScrollStartLabel: "स्वयंस्क्रोल सुरू करा", autoScrollPauseLabel: "स्वयंस्क्रोल थांबवा",
-    copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा"
+    copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा", collections: "सूक्तानि", backToCollections: "← सूक्त सूची", backToSamhita: "← ऋग्वेद संहिता", collectionUnavailable: "या सूक्तातील मंत्र सापडले नाहीत", collectionMembership: "सूक्तानि:", showLinkedSuktani: "संबंधित सूक्तानि दाखवा"
   },
   en: {
-    settings: "Settings", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "Light", sepia: "Sepia", continueReading: "Continue reading",
+    settings: "Settings", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "Light", sepia: "Sepia", continueReading: "Continue reading",
     language: "Language:", more: "More", previous: "← Previous", next: "Next →",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
@@ -33,10 +36,10 @@ const UI_TRANSLATIONS = {
     mandala: "Mandala", sukta: "Sukta",
     autoScrollStart: "▶ Auto-scroll", autoScrollPause: "Ⅱ Pause",
     autoScrollStartLabel: "Start mantra auto-scroll", autoScrollPauseLabel: "Pause mantra auto-scroll",
-    copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters"
+    copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters", collections: "Suktas", backToCollections: "← All Suktas", backToSamhita: "← Rigveda Samhita", collectionUnavailable: "No mantras found for this sukta", collectionMembership: "Also in:", showLinkedSuktani: "Show linked Suktani"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "లైట్", sepia: "సెపియా", continueReading: "చదవడం కొనసాగించండి",
+    settings: "సెట్టింగ్‌లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "లైట్", sepia: "సెపియా", continueReading: "చదవడం కొనసాగించండి",
     language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
@@ -44,10 +47,10 @@ const UI_TRANSLATIONS = {
     mandala: "మండలం", sukta: "సూక్తం",
     autoScrollStart: "▶ ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPause: "Ⅱ ఆపండి",
     autoScrollStartLabel: "ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPauseLabel: "ఆటో స్క్రోల్ ఆపండి",
-    copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి"
+    copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి", collections: "సూక్తాలు", backToCollections: "← సూక్తాల జాబితా", backToSamhita: "← ఋగ్వేద సంహిత", collectionUnavailable: "ఈ సూక్తంలో మంత్రాలు కనబడలేదు", collectionMembership: "ఇతర సూక్తాలు:", showLinkedSuktani: "సంబంధిత సూక్తాలను చూపించు"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಲೈಟ್", sepia: "ಸೆಪಿಯಾ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಲೈಟ್", sepia: "ಸೆಪಿಯಾ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
     language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
@@ -55,7 +58,7 @@ const UI_TRANSLATIONS = {
     mandala: "ಮಂಡಲ", sukta: "ಸೂಕ್ತ",
     autoScrollStart: "▶ ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPause: "Ⅱ ವಿರಾಮ",
     autoScrollStartLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPauseLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ವಿರಾಮಗೊಳಿಸಿ",
-    copy: "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ"
+    copy: "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ", collections: "ಸೂಕ್ತಗಳು", backToCollections: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", backToSamhita: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", collectionUnavailable: "ಈ ಸೂಕ್ತದಲ್ಲಿ ಮಂತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ", collectionMembership: "ಇತರ ಸೂಕ್ತಗಳು:", showLinkedSuktani: "ಸಂಬಂಧಿತ ಸೂಕ್ತಗಳನ್ನು ತೋರಿಸಿ"
   }
 };
 
@@ -191,11 +194,14 @@ function applyUiLanguage() {
     if (element) element.textContent = value;
   };
   setText("moreActionsToggle", t.more + " ▾");
+  setText("suktasToggle", t.collections);
   setText("headerInstallButton", t.installApp);
   setText("settingsInstallButton", t.installApp);
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
+  setText("clearCachedDataBtn", t.clearCachedData);
   setText("autoScrollIntervalLabel", t.scrollInterval);
+  setText("showLinkedSuktaniLabel", t.showLinkedSuktani);
   setText("readerFontSizeLabel", t.fontSize);
   setText("readerThemeLabel", t.theme);
   setText("continueReadingButton", t.continueReading);
@@ -404,7 +410,7 @@ const headerToggle = document.getElementById("headerToggle");
     const versionData = await response.json();
     const cacheVersion = versionData?.cache_version;
     if (typeof cacheVersion === "string" && cacheVersion.trim()) {
-      const displayVersion = cacheVersion.replace(/^rigveda-v?/i, "v");
+      const displayVersion = cacheVersion.replace(/^rigveda-/i, "");
       versionLabel.textContent = displayVersion;
       versionLabel.title = "App version " + displayVersion;
     }
@@ -512,6 +518,69 @@ function syncHeaderFieldsFromCurrentPage() {
   }
 }
 
+async function clearCachedData() {
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+  if (!window.confirm(t.confirmClearCachedData)) return;
+
+  const button = document.getElementById("clearCachedDataBtn");
+  if (button) button.disabled = true;
+
+  try {
+    const clearInPage = async () => {
+      if (!("caches" in window)) return;
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/;
+      for (const cacheName of await caches.keys()) {
+        const cache = await caches.open(cacheName);
+        for (const request of await cache.keys()) {
+          if (dataFilePattern.test(new URL(request.url).pathname)) {
+            await cache.delete(request);
+          }
+        }
+      }
+    };
+
+    const controller = navigator.serviceWorker?.controller;
+    if (controller) {
+      await new Promise((resolve, reject) => {
+        const timeout = window.setTimeout(() => {
+          navigator.serviceWorker.removeEventListener("message", onMessage);
+          clearInPage().then(resolve, reject);
+        }, 8000);
+        const onMessage = (event) => {
+          if (event.data?.type !== "DATA_CACHE_CLEARED") return;
+          window.clearTimeout(timeout);
+          navigator.serviceWorker.removeEventListener("message", onMessage);
+          resolve();
+        };
+        navigator.serviceWorker.addEventListener("message", onMessage);
+        controller.postMessage({ type: "CLEAR_DATA_CACHE" });
+      });
+    } else {
+      await clearInPage();
+    }
+
+    // Drop the in-memory copies as well; preserve all user preferences in localStorage.
+    Object.keys(DATA_CACHE).forEach((key) => delete DATA_CACHE[key]);
+    SUKTA_COLLECTIONS = [];
+    ENTRIES = [];
+    SUKTA_PAGES = [];
+    RIK_INDEX.clear();
+    ASHTAKA_INDEX.clear();
+    PAGE_INDEX.clear();
+    ADHYAYA_DROPDOWN_CACHE.clear();
+    if (searchWorker) searchWorker.terminate();
+    searchWorker = null;
+    searchWorkerReady = null;
+    searchWorkerPending.clear();
+
+    window.location.reload();
+  } catch (error) {
+    console.error("[Cache] Could not clear cached data:", error);
+    if (button) button.disabled = false;
+    setStatus("Could not clear cached data. Please try again.");
+  }
+}
+
 async function loadData(script = CURRENT_SCRIPT) {
   try {
     CURRENT_SCRIPT = script;
@@ -530,7 +599,7 @@ async function loadData(script = CURRENT_SCRIPT) {
       throw new Error(`Unknown script: ${script}`);
     }
 
-    const res = await fetch(filename);
+    const res = await fetch(filename, { cache: "no-store" });
 
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -552,6 +621,8 @@ async function loadData(script = CURRENT_SCRIPT) {
 function applyLoadedData(data) {
   const indexStartedAt = performance.now();
   ENTRIES = flattenFlatRigvedaData(data);
+  const suktasToggle = document.getElementById("suktasToggle");
+  if (suktasToggle) suktasToggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
   SUKTA_PAGES = buildSuktaPages(ENTRIES);
   buildIndexes();
   logSearchPerf("main-thread index built", {
@@ -573,10 +644,13 @@ function applyLoadedData(data) {
   updateJumpModeUI();
 
   const hasExplicitLocation = loadPageFromUrl();
-  renderBrowseMode();
-  showContinueReadingIfAvailable();
-  if (hasExplicitLocation) {
-    document.getElementById("continueReadingButton")?.setAttribute("hidden", "");
+  const restoredSuktaniRoute = restoreSuktaniRouteFromLocation();
+  if (!restoredSuktaniRoute) {
+    if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+    else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader(false);
+    else renderBrowseMode();
+    showContinueReadingIfAvailable();
+    if (hasExplicitLocation) document.getElementById("continueReadingButton")?.setAttribute("hidden", "");
   }
 }
 
@@ -1057,9 +1131,19 @@ function bindEvents() {
       CURRENT_UI_LANGUAGE = UI_TRANSLATIONS[event.target.value] ? event.target.value : "mr";
       localStorage.setItem("rigvedaUiLanguage", CURRENT_UI_LANGUAGE);
       applyUiLanguage();
+      if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+      else if (CURRENT_COLLECTION_ID) renderSuktaCollectionReader(false);
     });
   }
   applyUiLanguage();
+  const suktasToggle = document.getElementById("suktasToggle");
+  suktasToggle?.addEventListener("click", () => {
+    const searchInput = document.getElementById("search");
+    if (searchInput) searchInput.value = "";
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    renderSuktaCollectionList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   loadReaderPreferences();
   const autoScrollInterval = document.getElementById("autoScrollInterval");
@@ -1081,6 +1165,20 @@ function bindEvents() {
   const readerTheme = document.getElementById("readerTheme");
   readerTheme?.addEventListener("change", () => applyReaderTheme(readerTheme.value, true));
   document.getElementById("continueReadingButton")?.addEventListener("click", continueReading);
+
+  const showLinkedSuktaniToggle = document.getElementById("showLinkedSuktaniToggle");
+  if (showLinkedSuktaniToggle) {
+    const showLinkedSuktani = localStorage.getItem("rigvedaShowLinkedSuktani") === "true";
+    showLinkedSuktaniToggle.checked = showLinkedSuktani;
+    document.body.classList.toggle("show-linked-suktani", showLinkedSuktani);
+    showLinkedSuktaniToggle.addEventListener("change", () => {
+      const enabled = showLinkedSuktaniToggle.checked;
+      localStorage.setItem("rigvedaShowLinkedSuktani", String(enabled));
+      document.body.classList.toggle("show-linked-suktani", enabled);
+    });
+  }
+
+  document.getElementById("clearCachedDataBtn")?.addEventListener("click", clearCachedData);
 
   const settingsToggle = document.getElementById("settingsToggle");
   const settingsPanel = document.getElementById("readerSettingsPanel");
@@ -1522,6 +1620,54 @@ function goToPage(index) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function getSuktaCollectionsForEntry(item) {
+  return SUKTA_COLLECTIONS.filter(collection =>
+    (collection.sections || []).some(section => {
+      if (Number(section.mandala) !== Number(item.mandala) ||
+          Number(section.sukta) !== Number(item.sukta)) return false;
+      return !Array.isArray(section.mantras) ||
+        section.mantras.length === 0 ||
+        section.mantras.map(Number).includes(Number(item.mantra));
+    })
+  );
+}
+
+function openSuktaCollection(collection) {
+  if (!collection?.slug) return;
+  CURRENT_COLLECTION_ID = collection.id;
+  COLLECTION_LIST_OPEN = false;
+  updateSuktaniUrl(collection.slug);
+  renderSuktaCollectionReader(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function appendSuktaCollectionLinks(card, item) {
+  const collections = getSuktaCollectionsForEntry(item)
+    .filter(collection => collection.id !== CURRENT_COLLECTION_ID);
+  if (!collections.length) return;
+
+  const row = document.createElement("div");
+  row.className = "mantra-collections";
+  const label = document.createElement("span");
+  label.className = "mantra-collections-label";
+  label.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr).collectionMembership;
+  row.appendChild(label);
+
+  for (const collection of collections) {
+    if (!collection.slug) continue;
+    const link = document.createElement("a");
+    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
+    link.textContent = collection.name;
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openSuktaCollection(collection);
+    });
+    row.appendChild(link);
+  }
+  if (row.querySelector("a")) card.appendChild(row);
+}
+
 function buildMantraCard(item) {
   const card = document.createElement("div");
   const vdKey = `${item.mandala}.${item.sukta}.${item.mantra}`;
@@ -1534,12 +1680,8 @@ function buildMantraCard(item) {
   card.setAttribute("data-ref", item.ref);
 
   card.innerHTML = `
-    <div class="ref">${escapeHtml(item.ref)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
+    <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
       ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
-
-    </div>
-    <div class="meta-ref">
-      ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
     </div>
     <div class="samhita-text">${escapeHtml(item.text)}</div>
     ${
@@ -1566,6 +1708,8 @@ function buildMantraCard(item) {
       copyToClipboard(item.text, textEl);
     });
   }
+
+  appendSuktaCollectionLinks(card, item);
 
   const padaEl = card.querySelector(".pada-patha");
   if (padaEl) {
@@ -1660,7 +1804,192 @@ window.addEventListener("scroll", () => {
   });
 }, { passive: true });
 
+
+function getSuktaniBasePath() {
+  const path = window.location.pathname;
+  const routeMatch = path.match(/^(.*)\/suktani(?:\/[^/]+)?\/?$/);
+  const base = routeMatch ? routeMatch[1] : path.replace(/\/$/, "");
+  return base || "";
+}
+
+function updateSuktaniUrl(slug = null, replace = false) {
+  const base = getSuktaniBasePath();
+  const target = slug ? `${base}/suktani/${slug}` : `${base}/suktani/`;
+  const method = replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", target);
+}
+
+function readSuktaniRoute() {
+  const pathMatch = window.location.pathname.match(/\/suktani(?:\/([^/]+))?\/?$/);
+  if (pathMatch) return { isSuktani: true, slug: pathMatch[1] || null };
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("suktani")) {
+    const slug = params.get("suktani");
+    return { isSuktani: true, slug: slug && slug !== "list" ? slug : null, fromFallback: true };
+  }
+  return { isSuktani: false, slug: null };
+}
+
+function restoreSuktaniRouteFromLocation() {
+  const route = readSuktaniRoute();
+  if (!route.isSuktani || !ENTRIES.length || !SUKTA_COLLECTIONS.length) return false;
+  if (route.fromFallback) updateSuktaniUrl(route.slug, true);
+  if (!route.slug) {
+    renderSuktaCollectionList(false);
+    return true;
+  }
+  const collection = SUKTA_COLLECTIONS.find(item => item.slug === route.slug);
+  if (!collection) {
+    updateSuktaniUrl(null, true);
+    renderSuktaCollectionList(false);
+    return true;
+  }
+  CURRENT_COLLECTION_ID = collection.id;
+  COLLECTION_LIST_OPEN = false;
+  renderSuktaCollectionReader(false);
+  return true;
+}
+
+function returnToRigvedaSamhita() {
+  const base = getSuktaniBasePath();
+  window.history.pushState({}, "", `${base}/` || "/");
+  document.body.classList.remove("collections-view");
+  COLLECTION_LIST_OPEN = false;
+  CURRENT_COLLECTION_ID = null;
+  renderBrowseMode();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function createSuktaBackToSamhitaButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "collection-back-button collection-return-button";
+  button.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.backToSamhita || "← Rigveda Samhita";
+  button.addEventListener("click", returnToRigvedaSamhita);
+  return button;
+}
+
+function renderSuktaCollectionList(updateHistory = true) {
+  const root = document.getElementById("results");
+  if (!root) return;
+  INFINITE_SCROLL_ACTIVE = false;
+  COLLECTION_LIST_OPEN = true;
+  CURRENT_COLLECTION_ID = null;
+  if (updateHistory) updateSuktaniUrl();
+  document.body.classList.add("collections-view");
+  disablePagerButtons();
+  updatePageInfo(UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collections || "Suktas");
+  root.innerHTML = "";
+  const list = document.createElement("div");
+  list.className = "sukta-collection-list";
+  const heading = document.createElement("h2");
+  heading.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collections || "Suktas";
+  list.appendChild(createSuktaBackToSamhitaButton());
+  list.appendChild(heading);
+  if (!SUKTA_COLLECTIONS.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No collections available.";
+    list.appendChild(empty);
+  }
+  for (const collection of SUKTA_COLLECTIONS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sukta-collection-item";
+    button.textContent = collection.name;
+    button.addEventListener("click", () => {
+      CURRENT_COLLECTION_ID = collection.id;
+      COLLECTION_LIST_OPEN = false;
+      if (collection.slug) updateSuktaniUrl(collection.slug);
+      renderSuktaCollectionReader(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    list.appendChild(button);
+  }
+  root.appendChild(list);
+}
+
+function resolveSuktaCollectionEntries(collection) {
+  const selected = [];
+  const seen = new Set();
+  for (const section of collection.sections || []) {
+    let matches = ENTRIES.filter(item =>
+      item.mandala === Number(section.mandala) &&
+      item.sukta === Number(section.sukta)
+    );
+    if (Array.isArray(section.mantras) && section.mantras.length) {
+      const allowed = new Set(section.mantras.map(Number));
+      matches = matches.filter(item => allowed.has(item.mantra));
+    }
+    matches.sort((a, b) => (a.mantra ?? Infinity) - (b.mantra ?? Infinity));
+    for (const item of matches) {
+      if (!seen.has(item.ref)) {
+        seen.add(item.ref);
+        selected.push(item);
+      }
+    }
+  }
+  return selected;
+}
+
+function renderSuktaCollectionReader(updateHistory = true) {
+  const root = document.getElementById("results");
+  const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
+  if (!root || !collection) {
+    renderSuktaCollectionList();
+    return;
+  }
+  INFINITE_SCROLL_ACTIVE = false;
+  COLLECTION_LIST_OPEN = false;
+  if (updateHistory && collection.slug) updateSuktaniUrl(collection.slug);
+  document.body.classList.add("collections-view");
+  disablePagerButtons();
+  updatePageInfo(collection.name);
+  root.innerHTML = "";
+  const navigation = document.createElement("div");
+  navigation.className = "collection-navigation";
+  navigation.appendChild(createSuktaBackToSamhitaButton());
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "collection-back-button";
+  back.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.backToCollections || "← All Suktas";
+  back.addEventListener("click", () => renderSuktaCollectionList());
+  navigation.appendChild(back);
+  root.appendChild(navigation);
+  const heading = document.createElement("h2");
+  heading.className = "collection-reader-title";
+  heading.textContent = collection.name;
+  root.appendChild(heading);
+  const entries = resolveSuktaCollectionEntries(collection);
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "collection-empty";
+    empty.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collectionUnavailable || "No mantras found for this sukta";
+    root.appendChild(empty);
+    return;
+  }
+  for (const item of entries) root.appendChild(buildMantraCard(item));
+}
+
+async function loadSuktaCollections() {
+  try {
+    const response = await fetch("./suktas.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
+    const toggle = document.getElementById("suktasToggle");
+    if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
+    restoreSuktaniRouteFromLocation();
+  } catch (error) {
+    console.warn("[Suktas] Could not load collection definitions:", error);
+    const toggle = document.getElementById("suktasToggle");
+    if (toggle) toggle.disabled = true;
+  }
+}
+
 function renderBrowseMode(targetRef = null) {
+  document.body.classList.remove("collections-view");
+  COLLECTION_LIST_OPEN = false;
+  CURRENT_COLLECTION_ID = null;
   const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
   const root = document.getElementById("results");
 
@@ -1690,6 +2019,9 @@ function renderBrowseMode(targetRef = null) {
 
 
 function renderSearchMode(rawQuery, mode, results) {
+  document.body.classList.remove("collections-view");
+  COLLECTION_LIST_OPEN = false;
+  CURRENT_COLLECTION_ID = null;
   const root = document.getElementById("results");
   if (!root) return;
 
@@ -1740,11 +2072,8 @@ function renderSearchMode(rawQuery, mode, results) {
   (isVD ? " vasishtha-dveshini" : "");
    
   card.innerHTML = `
-      <div class="ref">${escapeHtml(item.ref)} · Mandala ${item.mandala} · Sukta ${String(item.sukta).padStart(3, "0")}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड </span>' : ""}
-</div>
-      <div class="meta-ref">
-        ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
+      <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
+        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
       </div>
       <div class="samhita-text">${escapeHtml(item.text)}</div>
       ${
@@ -1753,6 +2082,8 @@ function renderSearchMode(rawQuery, mode, results) {
           : ""
       }
     `;
+
+    appendSuktaCollectionLinks(card, item);
 
     // --- LONG PRESS & CLICK HANDLING FOR MOBILE/DESKTOP ---
     let touchTimer = null;
@@ -1865,6 +2196,21 @@ function toScriptDigits(value) {
   return digits
     ? String(value).replace(/\d/g, digit => digits[Number(digit)])
     : String(value);
+}
+
+function formatMantraReference(item) {
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+  const number = value => toScriptDigits(value ?? 0);
+
+  const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
+  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
+
+  // Khanda entries represent a section/range, not an individual mantra.
+  if (item.is_khanda) {
+    return `${samhitaReference} | ${arrangementReference}`;
+  }
+
+  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${arrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
@@ -2434,9 +2780,9 @@ function loadPageFromUrl() {
   return true;
 }
 window.addEventListener("popstate", () => {
-  if (loadPageFromUrl()) {
-    renderBrowseMode();
-  }
+  if (restoreSuktaniRouteFromLocation()) return;
+  loadPageFromUrl();
+  renderBrowseMode();
 });
 
 let autoScrollTimer = null;
@@ -2498,13 +2844,23 @@ function scrollToMantra(card) {
   window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
 }
 
+function isSuktaCollectionReader() {
+  return document.body.classList.contains("collections-view")
+    && !COLLECTION_LIST_OPEN
+    && CURRENT_COLLECTION_ID !== null;
+}
+
+function getAutoScrollCards() {
+  return Array.from(document.querySelectorAll("#results .mantra"));
+}
+
 function advanceAutoScroll() {
-  if (!INFINITE_SCROLL_ACTIVE) {
+  if (!INFINITE_SCROLL_ACTIVE && !isSuktaCollectionReader()) {
     stopAutoScroll();
     return;
   }
 
-  let cards = Array.from(document.querySelectorAll("#results .sukta-section .mantra"));
+  let cards = getAutoScrollCards();
   if (!cards.length) return;
 
   let nextCard = null;
@@ -2528,8 +2884,8 @@ function advanceAutoScroll() {
   if (!nextCard) {
     // The current target may be the final loaded mantra. Load the next Sukta
     // when the infinite-scroll sentinel is close, then continue by DOM order.
-    fillIfNeeded();
-    cards = Array.from(document.querySelectorAll("#results .sukta-section .mantra"));
+    if (INFINITE_SCROLL_ACTIVE) fillIfNeeded();
+    cards = getAutoScrollCards();
     const currentIndex = autoScrollCurrentCard ? cards.indexOf(autoScrollCurrentCard) : -1;
     nextCard = cards[currentIndex + 1] || null;
   }
@@ -2544,7 +2900,7 @@ function advanceAutoScroll() {
 }
 
 function startAutoScroll() {
-  if (!INFINITE_SCROLL_ACTIVE) return;
+  if (!INFINITE_SCROLL_ACTIVE && !isSuktaCollectionReader()) return;
   stopAutoScroll();
   const interval = Number(document.getElementById("autoScrollInterval")?.value || 3) * 1000;
   syncAutoScrollButtons(true);
@@ -2592,4 +2948,5 @@ function setupAutoScroll() {
 
 bindEvents();
 setupAutoScroll();
+loadSuktaCollections();
 loadData();
