@@ -1432,12 +1432,8 @@ function buildMantraCard(item) {
   card.setAttribute("data-ref", item.ref);
 
   card.innerHTML = `
-    <div class="ref">${escapeHtml(item.ref)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
+    <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
       ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
-
-    </div>
-    <div class="meta-ref">
-      ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
     </div>
     <div class="samhita-text">${escapeHtml(item.text)}</div>
     ${
@@ -1825,11 +1821,8 @@ function renderSearchMode(rawQuery, mode, results) {
   (isVD ? " vasishtha-dveshini" : "");
    
   card.innerHTML = `
-      <div class="ref">${escapeHtml(item.ref)} · Mandala ${item.mandala} · Sukta ${String(item.sukta).padStart(3, "0")}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड </span>' : ""}
-</div>
-      <div class="meta-ref">
-        ${item.ashtakaRef ? `Ashtaka: ${escapeHtml(item.ashtakaRef)}` : ""}
+      <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
+        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
       </div>
       <div class="samhita-text">${escapeHtml(item.text)}</div>
       ${
@@ -1950,6 +1943,13 @@ function toScriptDigits(value) {
   return digits
     ? String(value).replace(/\d/g, digit => digits[Number(digit)])
     : String(value);
+}
+
+function formatMantraReference(item) {
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+  const number = value => toScriptDigits(value ?? 0);
+
+  return `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}, ${t.mantra} ${number(item.mantra)} | ${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}, ${t.varga} ${number(item.varga)}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
