@@ -2428,8 +2428,7 @@ body.collections-view .topbar #status,
 body.collections-view .topbar .header-attribution,
 body.collections-view .reader-toolbar,
 body.collections-view #scrollSentinel,
-body.collections-view #floatingJumpToggle,
-body.collections-view #floatingAutoScrollToggle { display: none !important; }
+body.collections-view #floatingJumpToggle { display: none !important; }
 
 /* Keep the exit from the curated collections unmistakably visible on mobile. */
 body.collections-view .collection-return-button {
