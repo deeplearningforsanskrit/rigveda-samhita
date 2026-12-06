@@ -460,13 +460,15 @@ if (topbar) {
   requestAnimationFrame(syncExpandedHeaderSpace);
 }
 
-if (headerToggle && topbar) {
-  headerToggle.addEventListener("click", () => {
-    const collapsed = topbar.classList.toggle("collapsed");
-    headerToggle.setAttribute(
-      "aria-label",
-      collapsed ? "Show header" : "Hide header"
-    );
+const stickyHeader = document.querySelector(".sticky-topbar-head");
+
+// Tap the pinned title row to reveal search/navigation when collapsed.
+// Settings and other interactive controls retain their own click behaviour.
+if (stickyHeader && topbar) {
+  stickyHeader.addEventListener("click", (event) => {
+    if (!topbar.classList.contains("collapsed")) return;
+    if (event.target.closest("#settingsToggle, #readerSettingsPanel, a, button, select, input")) return;
+    topbar.classList.remove("collapsed");
     requestAnimationFrame(syncExpandedHeaderSpace);
   });
 }
