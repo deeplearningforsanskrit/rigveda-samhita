@@ -2854,3 +2854,56 @@ body.reader-theme-sepia .reader-settings-panel #clearCachedDataBtn {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+
+/* Use readable theme-aware colours for Suktani names and collection links. */
+body.reader-theme-light .sukta-collection-list h2,
+body.reader-theme-light .collection-reader-title {
+  color: #292524;
+}
+body.reader-theme-sepia .sukta-collection-list h2,
+body.reader-theme-sepia .collection-reader-title {
+  color: #433422;
+}
+body.reader-theme-light .sukta-collection-item {
+  color: #292524;
+  background: #fff;
+  border-color: #d6d3d1;
+}
+body.reader-theme-light .sukta-collection-item:hover {
+  color: #292524;
+  background: #f5f5f4;
+  border-color: #a8a29e;
+}
+body.reader-theme-sepia .sukta-collection-item {
+  color: #433422;
+  background: #fbf4e4;
+  border-color: #d6c6a5;
+}
+body.reader-theme-sepia .sukta-collection-item:hover {
+  color: #433422;
+  background: #f4ecd8;
+  border-color: #b8a582;
+}
+body.reader-theme-light .mantra-collections-label {
+  color: #57534e;
+}
+body.reader-theme-light .mantra-collections a,
+body.reader-theme-light .mantra-collections a:hover,
+body.reader-theme-light .mantra-collections a:focus-visible {
+  color: #1d4ed8;
+}
+body.reader-theme-light .mantra-collections a:focus-visible {
+  outline-color: #1d4ed8;
+}
+body.reader-theme-sepia .mantra-collections-label {
+  color: #6b5b45;
+}
+body.reader-theme-sepia .mantra-collections a,
+body.reader-theme-sepia .mantra-collections a:hover,
+body.reader-theme-sepia .mantra-collections a:focus-visible {
+  color: #805b2b;
+}
+body.reader-theme-sepia .mantra-collections a:focus-visible {
+  outline-color: #805b2b;
+}
