@@ -116,6 +116,10 @@ function applyReaderFontSize(value, persist = false) {
 
 function applySeriousReadingMode(enabled, persist = false) {
   const active = Boolean(enabled);
+  // Keep the mode on the document root as well as body. This survives
+  // reader view/body-class transitions and gives the layout rules a stable
+  // ancestor even when navigation modes update body classes.
+  document.documentElement.classList.toggle("serious-reading-mode", active);
   document.body.classList.toggle("serious-reading-mode", active);
   const toggle = document.getElementById("seriousReadingModeToggle");
   if (toggle) toggle.checked = active;
