@@ -295,5 +295,21 @@
       }
     ],
     "slug": "pavamanasukta"
+  },
+  {
+    "id": "purusha-sukta",
+    "name": "पुरुष सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 90
+      },
+      {
+        "mandala": 1,
+        "sukta": 22,
+        "mantra": 17
+      }
+    ],
+    "slug": "purushasukta"
   }
 ]
