@@ -2990,3 +2990,25 @@ body.serious-reading-mode .mantra.varga-start {
 body.serious-reading-mode .mantra + .mantra {
   margin-top: 0;
 }
+
+
+/* Regression guard: apply Serious Reading to the rendered reader independently
+   of theme and route-specific mantra-card styles. */
+html.serious-reading-mode #results .mantra {
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.serious-reading-mode #results .mantra-reference,
+html.serious-reading-mode #results .sukta-divider {
+  display: none !important;
+}
+html.serious-reading-mode #results .mantra.varga-start {
+  padding-top: 24px !important;
+}
+html.serious-reading-mode #results .mantra + .mantra {
+  margin-top: 0 !important;
+}
