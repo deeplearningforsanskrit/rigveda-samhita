@@ -2796,3 +2796,18 @@ body.reader-theme-sepia input[type="range"] {
 
 /* The pinned title row is the expand affordance while search/navigation is collapsed. */
 .sticky-topbar-head:has(+ .topbar.collapsed) { cursor: pointer; }
+
+
+/* Keep the search field readable when a light reading theme is selected. */
+body.reader-theme-light .topbar .search-toolbar input#search {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-bg) !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+}
+body.reader-theme-sepia .topbar .search-toolbar input#search {
+  color: var(--reader-control-text) !important;
+  background: var(--reader-control-bg) !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+}
