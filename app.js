@@ -398,7 +398,6 @@ const VASISHTHA_DVESHINI = new Set([
 ]);
 
 const topbar = document.getElementById("topbar");
-const headerToggle = document.getElementById("headerToggle");
 
 // Show the deployed app version in the pinned title row.
 (async () => {
@@ -489,10 +488,6 @@ window.addEventListener("scroll", () => {
   headerToggle?.setAttribute("aria-label", "Show header");
 }, { passive: true });
 
-headerToggle?.addEventListener("click", () => {
-  headerToggleLockUntil = Date.now() + 400;
-  lastHeaderScrollY = window.scrollY;
-});
 
 function syncHeaderFieldsFromCurrentPage() {
   const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
