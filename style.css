@@ -2832,3 +2832,12 @@ body.reader-theme-sepia input#search {
   -webkit-appearance: none;
   appearance: none;
 }
+
+
+/* Keep the cache-clearing action clearly distinguishable in every theme. */
+#clearCachedDataBtn {
+  border: 1px solid #64748b;
+}
+body.reader-theme-light #clearCachedDataBtn {
+  border: 1px solid #78716c;
+}
