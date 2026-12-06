@@ -2696,13 +2696,23 @@ function scrollToMantra(card) {
   window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
 }
 
+function isSuktaCollectionReader() {
+  return document.body.classList.contains("collections-view")
+    && !COLLECTION_LIST_OPEN
+    && CURRENT_COLLECTION_ID !== null;
+}
+
+function getAutoScrollCards() {
+  return Array.from(document.querySelectorAll("#results .mantra"));
+}
+
 function advanceAutoScroll() {
-  if (!INFINITE_SCROLL_ACTIVE) {
+  if (!INFINITE_SCROLL_ACTIVE && !isSuktaCollectionReader()) {
     stopAutoScroll();
     return;
   }
 
-  let cards = Array.from(document.querySelectorAll("#results .sukta-section .mantra"));
+  let cards = getAutoScrollCards();
   if (!cards.length) return;
 
   let nextCard = null;
@@ -2726,8 +2736,8 @@ function advanceAutoScroll() {
   if (!nextCard) {
     // The current target may be the final loaded mantra. Load the next Sukta
     // when the infinite-scroll sentinel is close, then continue by DOM order.
-    fillIfNeeded();
-    cards = Array.from(document.querySelectorAll("#results .sukta-section .mantra"));
+    if (INFINITE_SCROLL_ACTIVE) fillIfNeeded();
+    cards = getAutoScrollCards();
     const currentIndex = autoScrollCurrentCard ? cards.indexOf(autoScrollCurrentCard) : -1;
     nextCard = cards[currentIndex + 1] || null;
   }
@@ -2742,7 +2752,7 @@ function advanceAutoScroll() {
 }
 
 function startAutoScroll() {
-  if (!INFINITE_SCROLL_ACTIVE) return;
+  if (!INFINITE_SCROLL_ACTIVE && !isSuktaCollectionReader()) return;
   stopAutoScroll();
   const interval = Number(document.getElementById("autoScrollInterval")?.value || 1200);
   syncAutoScrollButtons(true);
