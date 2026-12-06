@@ -2811,3 +2811,24 @@ body.reader-theme-sepia .topbar .search-toolbar input#search {
   border-color: var(--reader-control-border) !important;
   color-scheme: light;
 }
+
+/* Final override for the search field: keep it light in light/sepia reader
+   themes, including the compact mobile and focused-search layouts. */
+body.reader-theme-light .topbar .search-toolbar,
+body.reader-theme-sepia .topbar .search-toolbar {
+  background: transparent !important;
+}
+body.reader-theme-light .topbar .search-toolbar input#search,
+body.reader-theme-light .topbar input#search,
+body.reader-theme-light input#search,
+body.reader-theme-sepia .topbar .search-toolbar input#search,
+body.reader-theme-sepia .topbar input#search,
+body.reader-theme-sepia input#search {
+  color: var(--reader-control-text) !important;
+  background-color: var(--reader-control-bg) !important;
+  background-image: none !important;
+  border-color: var(--reader-control-border) !important;
+  color-scheme: light;
+  -webkit-appearance: none;
+  appearance: none;
+}
