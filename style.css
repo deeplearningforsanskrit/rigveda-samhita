@@ -920,7 +920,6 @@ body, html {
 @media (max-width: 480px) {
   .floating-auto-scroll {
     right: 14px;
-    bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
 
@@ -1808,7 +1807,6 @@ body {
 @media (max-width: 480px) {
   .floating-jump {
     left: 12px;
-    bottom: max(14px, env(safe-area-inset-bottom));
     min-height: 42px;
     padding: 9px 13px;
     font-size: 13px;
@@ -2586,10 +2584,24 @@ body:not(.show-linked-suktani) .mantra-collections { display: none; }
 }
 
 
-/* Lift the floating Jaa and Swayam Scroll controls slightly on mobile. */
+
+/* Keep both mobile floating controls aligned to one safe-area-aware anchor. */
+.floating-controls { display: contents; }
 @media (max-width: 480px) {
-  #floatingJumpToggle,
-  #floatingAutoScrollToggle {
+  .floating-controls {
+    position: fixed;
+    z-index: 1500;
+    left: 12px;
+    right: 12px;
     bottom: max(22px, calc(env(safe-area-inset-bottom) + 8px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .floating-controls #floatingJumpToggle,
+  .floating-controls #floatingAutoScrollToggle {
+    position: static;
+    pointer-events: auto;
   }
 }
