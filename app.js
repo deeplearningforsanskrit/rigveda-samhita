@@ -419,7 +419,7 @@ async function clearCachedData() {
   try {
     const clearInPage = async () => {
       if (!("caches" in window)) return;
-      const dataFilePattern = /(?:^|\\/)(?:rigveda(?:_kannada|_telugu)?\\.json|suktas\\.json)$/;
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/;
       for (const cacheName of await caches.keys()) {
         const cache = await caches.open(cacheName);
         for (const request of await cache.keys()) {
@@ -435,7 +435,7 @@ async function clearCachedData() {
       await new Promise((resolve, reject) => {
         const timeout = window.setTimeout(() => {
           navigator.serviceWorker.removeEventListener("message", onMessage);
-          reject(new Error("Timed out while clearing cached data"));
+          clearInPage().then(resolve, reject);
         }, 8000);
         const onMessage = (event) => {
           if (event.data?.type !== "DATA_CACHE_CLEARED") return;
