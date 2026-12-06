@@ -1857,7 +1857,7 @@ function restoreSuktaniRouteFromLocation() {
 function returnToRigvedaSamhita() {
   const base = getSuktaniBasePath();
   window.history.pushState({}, "", `${base}/` || "/");
-  document.body.classList.remove("collections-view");
+  document.body.classList.remove("collections-view", "suktani-list-view", "suktani-reader-view");
   COLLECTION_LIST_OPEN = false;
   CURRENT_COLLECTION_ID = null;
   renderBrowseMode();
@@ -1880,7 +1880,8 @@ function renderSuktaCollectionList(updateHistory = true) {
   COLLECTION_LIST_OPEN = true;
   CURRENT_COLLECTION_ID = null;
   if (updateHistory) updateSuktaniUrl();
-  document.body.classList.add("collections-view");
+  document.body.classList.add("collections-view", "suktani-list-view");
+  document.body.classList.remove("suktani-reader-view");
   disablePagerButtons();
   updatePageInfo(UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.collections || "Suktas");
   root.innerHTML = "";
@@ -1945,7 +1946,8 @@ function renderSuktaCollectionReader(updateHistory = true) {
   INFINITE_SCROLL_ACTIVE = false;
   COLLECTION_LIST_OPEN = false;
   if (updateHistory && collection.slug) updateSuktaniUrl(collection.slug);
-  document.body.classList.add("collections-view");
+  document.body.classList.add("collections-view", "suktani-reader-view");
+  document.body.classList.remove("suktani-list-view");
   disablePagerButtons();
   updatePageInfo(collection.name);
   root.innerHTML = "";
@@ -1991,7 +1993,7 @@ async function loadSuktaCollections() {
 }
 
 function renderBrowseMode(targetRef = null) {
-  document.body.classList.remove("collections-view");
+  document.body.classList.remove("collections-view", "suktani-list-view", "suktani-reader-view");
   COLLECTION_LIST_OPEN = false;
   CURRENT_COLLECTION_ID = null;
   const page = SUKTA_PAGES[CURRENT_PAGE_INDEX];
@@ -2023,7 +2025,7 @@ function renderBrowseMode(targetRef = null) {
 
 
 function renderSearchMode(rawQuery, mode, results) {
-  document.body.classList.remove("collections-view");
+  document.body.classList.remove("collections-view", "suktani-list-view", "suktani-reader-view");
   COLLECTION_LIST_OPEN = false;
   CURRENT_COLLECTION_ID = null;
   const root = document.getElementById("results");
