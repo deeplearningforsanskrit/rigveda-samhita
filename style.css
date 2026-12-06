@@ -2907,3 +2907,24 @@ body.reader-theme-sepia .mantra-collections a:focus-visible {
 body.reader-theme-sepia .mantra-collections a:focus-visible {
   outline-color: #805b2b;
 }
+
+
+/* Serious Reading: uninterrupted mantra flow, with spacing only at Varga boundaries. */
+body.serious-reading-mode .mantra {
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.serious-reading-mode .mantra-reference,
+body.serious-reading-mode .sukta-divider {
+  display: none !important;
+}
+body.serious-reading-mode .mantra.varga-start {
+  padding-top: 24px;
+}
+body.serious-reading-mode .mantra + .mantra {
+  margin-top: 0;
+}
