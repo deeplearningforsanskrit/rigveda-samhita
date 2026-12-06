@@ -303,6 +303,11 @@
       {
         "mandala": 10,
         "sukta": 90
+      },
+      {
+        "mandala": 1,
+        "sukta": 22,
+        "mantra": 17
       }
     ],
     "slug": "purushasukta"
