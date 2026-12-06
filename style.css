@@ -2542,3 +2542,36 @@ body.collections-view .collection-navigation .collection-return-button {
 
 /* Hide the settings install row itself to avoid an empty divider after installation. */
 .settings-install-row[hidden] { display: none !important; }
+
+
+/* Show curated Suktani memberships as direct links from each mantra. */
+.mantra-collections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mantra-collections-label {
+  color: #94a3b8;
+  font-size: 12px;
+}
+.mantra-collections a {
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mantra-collections a:hover,
+.mantra-collections a:focus-visible {
+  color: #bfdbfe;
+}
+.mantra-collections a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
