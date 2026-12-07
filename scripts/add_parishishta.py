@@ -106,6 +106,7 @@ def build_entries(
     data: dict[str, Any],
     mantras: list[str],
     label: str,
+    title: str,
     anchor_ref: str,
     anchor: dict[str, Any],
 ) -> list[tuple[str, dict[str, Any]]]:
@@ -131,6 +132,7 @@ def build_entries(
                     "ashtaka_ref": str(anchor.get("ashtaka_ref", "")),
                     "is_parishisht": True,
                     "parishisht_after": anchor_ref,
+                    "parishisht_title": title,
                 },
             )
         )
@@ -155,6 +157,10 @@ def main() -> None:
         help="Parishishta identifier prefix, e.g. 85-Parishisht.",
     )
     parser.add_argument(
+        "--title", required=True,
+        help="Display heading stored in JSON, e.g. परिशिष्ट १.",
+    )
+    parser.add_argument(
         "--file", type=Path, default=DEFAULT_DATA_FILE,
         help="Path to the Rigveda JSON data file.",
     )
@@ -174,12 +180,13 @@ def main() -> None:
     mantras = load_mantras(input_path)
     data = load_data(data_path)
     anchor_key, anchor = find_anchor(data, args.after)
-    new_entries = build_entries(data, mantras, args.label, args.after, anchor)
+    new_entries = build_entries(data, mantras, args.label, args.title, args.after, anchor)
 
     print("\nProposed Parishishta import")
     print("---------------------------")
     print(f"Anchor: {args.after} (JSON key: {anchor_key})")
     print(f"Identifier prefix: {args.label}")
+    print(f"Display heading: {args.title}")
     print(f"Mantras: {len(new_entries)}")
     print(f"Identifiers: {new_entries[0][0]} to {new_entries[-1][0]}")
 
