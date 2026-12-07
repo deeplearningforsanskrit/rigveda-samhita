@@ -1806,17 +1806,21 @@ function appendSuktaSection(pageIndex, withDivider) {
     section.appendChild(divider);
   }
 
+  const parishishtaByAnchor = new Map();
+  for (const supplementary of ENTRIES) {
+    if (!supplementary.is_parishisht || !supplementary.parishisht_after) continue;
+    const label = String(supplementary.ref || "").replace(/\.\d+$/, "");
+    const key = supplementary.parishisht_after;
+    if (!parishishtaByAnchor.has(key)) parishishtaByAnchor.set(key, new Map());
+    const groups = parishishtaByAnchor.get(key);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(supplementary);
+  }
+
   for (const item of page.items) {
     appendReadingMantra(section, item, root);
 
-    const parishishtaGroups = new Map();
-    for (const supplementary of ENTRIES) {
-      if (!supplementary.is_parishisht || supplementary.parishisht_after !== item.ref) continue;
-      const label = String(supplementary.ref || "").replace(/\.\d+$/, "");
-      if (!parishishtaGroups.has(label)) parishishtaGroups.set(label, []);
-      parishishtaGroups.get(label).push(supplementary);
-    }
-
+    const parishishtaGroups = parishishtaByAnchor.get(item.ref) || new Map();
     for (const [label, supplementaryItems] of parishishtaGroups) {
       const parishishtaSection = document.createElement("section");
       parishishtaSection.className = "parishishta-section";
