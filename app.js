@@ -1826,7 +1826,8 @@ function appendSuktaSection(pageIndex, withDivider) {
       parishishtaSection.className = "parishishta-section";
       const heading = document.createElement("div");
       heading.className = "parishishta-heading";
-      heading.textContent = `परिशिष्ट · सूक्त ${label}`;
+      const parishishtaNumber = getParishishtaNumber(label);
+      heading.textContent = `परिशिष्ट ${toScriptDigits(parishishtaNumber)}`;
       parishishtaSection.appendChild(heading);
       supplementaryItems.sort((a, b) => {
         const aNumber = Number(String(a.ref).split(".").pop());
@@ -2303,13 +2304,24 @@ function toScriptDigits(value) {
     : String(value);
 }
 
+function getParishishtaNumber(label) {
+  const labels = [];
+  for (const entry of ENTRIES) {
+    if (!entry.is_parishisht) continue;
+    const entryLabel = String(entry.ref || "").replace(/\.\d+$/, "");
+    if (entryLabel && !labels.includes(entryLabel)) labels.push(entryLabel);
+  }
+  const index = labels.indexOf(label);
+  return index >= 0 ? index + 1 : 1;
+}
+
 function formatMantraReference(item) {
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
   const number = value => toScriptDigits(value ?? 0);
 
   if (item.is_parishisht) {
     const label = String(item.ref || "").replace(/\.\d+$/, "");
-    return `परिशिष्ट · ${t.suktaLabel} ${label} · ${t.mantra} ${number(String(item.ref).split(".").pop())}`;
+    return `परिशिष्ट ${number(getParishishtaNumber(label))} · ${t.mantra} ${number(String(item.ref).split(".").pop())}`;
   }
 
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
