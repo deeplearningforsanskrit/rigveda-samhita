@@ -3012,3 +3012,36 @@ html.serious-reading-mode #results .mantra.varga-start {
 html.serious-reading-mode #results .mantra + .mantra {
   margin-top: 0 !important;
 }
+
+
+/* Parishishta is a distinct supplementary Sukta, visually separated from
+   the canonical Samhita and highlighted with a purple mantra border. */
+.parishishta-section {
+  margin: 22px 0 26px;
+  padding: 12px 0 2px 12px;
+  border-left: 2px solid rgba(168, 85, 247, 0.55);
+}
+.parishishta-heading {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.45);
+  color: #c084fc;
+  font-family: var(--sanskrit-font), serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+}
+.mantra.parishishta {
+  border: 2px solid #a855f7;
+}
+body.reader-theme-light .parishishta-heading {
+  color: #7e22ce;
+  border-color: rgba(126, 34, 206, 0.35);
+}
+body.reader-theme-sepia .parishishta-heading {
+  color: #7e22ce;
+  border-color: rgba(126, 34, 206, 0.35);
+}
+html.serious-reading-mode #results .mantra.parishishta {
+  border: 2px solid #a855f7 !important;
+}
