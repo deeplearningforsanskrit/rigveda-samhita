@@ -19,7 +19,7 @@
         window.location.replace(base + "/?suktani=" + encodeURIComponent(slug));
         return;
       }
-      document.body.textContent = "Page not found. Please return to Rigveda Samhita.";
+      document.body.innerHTML = '<p>Page not found.</p><p><a href="/rigveda-samhita/">Return to the Rigveda Samhita main page</a></p>';
     })();
   </script>
 </body>
