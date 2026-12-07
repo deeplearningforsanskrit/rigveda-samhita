@@ -742,6 +742,7 @@ function flattenFlatRigvedaData(data) {
       is_khanda: isKhanda,
       is_parishisht: isParishishta,
       parishisht_after: isParishishta ? String(value?.parishisht_after ?? "").trim() : "",
+      parishisht_title: isParishishta ? String(value?.parishisht_title ?? "").trim() : "",
       entryId: rikParsed.mantra ?? 0,
     }));
   }
@@ -776,6 +777,7 @@ function makeEntryObject({
   is_khanda,
   is_parishisht,
   parishisht_after,
+  parishisht_title,
   entryId
 }) {
   // Search index is always built from the Devanagari form, so every
@@ -804,6 +806,7 @@ function makeEntryObject({
     is_khanda,
     is_parishisht,
     parishisht_after,
+    parishisht_title,
 
     entryId,
 
@@ -1827,7 +1830,10 @@ function appendSuktaSection(pageIndex, withDivider) {
       const heading = document.createElement("div");
       heading.className = "parishishta-heading";
       const parishishtaNumber = getParishishtaNumber(label);
-      heading.textContent = `परिशिष्ट ${toScriptDigits(parishishtaNumber)}`;
+      const configuredTitle = supplementaryItems
+        .map(item => String(item.parishisht_title || "").trim())
+        .find(Boolean);
+      heading.textContent = configuredTitle || `परिशिष्ट ${toScriptDigits(parishishtaNumber)}`;
       parishishtaSection.appendChild(heading);
       supplementaryItems.sort((a, b) => {
         const aNumber = Number(String(a.ref).split(".").pop());
@@ -2321,7 +2327,9 @@ function formatMantraReference(item) {
 
   if (item.is_parishisht) {
     const label = String(item.ref || "").replace(/\.\d+$/, "");
-    return `परिशिष्ट ${number(getParishishtaNumber(label))} · ${t.mantra} ${number(String(item.ref).split(".").pop())}`;
+    const title = String(item.parishisht_title || "").trim() ||
+      `परिशिष्ट ${number(getParishishtaNumber(label))}`;
+    return `${title} · ${t.mantra} ${number(String(item.ref).split(".").pop())}`;
   }
 
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
