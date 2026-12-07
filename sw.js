@@ -1,7 +1,7 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-गीती';
+const FALLBACK_CACHE_NAME = 'rigveda-वरुण';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
@@ -37,7 +37,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// ─── ACTIVATE ───────────────────────────────────────────────────────────────
+// ─── ACTIVATE ────────────────────────────────────────────────────────────────
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -52,7 +52,6 @@ self.addEventListener('activate', (event) => {
 });
 
 // Build the new cache completely before removing any previous version.
-// If downloading any required asset fails, keep the previous cache available.
 async function refreshVersionCache(targetVersion) {
   const cacheNamesBeforeUpdate = await caches.keys();
   const previousVersion = cacheNamesBeforeUpdate.find((name) =>
@@ -68,13 +67,11 @@ async function refreshVersionCache(targetVersion) {
       requiredRequests.map((request) => newCache.match(request))
     ).then((matches) => matches.every(Boolean));
 
-    // Avoid downloading the full dataset again when this version is already complete.
     if (!alreadyComplete) {
       await newCache.addAll(requiredRequests);
     }
     console.log('[SW] New version fully cached:', targetVersion);
 
-    // Only reclaim storage after every required asset has been cached.
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames.map((name) => {
@@ -97,8 +94,6 @@ async function refreshVersionCache(targetVersion) {
 
 // ─── FETCH ───────────────────────────────────────────────────────────────────
 self.addEventListener('fetch', (event) => {
-  // Only handle same-origin GET requests. Keep the unlisted analytics dashboard
-  // out of the app's offline cache so its private-use page is always fetched fresh.
   if (event.request.method !== 'GET') return;
   const requestURL = new URL(event.request.url);
   if (requestURL.origin !== self.location.origin) return;
@@ -109,7 +104,6 @@ self.addEventListener('fetch', (event) => {
       const targetVersion = await fetchRemoteVersion();
       const cache = await caches.open(targetVersion);
 
-      // version.json: always network-first so we always have the latest signal
       if (event.request.url.includes('version.json')) {
         try {
           const networkResponse = await fetch(event.request);
@@ -122,8 +116,6 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      // Data files must be revalidated against the network so a manual cache
-      // clear (or a fresh load) always gets the latest published JSON.
       const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/.test(requestURL.pathname);
       if (isDataFile) {
         try {
@@ -135,7 +127,6 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      // All other assets: cache-first, fall back to network
       const cached = await cache.match(event.request);
       if (cached) return cached;
 
@@ -153,7 +144,6 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ─── MESSAGE: manual update trigger from the page ────────────────────────────
-// The page can post { type: 'CHECK_UPDATE' } to force an immediate re-check.
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'CLEAR_DATA_CACHE') {
     event.waitUntil((async () => {
@@ -171,8 +161,6 @@ self.addEventListener('message', (event) => {
     console.log('[SW] Rigveda and Suktani data caches cleared');
   } else if (event.data?.type === 'CHECK_UPDATE') {
     event.waitUntil((async () => {
-      // Re-read the published version, then use the same safe cache-and-cleanup
-      // sequence as activation. Do not delete old data until the new cache is ready.
       cachedVersion = null;
       const targetVersion = await fetchRemoteVersion();
       const updated = await refreshVersionCache(targetVersion);
@@ -185,15 +173,12 @@ self.addEventListener('message', (event) => {
 });
 
 // ─── VERSION CACHE (in-memory, per SW lifetime) ──────────────────────────────
-// We cache the fetched version in memory so we don't hammer the network on
-// every single fetch event. It resets each time the SW restarts (page reload).
 let cachedVersion = null;
 
 async function fetchRemoteVersion() {
   if (cachedVersion) return cachedVersion;
 
   try {
-    // cache: 'no-store' ensures we bypass the HTTP cache and hit the network
     const res = await fetch('./version.json', { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
@@ -206,11 +191,10 @@ async function fetchRemoteVersion() {
     // Offline or fetch failed — fall back gracefully
   }
 
-  // If we can't reach the network, try to find whichever cache we already have
   const existingCaches = await caches.keys();
   const appCaches = existingCaches.filter((name) => name.startsWith('rigveda-'));
   if (appCaches.length > 0) {
-    cachedVersion = appCaches[0]; // use an existing Rigveda cache while offline
+    cachedVersion = appCaches[0];
     return cachedVersion;
   }
 
