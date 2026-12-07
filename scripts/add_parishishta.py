@@ -8,7 +8,8 @@ Example:
     python scripts/add_parishishta.py \
         --input parishishta.txt \
         --after 1.85.12 \
-        --label 85-Parishisht
+        --label 85-Parishisht \
+        --title "परिशिष्ट १"
 
 The insertion anchor uses the canonical Mandala.Sukta.Mantra reference.
 Parishishta entries retain their own non-canonical identifiers and record
