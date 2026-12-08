@@ -3031,8 +3031,11 @@ html.serious-reading-mode #results .mantra + .mantra {
   font-weight: 700;
   text-align: center;
 }
-.mantra.parishishta {
-  border: 2px solid #a855f7;
+/* Keep the Parishishta highlight above theme-specific mantra borders. */
+.mantra.parishishta,
+body.reader-theme-light .mantra.parishishta,
+body.reader-theme-sepia .mantra.parishishta {
+  border: 2px solid #a855f7 !important;
 }
 body.reader-theme-light .parishishta-heading {
   color: #7e22ce;
