@@ -317,6 +317,13 @@
     "name": "देवे",
     "sections": [
       {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [
+          1
+        ]
+      },
+      {
         "mandala": 1,
         "sukta": 27,
         "mantras": [
