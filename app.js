@@ -629,6 +629,11 @@ async function loadData(script = CURRENT_SCRIPT) {
 
     const data = await res.json();
 
+    // Exclude the specified mantras from the reader in every script dataset.
+    for (let rik = 17; rik <= 26; rik++) {
+      delete data[`01.191.${String(rik).padStart(2, "0")}`];
+    }
+
     // Cache the downloaded dataset
     DATA_CACHE[script] = data;
 
