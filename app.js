@@ -713,10 +713,15 @@ function flattenFlatRigvedaData(data) {
       ""
     ).trim();
 
-    const rikParsed = parseRikRef(rikNum);
-    
+    const isParishishta = value?.is_parishisht === true;
+    const rikParsed = isParishishta
+      ? { mandala: null, sukta: null, mantra: null }
+      : parseRikRef(rikNum);
     const isKhanda = value?.is_khanda === true;
-    const ashtakaParsed = parseAshtakaRef(ashtakaRef);
+    // Parishishta entries deliberately have no Ashtaka/Adhyaya/Varga metadata.
+    const ashtakaParsed = isParishishta
+      ? { ashtaka: null, adhyaya: null, varga: null, richa: null }
+      : parseAshtakaRef(ashtakaRef);
 
     entries.push(makeEntryObject({
       ref: rikNum || String(ref),
@@ -735,6 +740,9 @@ function flattenFlatRigvedaData(data) {
       varga: ashtakaParsed.varga,
       ashtakaRicha: ashtakaParsed.richa,
       is_khanda: isKhanda,
+      is_parishisht: isParishishta,
+      parishisht_after: isParishishta ? String(value?.parishisht_after ?? "").trim() : "",
+      parishisht_title: isParishishta ? String(value?.parishisht_title ?? "").trim() : "",
       entryId: rikParsed.mantra ?? 0,
     }));
   }
@@ -767,6 +775,9 @@ function makeEntryObject({
   varga,
   ashtakaRicha,
   is_khanda,
+  is_parishisht,
+  parishisht_after,
+  parishisht_title,
   entryId
 }) {
   // Search index is always built from the Devanagari form, so every
@@ -793,6 +804,9 @@ function makeEntryObject({
     varga,
     ashtakaRicha,
     is_khanda,
+    is_parishisht,
+    parishisht_after,
+    parishisht_title,
 
     entryId,
 
@@ -847,7 +861,10 @@ function parseAshtakaRef(ref) {
 function buildSuktaPages(entries) {
   const map = new Map();
 
+  // Parishishta entries are rendered as their own anchored sections, never
+  // grouped into the preceding canonical Sukta.
   for (const item of entries) {
+    if (item.is_parishisht) continue;
     const key = `${item.mandala}-${item.sukta}`;
 
     if (!map.has(key)) {
@@ -887,7 +904,7 @@ function buildIndexes() {
     if (item.rikNum) {
       RIK_INDEX.set(normalizeDotRef(item.rikNum), item);
     }
-    if (item.ashtakaRef) {
+    if (item.ashtakaRef && !item.is_parishisht) {
       ASHTAKA_INDEX.set(normalizeDotRef(item.ashtakaRef), item);
     }
   }
@@ -1699,11 +1716,12 @@ function buildMantraCard(item) {
   card.className =
   "mantra" +
   (item.is_khanda ? " khanda" : "") +
+  (item.is_parishisht ? " parishishta" : "") +
   (isVD ? " vasishtha-dveshini" : "");
   
   card.setAttribute("data-ref", item.ref);
   const vargaKey = [item.ashtaka, item.adhyaya, item.varga].map(Number);
-  card.dataset.vargaKey = vargaKey.every(value => Number.isInteger(value) && value > 0)
+  card.dataset.vargaKey = !item.is_parishisht && vargaKey.every(value => Number.isInteger(value) && value > 0)
     ? vargaKey.join("-")
     : "";
 
@@ -1761,7 +1779,14 @@ function appendReadingMantra(container, item, previousScope = container) {
     : inPreviousScope[inPreviousScope.length - 1];
   const card = buildMantraCard(item);
   const currentKey = card.dataset.vargaKey;
-  if (previous && currentKey && previous.dataset.vargaKey && currentKey !== previous.dataset.vargaKey) {
+  if (
+    previous &&
+    !item.is_parishisht &&
+    !previous.classList.contains("parishishta") &&
+    currentKey &&
+    previous.dataset.vargaKey &&
+    currentKey !== previous.dataset.vargaKey
+  ) {
     card.classList.add("varga-start");
   }
   container.appendChild(card);
@@ -1784,8 +1809,42 @@ function appendSuktaSection(pageIndex, withDivider) {
     section.appendChild(divider);
   }
 
+  const parishishtaByAnchor = new Map();
+  for (const supplementary of ENTRIES) {
+    if (!supplementary.is_parishisht || !supplementary.parishisht_after) continue;
+    const label = String(supplementary.ref || "").replace(/\.\d+$/, "");
+    const key = supplementary.parishisht_after;
+    if (!parishishtaByAnchor.has(key)) parishishtaByAnchor.set(key, new Map());
+    const groups = parishishtaByAnchor.get(key);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(supplementary);
+  }
+
   for (const item of page.items) {
     appendReadingMantra(section, item, root);
+
+    const parishishtaGroups = parishishtaByAnchor.get(item.ref) || new Map();
+    for (const [label, supplementaryItems] of parishishtaGroups) {
+      const parishishtaSection = document.createElement("section");
+      parishishtaSection.className = "parishishta-section";
+      const heading = document.createElement("div");
+      heading.className = "parishishta-heading";
+      const parishishtaNumber = getParishishtaNumber(label);
+      const configuredTitle = supplementaryItems
+        .map(item => String(item.parishisht_title || "").trim())
+        .find(Boolean);
+      heading.textContent = configuredTitle || `परिशिष्ट ${toScriptDigits(parishishtaNumber)}`;
+      parishishtaSection.appendChild(heading);
+      supplementaryItems.sort((a, b) => {
+        const aNumber = Number(String(a.ref).split(".").pop());
+        const bNumber = Number(String(b.ref).split(".").pop());
+        return aNumber - bNumber;
+      });
+      for (const supplementary of supplementaryItems) {
+        appendReadingMantra(parishishtaSection, supplementary, parishishtaSection);
+      }
+      section.appendChild(parishishtaSection);
+    }
   }
 
   root.appendChild(section);
@@ -2251,9 +2310,27 @@ function toScriptDigits(value) {
     : String(value);
 }
 
+function getParishishtaNumber(label) {
+  const labels = [];
+  for (const entry of ENTRIES) {
+    if (!entry.is_parishisht) continue;
+    const entryLabel = String(entry.ref || "").replace(/\.\d+$/, "");
+    if (entryLabel && !labels.includes(entryLabel)) labels.push(entryLabel);
+  }
+  const index = labels.indexOf(label);
+  return index >= 0 ? index + 1 : 1;
+}
+
 function formatMantraReference(item) {
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
   const number = value => toScriptDigits(value ?? 0);
+
+  if (item.is_parishisht) {
+    const label = String(item.ref || "").replace(/\.\d+$/, "");
+    const title = String(item.parishisht_title || "").trim() ||
+      `परिशिष्ट ${number(getParishishtaNumber(label))}`;
+    return `${title} · ${t.mantra} ${number(String(item.ref).split(".").pop())}`;
+  }
 
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
   const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
