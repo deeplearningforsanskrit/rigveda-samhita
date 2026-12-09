@@ -2333,14 +2333,16 @@ function formatMantraReference(item) {
   }
 
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
-  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}, ${t.varga} ${number(item.varga)}`;
+  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
 
-  // Khanda entries represent a section/range, not an individual mantra.
+  // Khanda entries represent a section/range, not an individual mantra;
+  // they do not have a Varga in the displayed reference.
   if (item.is_khanda) {
     return `${samhitaReference} | ${arrangementReference}`;
   }
 
-  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${arrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
+  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
