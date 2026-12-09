@@ -2341,7 +2341,7 @@ function formatMantraReference(item) {
   }
 
   const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
-  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  return `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
