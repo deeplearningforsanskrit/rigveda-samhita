@@ -505,6 +505,8 @@ window.addEventListener("scroll", () => {
   lastHeaderScrollY = currentY;
 
   if (moved < 2 || !topbar || topbar.classList.contains("collapsed")) return;
+  // Keep the header expanded while the guided tour is pointing out controls.
+  if (document.body.classList.contains("first-tour-active")) return;
   // Keep the full navigation/search header available on the Suktani list:
   // users need its existing share and navigation controls on this route.
   if (document.body.classList.contains("suktani-list-view")) return;
