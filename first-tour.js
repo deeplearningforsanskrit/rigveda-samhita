@@ -16,6 +16,10 @@
         ["मंत्र शोधा", "तुमच्या निवडलेल्या लिपीत ‘सहस्र शीर्षा’ हा शोध आपोआप केला आहे."],
         ["रोमन लिपीत शोधा", "आता ‘ganaanaam tvaa’ हा शोध रोमन लिपीत आपोआप केला आहे. अशा प्रकारे रोमन अक्षरांतूनही मंत्र शोधता येतात."],
         ["संहितेत नेव्हिगेट करा", "मंडल-सूक्त किंवा अष्टक-अध्याय-वर्ग निवडून थेट इच्छित भागात जा."],
+        ["मागील आणि पुढील सूक्त", "मागील आणि पुढील बटणांनी लगतच्या सूक्तांत जाता येते. ही बटणे वाचकाच्या वर आणि खाली दोन्हीकडे आहेत."],
+        ["सूक्तानि पाहा", "सूक्तानि उघडण्यासाठी ते बटण दाबा. बटण अद्याप सक्रिय नसेल, तर सूक्तांची माहिती लोड होईपर्यंत थांबा."],
+        ["सूक्त निवडा", "सूक्तानि यादीतून कोणतेही सूक्त निवडा; त्यातील मंत्र उघडतील."],
+        ["संकलित सूक्त वाचा", "या संग्रहात निवडलेले मंत्र एकत्र दाखवले जातात. ते संहितेतील वेगवेगळ्या ठिकाणचे असू शकतात. यादीत किंवा संहितेत परत जाण्याचे बटण वापरा."],
         ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
         ["स्वयंस्क्रोल", "वाचन करताना मंत्र आपोआप पुढे नेण्यासाठी स्वयंस्क्रोल वापरा. गती सेटिंग्जमधून बदलता येते."],
         ["दुवा पाठवा आणि नक्कल करा", "अधिक या मेनूमधून सध्याचा दुवा पाठवा किंवा मंत्रांचा मजकूर क्लिपबोर्डवर नक्कल करा."]
@@ -32,6 +36,10 @@
         ["Search mantras", "We have automatically searched for ‘सहस्र शीर्षा’ in your selected script."],
         ["Search in Roman script", "We have now automatically searched for ‘ganaanaam tvaa’ in Roman script. You can search mantras this way too."],
         ["Navigate the Samhita", "Choose Mandala–Sukta or Ashtaka–Adhyaya–Varga to jump directly to a section."],
+        ["Previous and next Sukta", "Use the previous and next buttons to move between adjacent Suktas. The controls are available at the top and bottom of the reader."],
+        ["Explore Suktani", "Tap Suktani to open the curated collections. If the button is not enabled yet, wait for the collection data to finish loading."],
+        ["Choose a collection", "Select any collection from the Suktani list to open its mantras."],
+        ["Read a curated collection", "The collection brings together its selected mantras. They may come from different places in the Samhita; use the button to return to the Suktani list or the Samhita."],
         ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
         ["Auto-scroll", "Use auto-scroll to move through the mantras while reading. Adjust its speed in Settings."],
         ["Share and copy", "Open More to share a link to the current location or copy mantra text to your clipboard."]
@@ -48,6 +56,10 @@
         ["మంత్రాలను వెతకండి", "మీరు ఎంచుకున్న లిపిలో ‘సహస్ర శీర్షా’ కోసం స్వయంచాలకంగా వెతికాము."],
         ["రోమన్ లిపిలో వెతకండి", "ఇప్పుడు ‘ganaanaam tvaa’ కోసం రోమన్ లిపిలో స్వయంచాలకంగా వెతికాము. ఈ విధంగా కూడా మంత్రాలను వెతకవచ్చు."],
         ["సంహితలో నావిగేట్ చేయండి", "మండల–సూక్తం లేదా అష్టక–అధ్యాయం–వర్గం ఎంచుకుని కావలసిన భాగానికి వెళ్లండి."],
+        ["మునుపటి మరియు తదుపరి సూక్తం", "మునుపటి, తదుపరి బటన్‌లతో పక్కపక్కనున్న సూక్తాలకు వెళ్లవచ్చు. ఈ బటన్‌లు రీడర్ పైభాగంలోనూ దిగువనూ ఉంటాయి."],
+        ["సూక్తాలను అన్వేషించండి", "సూక్తాల జాబితాను తెరవడానికి సూక్తాలు బటన్‌ను నొక్కండి. బటన్ ఇంకా అందుబాటులో లేకపోతే, డేటా లోడ్ అయ్యే వరకు వేచి ఉండండి."],
+        ["ఒక సూక్తాన్ని ఎంచుకోండి", "జాబితా నుంచి ఏదైనా సూక్తాన్ని ఎంచుకుంటే దాని మంత్రాలు తెరుచుకుంటాయి."],
+        ["సంకలిత సూక్తాన్ని చదవండి", "ఈ సంకలనం ఎంపిక చేసిన మంత్రాలను ఒకచోట చూపిస్తుంది. అవి సంహితలోని వేర్వేరు స్థానాల నుంచి వచ్చి ఉండవచ్చు. జాబితాకు లేదా సంహితకు తిరిగి వెళ్లే బటన్‌ను ఉపయోగించండి."],
         ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
         ["ఆటో-స్క్రోల్", "చదువుతున్నప్పుడు మంత్రాలను స్వయంచాలకంగా ముందుకు తీసుకెళ్లడానికి ఆటో-స్క్రోల్ ఉపయోగించండి. వేగాన్ని సెట్టింగ్స్‌లో మార్చవచ్చు."],
         ["పంచుకోండి మరియు కాపీ చేయండి", "More మెనూను తెరిచి ప్రస్తుత స్థానం లింక్‌ను పంచుకోండి లేదా మంత్ర పాఠ్యాన్ని కాపీ చేయండి."]
@@ -64,6 +76,10 @@
         ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಲಿಪಿಯಲ್ಲಿ ‘ಸಹಸ್ರ ಶೀರ್ಷಾ’ ಗಾಗಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹುಡುಕಲಾಗಿದೆ."],
         ["ರೋಮನ್ ಲಿಪಿಯಲ್ಲಿ ಹುಡುಕಿ", "ಈಗ ‘ganaanaam tvaa’ ಗಾಗಿ ರೋಮನ್ ಲಿಪಿಯಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹುಡುಕಲಾಗಿದೆ. ಈ ರೀತಿಯಲ್ಲಿಯೂ ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಬಹುದು."],
         ["ಸಂಹಿತೆಯಲ್ಲಿ ಸಂಚರಿಸಿ", "ಮಂಡಲ–ಸೂಕ್ತ ಅಥವಾ ಅಷ್ಟಕ–ಅಧ್ಯಾಯ–ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ ಬೇಕಾದ ಭಾಗಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ."],
+        ["ಹಿಂದಿನ ಮತ್ತು ಮುಂದಿನ ಸೂಕ್ತ", "ಹಿಂದಿನ ಮತ್ತು ಮುಂದಿನ ಬಟನ್‌ಗಳಿಂದ ಪಕ್ಕದ ಸೂಕ್ತಗಳಿಗೆ ಹೋಗಬಹುದು. ಈ ಬಟನ್‌ಗಳು ರೀಡರ್‌ನ ಮೇಲ್ಭಾಗದಲ್ಲೂ ಕೆಳಭಾಗದಲ್ಲೂ ಇವೆ."],
+        ["ಸೂಕ್ತಾನಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ", "ಸೂಕ್ತಾನಿಗಳ ಪಟ್ಟಿಯನ್ನು ತೆರೆಯಲು ಸೂಕ್ತಾನಿ ಬಟನ್ ಒತ್ತಿ. ಬಟನ್ ಇನ್ನೂ ಸಕ್ರಿಯವಾಗದಿದ್ದರೆ, ಮಾಹಿತಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ಕಾಯಿರಿ."],
+        ["ಒಂದು ಸೂಕ್ತಾನಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", "ಪಟ್ಟಿಯಿಂದ ಯಾವುದೇ ಸೂಕ್ತಾನಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿದರೆ ಅದರ ಮಂತ್ರಗಳು ತೆರೆಯುತ್ತವೆ."],
+        ["ಸಂಕಲಿತ ಸೂಕ್ತಾನಿಯನ್ನು ಓದಿ", "ಈ ಸಂಗ್ರಹವು ಆಯ್ದ ಮಂತ್ರಗಳನ್ನು ಒಟ್ಟಿಗೆ ತೋರಿಸುತ್ತದೆ. ಅವು ಸಂಹಿತೆಯ ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳಿಂದ ಬಂದಿರಬಹುದು. ಪಟ್ಟಿಗೆ ಅಥವಾ ಸಂಹಿತೆಗೆ ಮರಳುವ ಬಟನ್ ಬಳಸಿ."],
         ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
         ["ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್", "ಓದುವಾಗ ಮಂತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದಕ್ಕೆ ಸಾಗಿಸಲು ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಬಳಸಿ. ವೇಗವನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."],
         ["ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಕಲಿಸಿ", "More ಮೆನು ತೆರೆಯಿರಿ; ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ಮಂತ್ರದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ."]
@@ -77,7 +93,7 @@
   let dialog, title, body, progress, backButton, nextButton, skipButton;
   let currentStep = -1;
   let openedSettingsForTour = false;
-  let activeTarget = null;
+  let activeTargets = [];
 
   function language() {
     const selected = $("#uiLanguageSelect")?.value || localStorage.getItem(LANG_KEY) || "mr";
@@ -125,6 +141,14 @@
       startTour(true);
     });
     skipButton.addEventListener("click", finishTour);
+    document.addEventListener("click", event => {
+      if ($("#firstTourOverlay")?.hidden) return;
+      if (currentStep === 6 && event.target.closest("#suktasToggle")) {
+        window.setTimeout(() => showStep(7), 0);
+      } else if (currentStep === 7 && event.target.closest(".sukta-collection-item")) {
+        window.setTimeout(() => showStep(8), 0);
+      }
+    });
     const stickyHeader = $(".sticky-topbar-head");
     stickyHeader?.addEventListener("click", () => {
       if ($("#firstTourOverlay")?.hidden || currentStep !== 1) return;
@@ -149,18 +173,19 @@
   }
 
   function clearTarget() {
-    if (activeTarget) activeTarget.classList.remove("first-tour-highlight");
-    activeTarget = null;
+    activeTargets.forEach(element => element.classList.remove("first-tour-highlight"));
+    activeTargets = [];
   }
 
   function setTarget(selector) {
     clearTarget();
     if (!selector) return;
-    const element = $(selector);
-    if (!element) return;
-    activeTarget = element;
-    element.classList.add("first-tour-highlight");
-    element.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
+    const selectors = Array.isArray(selector) ? selector : [selector];
+    activeTargets = selectors.flatMap(item => Array.from(document.querySelectorAll(item)));
+    activeTargets.forEach(element => {
+      element.classList.add("first-tour-highlight");
+      element.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
+    });
   }
 
   function showStep(step) {
@@ -184,7 +209,10 @@
       return;
     }
 
-    const targets = [".script-selector", ".sticky-topbar-head", "#search", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    const targets = [".script-selector", ".sticky-topbar-head", "#search", "#search", "#navigationToggle",
+      ["#prevTop", "#nextTop", "#prevBottom", "#nextBottom"], "#suktasToggle",
+      ".sukta-collection-item", ".collection-reader-title", "#togglePadaBtn",
+      "#floatingAutoScrollToggle", "#moreActionsToggle"];
     if (step === 1) {
       $("#topbar")?.classList.add("collapsed");
       nextButton.hidden = true;
@@ -204,7 +232,7 @@
       $("#settingsToggle")?.setAttribute("aria-expanded", "false");
       openedSettingsForTour = false;
     }
-    if (step === 7) {
+    if (step === 11) {
       $("#moreActionsMenu")?.classList.remove("hidden");
     } else {
       $("#moreActionsMenu")?.classList.add("hidden");
