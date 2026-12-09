@@ -11,10 +11,10 @@
       welcomeTitle: "ऋग्वेद संहितेमध्ये आपले स्वागत आहे!",
       welcomeBody: "या छोट्या मार्गदर्शकातून संहितेतील महत्त्वाची वैशिष्ट्ये जाणून घ्या. हा दौरा कधीही वगळता येईल.",
       steps: [
+        ["भाषा आणि लिपी", "येथून अनुप्रयोगाची भाषा आणि मंत्रांची लिपी स्वतंत्रपणे निवडा."],
         ["मंत्र शोधा", "मंत्रातील शब्द किंवा वाक्यांश लिहून शोधा. शोध निकष वापरून अष्टक, अध्याय किंवा मंडलानुसार परिणाम मर्यादित करू शकता."],
         ["संहितेत नेव्हिगेट करा", "मंडल-सूक्त किंवा अष्टक-अध्याय-वर्ग निवडून थेट इच्छित भागात जा."],
         ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
-        ["भाषा आणि लिपी", "येथून अनुप्रयोगाची भाषा आणि मंत्रांची लिपी स्वतंत्रपणे निवडा."],
         ["स्वयंस्क्रोल", "वाचन करताना मंत्र आपोआप पुढे नेण्यासाठी स्वयंस्क्रोल वापरा. गती सेटिंग्जमधून बदलता येते."],
         ["दुवा पाठवा आणि नक्कल करा", "अधिक या मेनूमधून सध्याचा दुवा पाठवा किंवा मंत्रांचा मजकूर क्लिपबोर्डवर नक्कल करा."]
       ],
@@ -25,10 +25,10 @@
       welcomeTitle: "Welcome to Rigveda Samhita!",
       welcomeBody: "Take this short guided tour to discover the reader's main features. You can skip it at any time.",
       steps: [
+        ["Language and script", "Choose the interface language and the mantra script independently here."],
         ["Search mantras", "Enter a word or phrase from a mantra. Use Search filters to narrow results by Ashtaka, Adhyaya or Mandala."],
         ["Navigate the Samhita", "Choose Mandala–Sukta or Ashtaka–Adhyaya–Varga to jump directly to a section."],
         ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
-        ["Language and script", "Choose the interface language and the mantra script independently here."],
         ["Auto-scroll", "Use auto-scroll to move through the mantras while reading. Adjust its speed in Settings."],
         ["Share and copy", "Open More to share a link to the current location or copy mantra text to your clipboard."]
       ],
@@ -39,10 +39,10 @@
       welcomeTitle: "ఋగ్వేద సంహితకు స్వాగతం!",
       welcomeBody: "రీడర్‌లోని ముఖ్యమైన సౌకర్యాలను తెలుసుకోవడానికి ఈ చిన్న మార్గదర్శకాన్ని చూడండి. ఎప్పుడైనా దీనిని దాటవేయవచ్చు.",
       steps: [
+        ["భాష మరియు లిపి", "ఇక్కడ అనువర్తన భాషను, మంత్రాల లిపిని విడివిడిగా ఎంచుకోండి."],
         ["మంత్రాలను వెతకండి", "మంత్రంలోని పదం లేదా పదబంధాన్ని నమోదు చేసి వెతకండి. అష్టకం, అధ్యాయం లేదా మండలం ఆధారంగా ఫలితాలను వడపోసుకోవచ్చు."],
         ["సంహితలో నావిగేట్ చేయండి", "మండల–సూక్తం లేదా అష్టక–అధ్యాయం–వర్గం ఎంచుకుని కావలసిన భాగానికి వెళ్లండి."],
         ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
-        ["భాష మరియు లిపి", "ఇక్కడ అనువర్తన భాషను, మంత్రాల లిపిని విడివిడిగా ఎంచుకోండి."],
         ["ఆటో-స్క్రోల్", "చదువుతున్నప్పుడు మంత్రాలను స్వయంచాలకంగా ముందుకు తీసుకెళ్లడానికి ఆటో-స్క్రోల్ ఉపయోగించండి. వేగాన్ని సెట్టింగ్స్‌లో మార్చవచ్చు."],
         ["పంచుకోండి మరియు కాపీ చేయండి", "More మెనూను తెరిచి ప్రస్తుత స్థానం లింక్‌ను పంచుకోండి లేదా మంత్ర పాఠ్యాన్ని కాపీ చేయండి."]
       ],
@@ -53,10 +53,10 @@
       welcomeTitle: "ಋಗ್ವೇದ ಸಂಹಿತೆಗೆ ಸ್ವಾಗತ!",
       welcomeBody: "ರೀಡರ್‌ನ ಮುಖ್ಯ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ತಿಳಿಯಲು ಈ ಚಿಕ್ಕ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನೋಡಿ. ಯಾವಾಗ ಬೇಕಾದರೂ ಇದನ್ನು ಬಿಟ್ಟುಬಿಡಬಹುದು.",
       steps: [
+        ["ಭಾಷೆ ಮತ್ತು ಲಿಪಿ", "ಇಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ ಮತ್ತು ಮಂತ್ರಗಳ ಲಿಪಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆಯ್ಕೆಮಾಡಿ."],
         ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ಮಂತ್ರದಲ್ಲಿರುವ ಪದ ಅಥವಾ ಪದಗುಚ್ಛವನ್ನು ನಮೂದಿಸಿ ಹುಡುಕಿ. ಅಷ್ಟಕ, ಅಧ್ಯಾಯ ಅಥವಾ ಮಂಡಲದ ಆಧಾರದಲ್ಲಿ ಫಲಿತಾಂಶಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಬಹುದು."],
         ["ಸಂಹಿತೆಯಲ್ಲಿ ಸಂಚರಿಸಿ", "ಮಂಡಲ–ಸೂಕ್ತ ಅಥವಾ ಅಷ್ಟಕ–ಅಧ್ಯಾಯ–ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ ಬೇಕಾದ ಭಾಗಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ."],
         ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
-        ["ಭಾಷೆ ಮತ್ತು ಲಿಪಿ", "ಇಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ ಮತ್ತು ಮಂತ್ರಗಳ ಲಿಪಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆಯ್ಕೆಮಾಡಿ."],
         ["ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್", "ಓದುವಾಗ ಮಂತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದಕ್ಕೆ ಸಾಗಿಸಲು ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಬಳಸಿ. ವೇಗವನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."],
         ["ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಕಲಿಸಿ", "More ಮೆನು ತೆರೆಯಿರಿ; ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ಮಂತ್ರದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ."]
       ],
@@ -171,15 +171,15 @@
       return;
     }
 
-    const targets = ["#search", "#navigationToggle", "#togglePadaBtn", "#uiLanguageSelect", "#floatingAutoScrollToggle", "#moreActionsToggle"];
-    if (step === 3) {
+    const targets = ["#uiLanguageSelect", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    if (step === 0) {
       const panel = $("#readerSettingsPanel");
       if (panel?.classList.contains("hidden")) {
         openedSettingsForTour = true;
         panel.classList.remove("hidden");
         $("#settingsToggle")?.setAttribute("aria-expanded", "true");
       }
-    } else if (step > 3 && openedSettingsForTour) {
+    } else if (step > 0 && openedSettingsForTour) {
       $("#readerSettingsPanel")?.classList.add("hidden");
       $("#settingsToggle")?.setAttribute("aria-expanded", "false");
       openedSettingsForTour = false;
