@@ -1,0 +1,83 @@
+.first-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10030;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 15, 12, 0.38);
+}
+.first-tour-overlay[hidden] { display: none !important; }
+.first-tour-dialog {
+  width: min(100%, 520px);
+  max-height: min(78vh, 560px);
+  overflow-y: auto;
+  padding: 22px 22px 18px;
+  border: 1px solid rgba(139, 0, 0, 0.22);
+  border-radius: 16px;
+  background: var(--panel-bg, #fffaf0);
+  color: var(--text-color, #241b17);
+  box-shadow: 0 14px 48px rgba(0,0,0,.28);
+}
+.first-tour-brand {
+  color: #8b0000;
+  font-family: var(--sanskrit-font), serif;
+  font-weight: 700;
+  font-size: .9rem;
+  margin-bottom: 8px;
+}
+.first-tour-progress {
+  color: #8b0000;
+  font-size: .78rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.first-tour-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 1.28rem;
+  line-height: 1.4;
+}
+.first-tour-dialog p {
+  margin: 0;
+  line-height: 1.65;
+  font-size: .98rem;
+}
+.first-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.first-tour-spacer { flex: 1; }
+.first-tour-text-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 9px 5px;
+  font: inherit;
+  cursor: pointer;
+}
+.first-tour-actions button:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+.first-tour-highlight {
+  position: relative !important;
+  z-index: 10031 !important;
+  outline: 3px solid #e0a526 !important;
+  outline-offset: 4px !important;
+  border-radius: 5px !important;
+  box-shadow: 0 0 0 7px rgba(224,165,38,.2) !important;
+}
+.first-tour-replay-row { margin-top: 4px; }
+.first-tour-replay-row button { width: 100%; }
+@media (min-width: 700px) {
+  .first-tour-overlay { align-items: center; }
+}
+@media (max-width: 480px) {
+  .first-tour-overlay { padding: 12px; }
+  .first-tour-dialog { padding: 18px 16px 14px; }
+  .first-tour-actions { flex-wrap: wrap; }
+  .first-tour-actions button { min-height: 42px; }
+}
