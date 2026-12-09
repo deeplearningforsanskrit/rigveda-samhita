@@ -171,7 +171,7 @@
       return;
     }
 
-    const targets = ["#uiLanguageSelect", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    const targets = [".script-selector", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
     if (step === 0) {
       const panel = $("#readerSettingsPanel");
       if (panel?.classList.contains("hidden")) {
