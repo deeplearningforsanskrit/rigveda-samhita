@@ -181,11 +181,12 @@
     clearTarget();
     if (!selector) return;
     const selectors = Array.isArray(selector) ? selector : [selector];
-    activeTargets = selectors.flatMap(item => Array.from(document.querySelectorAll(item)));
-    activeTargets.forEach(element => {
-      element.classList.add("first-tour-highlight");
-      element.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
-    });
+    activeTargets = selectors.flatMap(item => Array.from(document.querySelectorAll(item)))
+      .filter(element => element.getClientRects().length > 0);
+    activeTargets.forEach(element => element.classList.add("first-tour-highlight"));
+    // Scroll once to the first visible target. Scrolling every highlighted
+    // element in sequence can leave the first control off-screen.
+    activeTargets[0]?.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
   }
 
   function showStep(step) {
@@ -244,6 +245,21 @@
       $("#moreActionsMenu")?.classList.remove("hidden");
     } else {
       $("#moreActionsMenu")?.classList.add("hidden");
+    }
+
+    // Reader controls must be visible before the tour highlights them.
+    // Search mode hides the navigation toolbar on small screens; a collapsed
+    // header hides it entirely.
+    const needsReaderToolbar = step >= 4 && step <= 6;
+    if (needsReaderToolbar) {
+      if (document.body.classList.contains("search-active")) {
+        $("#searchCloseBtn")?.click();
+      }
+      const navigationToggle = $("#navigationToggle");
+      if (navigationToggle?.getAttribute("aria-expanded") === "true") {
+        navigationToggle.click();
+      }
+      $("#topbar")?.classList.remove("collapsed");
     }
 
     if (step === 2 || step === 3) {
