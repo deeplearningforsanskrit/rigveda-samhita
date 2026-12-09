@@ -156,6 +156,16 @@
     });
     backButton.addEventListener("click", () => showStep(currentStep - 1));
     nextButton.addEventListener("click", () => {
+      // On the Suktani introduction step, Next should perform the same
+      // action as clicking the highlighted Suktani control. The delegated
+      // click handler then advances the tour once the list is opened.
+      if (currentStep === 6) {
+        const suktaniButton = $("#suktasToggle");
+        if (suktaniButton && !suktaniButton.disabled) {
+          suktaniButton.click();
+        }
+        return;
+      }
       if (currentStep >= 0 && currentStep < COPY[language()].steps.length) {
         showStep(currentStep + 1);
       } else {
