@@ -1358,15 +1358,27 @@ if (shareBtn) {
       SHOW_PADA_PATHA = !SHOW_PADA_PATHA;
       updatePadaToggleButton();
 
-      const search = document.getElementById("search");
-      const rawQuery = search ? search.value.trim() : "";
-
-      if (rawQuery && LAST_SEARCH_RESULTS.length > 0) {
-        const filteredResults = filterSearchResults(LAST_SEARCH_RESULTS);
-        renderSearchMode(rawQuery, LAST_SEARCH_MODE, filteredResults);
+      // Keep the current Suktani route when toggling Padapatha. These
+      // collection views are independent of the main Samhita browse/search
+      // renderer, which clears the active collection route.
+      const scrollY = window.scrollY;
+      if (document.body.classList.contains("suktani-reader-view") && CURRENT_COLLECTION_ID) {
+        renderSuktaCollectionReader(false);
+      } else if (document.body.classList.contains("suktani-list-view") || COLLECTION_LIST_OPEN) {
+        renderSuktaCollectionList(false);
       } else {
-        renderBrowseMode();
+        const search = document.getElementById("search");
+        const rawQuery = search ? search.value.trim() : "";
+
+        if (rawQuery && LAST_SEARCH_RESULTS.length > 0) {
+          const filteredResults = filterSearchResults(LAST_SEARCH_RESULTS);
+          renderSearchMode(rawQuery, LAST_SEARCH_MODE, filteredResults);
+        } else {
+          renderBrowseMode();
+        }
       }
+      // Re-rendering replaces the reader DOM; retain the reader's position.
+      requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: "instant" }));
     });
   }
 
