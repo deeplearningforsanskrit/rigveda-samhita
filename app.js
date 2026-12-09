@@ -2335,12 +2335,13 @@ function formatMantraReference(item) {
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
   const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
 
-  // Khanda entries represent a section/range, not an individual mantra.
+  // Khanda entries are identified only by their Ashtaka and Adhyaya.
   if (item.is_khanda) {
-    return `${samhitaReference} | ${arrangementReference}`;
+    return arrangementReference;
   }
 
-  return `${samhitaReference}, ${t.mantra} ${number(item.mantra)} | ${arrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
+  return `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
 }
 
 function updatePageInfo(overrideText = null) {
