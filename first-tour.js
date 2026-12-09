@@ -13,7 +13,7 @@
       steps: [
         ["भाषा आणि लिपी", "येथून अनुप्रयोगाची भाषा आणि मंत्रांची लिपी स्वतंत्रपणे निवडा."],
         ["शोधपट्टी उघडा", "वरची शीर्षक पट्टी टॅप करा. ती संकुचित असल्यास शोधपट्टी आणि नेव्हिगेशन पर्याय उघडतील."],
-        ["मंत्र शोधा", "उदाहरण म्हणून ‘सहस्र शीर्षा’ हा शोध आपोआप केला आहे. आता तुम्ही स्वतःचा शब्द किंवा वाक्यांश शोधू शकता."],
+        ["मंत्र शोधा", "तुमच्या निवडलेल्या लिपीत ‘सहस्र शीर्षा’ हा शोध आपोआप केला आहे. रोमन लिपीतही शोधता येतो; उदाहरणार्थ, ganaanaam tvaa. आता तुम्ही स्वतःचा शब्द किंवा वाक्यांश शोधा."],
         ["संहितेत नेव्हिगेट करा", "मंडल-सूक्त किंवा अष्टक-अध्याय-वर्ग निवडून थेट इच्छित भागात जा."],
         ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
         ["स्वयंस्क्रोल", "वाचन करताना मंत्र आपोआप पुढे नेण्यासाठी स्वयंस्क्रोल वापरा. गती सेटिंग्जमधून बदलता येते."],
@@ -28,7 +28,7 @@
       steps: [
         ["Language and script", "Choose the interface language and the mantra script independently here."],
         ["Expand the search bar", "Tap the top title bar. If it is collapsed, this opens the search bar and navigation controls."],
-        ["Search mantras", "We have automatically searched for ‘ganaanaam tvaa’ as an example. Now try searching for a word or phrase yourself. Use Search filters to narrow results."],
+        ["Search mantras", "We have searched for ‘सहस्र शीर्षा’ in your selected script. You can also search using Roman transliteration, for example, ganaanaam tvaa. Now try your own word or phrase."],
         ["Navigate the Samhita", "Choose Mandala–Sukta or Ashtaka–Adhyaya–Varga to jump directly to a section."],
         ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
         ["Auto-scroll", "Use auto-scroll to move through the mantras while reading. Adjust its speed in Settings."],
@@ -43,7 +43,7 @@
       steps: [
         ["భాష మరియు లిపి", "ఇక్కడ అనువర్తన భాషను, మంత్రాల లిపిని విడివిడిగా ఎంచుకోండి."],
         ["శోధన పట్టీని తెరవండి", "పై శీర్షిక పట్టీని నొక్కండి. అది మూసి ఉంటే శోధన పట్టీ మరియు నావిగేషన్ ఎంపికలు తెరుచుకుంటాయి."],
-        ["మంత్రాలను వెతకండి", "ఉదాహరణకు ‘సహస्र शीर्षा’ కోసం స్వయంచాలకంగా వెతికాము. ఇప్పుడు మీరే ఒక పదం లేదా పదబంధాన్ని వెతకండి."],
+        ["మంత్రాలను వెతకండి", "మీరు ఎంచుకున్న లిపిలో ‘సహస్ర शीर्षा’ కోసం స్వయంచాలకంగా వెతికాము. రోమన్ లిపిలో కూడా వెతకవచ్చు; ఉదాహరణకు, ganaanaam tvaa. ఇప్పుడు మీరే వెతకండి."],
         ["సంహితలో నావిగేట్ చేయండి", "మండల–సూక్తం లేదా అష్టక–అధ్యాయం–వర్గం ఎంచుకుని కావలసిన భాగానికి వెళ్లండి."],
         ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
         ["ఆటో-స్క్రోల్", "చదువుతున్నప్పుడు మంత్రాలను స్వయంచాలకంగా ముందుకు తీసుకెళ్లడానికి ఆటో-స్క్రోల్ ఉపయోగించండి. వేగాన్ని సెట్టింగ్స్‌లో మార్చవచ్చు."],
@@ -58,7 +58,7 @@
       steps: [
         ["ಭಾಷೆ ಮತ್ತು ಲಿಪಿ", "ಇಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ ಮತ್ತು ಮಂತ್ರಗಳ ಲಿಪಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆಯ್ಕೆಮಾಡಿ."],
         ["ಹುಡುಕಾಟ ಪಟ್ಟಿಯನ್ನು ತೆರೆಯಿರಿ", "ಮೇಲಿನ ಶೀರ್ಷಿಕೆ ಪಟ್ಟಿಯನ್ನು ಒತ್ತಿ. ಅದು ಮುಚ್ಚಿದ್ದರೆ ಹುಡುಕಾಟ ಪಟ್ಟಿ ಮತ್ತು ಸಂಚರಣೆ ಆಯ್ಕೆಗಳು ತೆರೆಯುತ್ತವೆ."],
-        ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ಉದಾಹರಣೆಗೆ ‘ಸಹಸ್ರ शीर्षा’ ಗಾಗಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹುಡುಕಲಾಗಿದೆ. ಈಗ ನೀವೇ ಒಂದು ಪದ ಅಥವಾ ಪದಗುಚ್ಛವನ್ನು ಹುಡುಕಿ."],
+        ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಲಿಪಿಯಲ್ಲಿ ‘ಸಹಸ್ರ शीर्षा’ ಗಾಗಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹುಡುಕಲಾಗಿದೆ. ರೋಮನ್ ಲಿಪಿಯಲ್ಲಿಯೂ ಹುಡುಕಬಹುದು; ಉದಾಹರಣೆಗೆ, ganaanaam tvaa. ಈಗ ನೀವೇ ಹುಡುಕಿ."],
         ["ಸಂಹಿತೆಯಲ್ಲಿ ಸಂಚರಿಸಿ", "ಮಂಡಲ–ಸೂಕ್ತ ಅಥವಾ ಅಷ್ಟಕ–ಅಧ್ಯಾಯ–ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ ಬೇಕಾದ ಭಾಗಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ."],
         ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
         ["ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್", "ಓದುವಾಗ ಮಂತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದಕ್ಕೆ ಸಾಗಿಸಲು ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಬಳಸಿ. ವೇಗವನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."],
@@ -209,8 +209,13 @@
     if (step === 2) {
       const searchInput = $("#search");
       if (searchInput) {
-        const sampleQuery = language() === "en" ? "ganaanaam tvaa" : "सहस्र शीर्षा";
-        searchInput.value = sampleQuery;
+        const selectedScript = $("#scriptSelect")?.value || localStorage.getItem(SCRIPT_KEY) || "devanagari";
+        const sampleQueries = {
+          devanagari: "सहस्र शीर्षा",
+          kannada: "ಸಹಸ್ರ ಶೀರ್ಷಾ",
+          telugu: "సహస్ర శీర్షా"
+        };
+        searchInput.value = sampleQueries[selectedScript] || sampleQueries.devanagari;
         searchInput.dispatchEvent(new Event("input", { bubbles: true }));
       }
     }
