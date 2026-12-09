@@ -361,12 +361,35 @@
           reg.active.postMessage({ type: 'CHECK_UPDATE' });
         }
 
-        // Also handle the case where a brand-new SW just finished activating
-        // (e.g. first load or after an update) — reload so the page uses the
-        // freshly cached assets.
+        // A first controller assignment is normal on a fresh visit. Reloading
+        // at that point interrupts first-run onboarding, so only reload when an
+        // already-controlled page receives a replacement service worker.
+        let hadController = Boolean(navigator.serviceWorker.controller);
         let refreshing = false;
+        let refreshPendingUntilTourEnds = false;
+
+        const reloadWhenSafe = () => {
+          if (refreshing) return;
+          if (document.body.classList.contains('first-tour-active')) {
+            refreshPendingUntilTourEnds = true;
+            return;
+          }
+          refreshing = true;
+          window.location.reload();
+        };
+
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (!refreshing) {
+          if (!hadController) {
+            hadController = true;
+            return;
+          }
+          reloadWhenSafe();
+        });
+
+        // If an actual update arrives during the tour, apply it after the user
+        // finishes or skips onboarding instead of interrupting the experience.
+        document.addEventListener('first-tour-finished', () => {
+          if (refreshPendingUntilTourEnds && !refreshing) {
             refreshing = true;
             window.location.reload();
           }
