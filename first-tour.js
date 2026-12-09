@@ -329,6 +329,7 @@
       localStorage.setItem(COMPLETED_KEY, "1");
       localStorage.setItem(EVALUATED_KEY, "1");
     } catch (_) {}
+    document.dispatchEvent(new Event("first-tour-finished"));
   }
 
   async function hasCachedRigvedaData() {
