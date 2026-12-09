@@ -1,0 +1,285 @@
+(() => {
+  "use strict";
+
+  const COMPLETED_KEY = "rigveda-first-tour-completed-v1";
+  const EVALUATED_KEY = "rigveda-first-tour-evaluated-v1";
+  const LANG_KEY = "rigvedaUiLanguage";
+  const SCRIPT_KEY = "rigvedaScript";
+
+  const COPY = {
+    mr: {
+      welcomeTitle: "ऋग्वेद संहितेमध्ये आपले स्वागत आहे!",
+      welcomeBody: "या छोट्या मार्गदर्शकातून संहितेतील महत्त्वाची वैशिष्ट्ये जाणून घ्या. हा दौरा कधीही वगळता येईल.",
+      steps: [
+        ["मंत्र शोधा", "मंत्रातील शब्द किंवा वाक्यांश लिहून शोधा. शोध निकष वापरून अष्टक, अध्याय किंवा मंडलानुसार परिणाम मर्यादित करू शकता."],
+        ["संहितेत नेव्हिगेट करा", "मंडल-सूक्त किंवा अष्टक-अध्याय-वर्ग निवडून थेट इच्छित भागात जा."],
+        ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
+        ["भाषा आणि लिपी", "येथून अनुप्रयोगाची भाषा आणि मंत्रांची लिपी स्वतंत्रपणे निवडा."],
+        ["स्वयंस्क्रोल", "वाचन करताना मंत्र आपोआप पुढे नेण्यासाठी स्वयंस्क्रोल वापरा. गती सेटिंग्जमधून बदलता येते."],
+        ["दुवा पाठवा आणि नक्कल करा", "अधिक या मेनूमधून सध्याचा दुवा पाठवा किंवा मंत्रांचा मजकूर क्लिपबोर्डवर नक्कल करा."]
+      ],
+      skip: "दौरा वगळा", start: "दौरा सुरू करा", next: "पुढे", back: "मागे", finish: "वाचन सुरू करा",
+      step: "पायरी", replay: "ॲपचा परिचय पुन्हा पहा", close: "बंद करा"
+    },
+    en: {
+      welcomeTitle: "Welcome to Rigveda Samhita!",
+      welcomeBody: "Take this short guided tour to discover the reader's main features. You can skip it at any time.",
+      steps: [
+        ["Search mantras", "Enter a word or phrase from a mantra. Use Search filters to narrow results by Ashtaka, Adhyaya or Mandala."],
+        ["Navigate the Samhita", "Choose Mandala–Sukta or Ashtaka–Adhyaya–Varga to jump directly to a section."],
+        ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
+        ["Language and script", "Choose the interface language and the mantra script independently here."],
+        ["Auto-scroll", "Use auto-scroll to move through the mantras while reading. Adjust its speed in Settings."],
+        ["Share and copy", "Open More to share a link to the current location or copy mantra text to your clipboard."]
+      ],
+      skip: "Skip tour", start: "Start tour", next: "Next", back: "Back", finish: "Start reading",
+      step: "Step", replay: "Replay app introduction", close: "Close"
+    },
+    te: {
+      welcomeTitle: "ఋగ్వేద సంహితకు స్వాగతం!",
+      welcomeBody: "రీడర్‌లోని ముఖ్యమైన సౌకర్యాలను తెలుసుకోవడానికి ఈ చిన్న మార్గదర్శకాన్ని చూడండి. ఎప్పుడైనా దీనిని దాటవేయవచ్చు.",
+      steps: [
+        ["మంత్రాలను వెతకండి", "మంత్రంలోని పదం లేదా పదబంధాన్ని నమోదు చేసి వెతకండి. అష్టకం, అధ్యాయం లేదా మండలం ఆధారంగా ఫలితాలను వడపోసుకోవచ్చు."],
+        ["సంహితలో నావిగేట్ చేయండి", "మండల–సూక్తం లేదా అష్టక–అధ్యాయం–వర్గం ఎంచుకుని కావలసిన భాగానికి వెళ్లండి."],
+        ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
+        ["భాష మరియు లిపి", "ఇక్కడ అనువర్తన భాషను, మంత్రాల లిపిని విడివిడిగా ఎంచుకోండి."],
+        ["ఆటో-స్క్రోల్", "చదువుతున్నప్పుడు మంత్రాలను స్వయంచాలకంగా ముందుకు తీసుకెళ్లడానికి ఆటో-స్క్రోల్ ఉపయోగించండి. వేగాన్ని సెట్టింగ్స్‌లో మార్చవచ్చు."],
+        ["పంచుకోండి మరియు కాపీ చేయండి", "More మెనూను తెరిచి ప్రస్తుత స్థానం లింక్‌ను పంచుకోండి లేదా మంత్ర పాఠ్యాన్ని కాపీ చేయండి."]
+      ],
+      skip: "దాటవేయి", start: "ప్రారంభించు", next: "తదుపరి", back: "వెనుకకు", finish: "చదవడం ప్రారంభించండి",
+      step: "దశ", replay: "అనువర్తన పరిచయాన్ని మళ్లీ చూడండి", close: "మూసివేయి"
+    },
+    kn: {
+      welcomeTitle: "ಋಗ್ವೇದ ಸಂಹಿತೆಗೆ ಸ್ವಾಗತ!",
+      welcomeBody: "ರೀಡರ್‌ನ ಮುಖ್ಯ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ತಿಳಿಯಲು ಈ ಚಿಕ್ಕ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನೋಡಿ. ಯಾವಾಗ ಬೇಕಾದರೂ ಇದನ್ನು ಬಿಟ್ಟುಬಿಡಬಹುದು.",
+      steps: [
+        ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ಮಂತ್ರದಲ್ಲಿರುವ ಪದ ಅಥವಾ ಪದಗುಚ್ಛವನ್ನು ನಮೂದಿಸಿ ಹುಡುಕಿ. ಅಷ್ಟಕ, ಅಧ್ಯಾಯ ಅಥವಾ ಮಂಡಲದ ಆಧಾರದಲ್ಲಿ ಫಲಿತಾಂಶಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಬಹುದು."],
+        ["ಸಂಹಿತೆಯಲ್ಲಿ ಸಂಚರಿಸಿ", "ಮಂಡಲ–ಸೂಕ್ತ ಅಥವಾ ಅಷ್ಟಕ–ಅಧ್ಯಾಯ–ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ ಬೇಕಾದ ಭಾಗಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ."],
+        ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
+        ["ಭಾಷೆ ಮತ್ತು ಲಿಪಿ", "ಇಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ ಮತ್ತು ಮಂತ್ರಗಳ ಲಿಪಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆಯ್ಕೆಮಾಡಿ."],
+        ["ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್", "ಓದುವಾಗ ಮಂತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದಕ್ಕೆ ಸಾಗಿಸಲು ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಬಳಸಿ. ವೇಗವನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."],
+        ["ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಕಲಿಸಿ", "More ಮೆನು ತೆರೆಯಿರಿ; ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ಮಂತ್ರದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ."]
+      ],
+      skip: "ಬಿಟ್ಟುಬಿಡಿ", start: "ಪ್ರಾರಂಭಿಸಿ", next: "ಮುಂದೆ", back: "ಹಿಂದೆ", finish: "ಓದಲು ಪ್ರಾರಂಭಿಸಿ",
+      step: "ಹಂತ", replay: "ಅಪ್ಲಿಕೇಶನ್ ಪರಿಚಯವನ್ನು ಮತ್ತೆ ನೋಡಿ", close: "ಮುಚ್ಚಿ"
+    }
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  let dialog, title, body, progress, backButton, nextButton, skipButton;
+  let currentStep = -1;
+  let openedSettingsForTour = false;
+  let activeTarget = null;
+
+  function language() {
+    const selected = $("#uiLanguageSelect")?.value || localStorage.getItem(LANG_KEY) || "mr";
+    return COPY[selected] ? selected : "mr";
+  }
+
+  function buildUI() {
+    if ($("#firstTourDialog")) return;
+    const replayRow = document.createElement("div");
+    replayRow.className = "settings-scroll-row first-tour-replay-row";
+    replayRow.innerHTML = '<button id="replayFirstTour" class="secondary-btn" type="button"></button>';
+    const installRow = $(".settings-install-row");
+    if (installRow) installRow.parentNode.insertBefore(replayRow, installRow);
+    else $("#readerSettingsPanel")?.appendChild(replayRow);
+
+    const wrapper = document.createElement("div");
+    wrapper.id = "firstTourOverlay";
+    wrapper.className = "first-tour-overlay";
+    wrapper.hidden = true;
+    wrapper.innerHTML = `
+      <section id="firstTourDialog" class="first-tour-dialog" role="dialog" aria-modal="true" aria-labelledby="firstTourTitle" aria-describedby="firstTourBody">
+        <div class="first-tour-brand">ऋग्वेद संहिता</div>
+        <div class="first-tour-progress" id="firstTourProgress"></div>
+        <h2 id="firstTourTitle"></h2>
+        <p id="firstTourBody"></p>
+        <div class="first-tour-actions">
+          <button id="firstTourSkip" class="first-tour-text-button" type="button"></button>
+          <span class="first-tour-spacer"></span>
+          <button id="firstTourBack" class="secondary-btn" type="button"></button>
+          <button id="firstTourNext" class="primary-btn" type="button"></button>
+        </div>
+      </section>`;
+    document.body.appendChild(wrapper);
+    dialog = $("#firstTourDialog");
+    title = $("#firstTourTitle");
+    body = $("#firstTourBody");
+    progress = $("#firstTourProgress");
+    backButton = $("#firstTourBack");
+    nextButton = $("#firstTourNext");
+    skipButton = $("#firstTourSkip");
+
+    $("#replayFirstTour")?.addEventListener("click", () => {
+      $("#readerSettingsPanel")?.classList.add("hidden");
+      $("#settingsToggle")?.setAttribute("aria-expanded", "false");
+      startTour(true);
+    });
+    skipButton.addEventListener("click", finishTour);
+    backButton.addEventListener("click", () => showStep(currentStep - 1));
+    nextButton.addEventListener("click", () => {
+      if (currentStep >= 0 && currentStep < COPY[language()].steps.length) {
+        showStep(currentStep + 1);
+      } else {
+        showStep(0);
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!wrapper.hidden && event.key === "Escape") finishTour();
+    });
+    $("#uiLanguageSelect")?.addEventListener("change", refreshVisibleStep);
+  }
+
+  function clearTarget() {
+    if (activeTarget) activeTarget.classList.remove("first-tour-highlight");
+    activeTarget = null;
+  }
+
+  function setTarget(selector) {
+    clearTarget();
+    if (!selector) return;
+    const element = $(selector);
+    if (!element) return;
+    activeTarget = element;
+    element.classList.add("first-tour-highlight");
+    element.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
+  }
+
+  function showStep(step) {
+    const copy = COPY[language()];
+    const steps = copy.steps;
+    currentStep = step;
+    clearTarget();
+
+    if (step === -1) {
+      title.textContent = copy.welcomeTitle;
+      body.textContent = copy.welcomeBody;
+      progress.textContent = "";
+      backButton.hidden = true;
+      nextButton.textContent = copy.start;
+      nextButton.hidden = false;
+      return;
+    }
+
+    if (step >= steps.length) {
+      finishTour();
+      return;
+    }
+
+    const targets = ["#search", "#navigationToggle", "#togglePadaBtn", "#uiLanguageSelect", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    if (step === 3) {
+      const panel = $("#readerSettingsPanel");
+      if (panel?.classList.contains("hidden")) {
+        openedSettingsForTour = true;
+        panel.classList.remove("hidden");
+        $("#settingsToggle")?.setAttribute("aria-expanded", "true");
+      }
+    } else if (step > 3 && openedSettingsForTour) {
+      $("#readerSettingsPanel")?.classList.add("hidden");
+      $("#settingsToggle")?.setAttribute("aria-expanded", "false");
+      openedSettingsForTour = false;
+    }
+    if (step === 5) {
+      $("#moreActionsMenu")?.classList.remove("hidden");
+    } else {
+      $("#moreActionsMenu")?.classList.add("hidden");
+    }
+
+    title.textContent = steps[step][0];
+    body.textContent = steps[step][1];
+    progress.textContent = copy.step + " " + (step + 1) + " / " + steps.length;
+    backButton.hidden = step === 0;
+    backButton.textContent = copy.back;
+    nextButton.textContent = step === steps.length - 1 ? copy.finish : copy.next;
+    skipButton.textContent = copy.skip;
+    setTarget(targets[step]);
+  }
+
+  function refreshVisibleStep() {
+    if (!$("#firstTourOverlay") || $("#firstTourOverlay").hidden) return;
+    showStep(currentStep);
+  }
+
+  function startTour(replay = false) {
+    buildUI();
+    openedSettingsForTour = false;
+    $("#firstTourOverlay").hidden = false;
+    document.body.classList.add("first-tour-active");
+    showStep(-1);
+    if (replay) {
+      // Replay never changes the first-visit decision; completion is recorded only on exit.
+    }
+    nextButton.onclick = () => showStep(0);
+    nextButton.textContent = COPY[language()].start;
+    backButton.hidden = true;
+    skipButton.textContent = COPY[language()].skip;
+  }
+
+  function finishTour() {
+    clearTarget();
+    $("#firstTourOverlay").hidden = true;
+    document.body.classList.remove("first-tour-active");
+    $("#moreActionsMenu")?.classList.add("hidden");
+    if (openedSettingsForTour) {
+      $("#readerSettingsPanel")?.classList.add("hidden");
+      $("#settingsToggle")?.setAttribute("aria-expanded", "false");
+      openedSettingsForTour = false;
+    }
+    try {
+      localStorage.setItem(COMPLETED_KEY, "1");
+      localStorage.setItem(EVALUATED_KEY, "1");
+    } catch (_) {}
+  }
+
+  async function hasCachedRigvedaData() {
+    if (!("caches" in window)) return false;
+    try {
+      const keys = await caches.keys();
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        const requests = await cache.keys();
+        if (requests.some((request) => /\/(?:rigveda(?:_kannada|_telugu)?\.json)$/.test(new URL(request.url).pathname))) {
+          return true;
+        }
+      }
+    } catch (error) {
+      console.warn("[Tour] Could not inspect application cache:", error);
+    }
+    return false;
+  }
+
+  async function init() {
+    buildUI();
+    const replayButton = $("#replayFirstTour");
+    if (replayButton) replayButton.textContent = COPY[language()].replay;
+
+    let evaluated = false;
+    let completed = false;
+    try {
+      evaluated = localStorage.getItem(EVALUATED_KEY) === "1";
+      completed = localStorage.getItem(COMPLETED_KEY) === "1";
+    } catch (_) {}
+    if (evaluated || completed) return;
+
+    const cached = await hasCachedRigvedaData();
+    if (cached) {
+      try { localStorage.setItem(EVALUATED_KEY, "1"); } catch (_) {}
+      return;
+    }
+
+    // The app's data fetch and initial rendering are independent of this tour.
+    window.setTimeout(() => {
+      let stillUnseen = false;
+      try { stillUnseen = localStorage.getItem(COMPLETED_KEY) !== "1" && localStorage.getItem(EVALUATED_KEY) !== "1"; }
+      catch (_) { stillUnseen = true; }
+      if (stillUnseen) startTour(false);
+    }, 700);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
