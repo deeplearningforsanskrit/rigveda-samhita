@@ -128,7 +128,7 @@
     document.addEventListener("keydown", (event) => {
       if (!wrapper.hidden && event.key === "Escape") finishTour();
     });
-    $("#uiLanguageSelect")?.addEventListener("change", refreshVisibleStep);
+    $("#uiLanguageSelect")?.addEventListener("change", () => {\n      const replay = $("#replayFirstTour");\n      if (replay) replay.textContent = COPY[language()].replay;\n      refreshVisibleStep();\n    });
   }
 
   function clearTarget() {
