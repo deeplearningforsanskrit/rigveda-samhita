@@ -128,7 +128,11 @@
     document.addEventListener("keydown", (event) => {
       if (!wrapper.hidden && event.key === "Escape") finishTour();
     });
-    $("#uiLanguageSelect")?.addEventListener("change", () => {\n      const replay = $("#replayFirstTour");\n      if (replay) replay.textContent = COPY[language()].replay;\n      refreshVisibleStep();\n    });
+    $("#uiLanguageSelect")?.addEventListener("change", () => {
+      const replay = $("#replayFirstTour");
+      if (replay) replay.textContent = COPY[language()].replay;
+      refreshVisibleStep();
+    });
   }
 
   function clearTarget() {
@@ -210,7 +214,6 @@
     if (replay) {
       // Replay never changes the first-visit decision; completion is recorded only on exit.
     }
-    nextButton.onclick = () => showStep(0);
     nextButton.textContent = COPY[language()].start;
     backButton.hidden = true;
     skipButton.textContent = COPY[language()].skip;
