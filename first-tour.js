@@ -191,6 +191,14 @@
   function showStep(step) {
     const copy = COPY[language()];
     const steps = copy.steps;
+    if (step === 7 && document.body.classList.contains("suktani-reader-view")) {
+      document.querySelector(".collection-navigation .collection-back-button")?.click();
+    } else if (step === 6 && (
+      document.body.classList.contains("suktani-list-view") ||
+      document.body.classList.contains("suktani-reader-view")
+    )) {
+      document.querySelector(".collection-return-button")?.click();
+    }
     currentStep = step;
     clearTarget();
 
@@ -210,7 +218,7 @@
     }
 
     const targets = [".script-selector", ".sticky-topbar-head", "#search", "#search", "#navigationToggle",
-      ["#prevTop", "#nextTop", "#prevBottom", "#nextBottom"], "#suktasToggle",
+      ["#prevTop", "#nextTop"], "#suktasToggle",
       ".sukta-collection-item", ".collection-reader-title", "#togglePadaBtn",
       "#floatingAutoScrollToggle", "#moreActionsToggle"];
     if (step === 1) {
