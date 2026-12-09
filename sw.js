@@ -11,6 +11,8 @@ const ASSETS_TO_CACHE = [
   './404.html',
   './manifest.json',
   './style.css',
+  './first-tour.css',
+  './first-tour.js',
   './rigveda.json',
   './app.js',
   './search-worker.js',
