@@ -2333,7 +2333,7 @@ function formatMantraReference(item) {
   }
 
   const samhitaReference = `${t.mandalaLabel} ${number(item.mandala)}, ${t.suktaLabel} ${number(item.sukta)}`;
-  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}`;
+  const arrangementReference = `${t.ashtaka} ${number(item.ashtaka)}, ${t.adhyaya} ${number(item.adhyaya)}, ${t.varga} ${number(item.varga)}`;
 
   // Khanda entries represent a section/range, not an individual mantra.
   if (item.is_khanda) {
