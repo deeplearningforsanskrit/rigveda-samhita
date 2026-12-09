@@ -12,6 +12,7 @@
       welcomeBody: "या छोट्या मार्गदर्शकातून संहितेतील महत्त्वाची वैशिष्ट्ये जाणून घ्या. हा दौरा कधीही वगळता येईल.",
       steps: [
         ["भाषा आणि लिपी", "येथून अनुप्रयोगाची भाषा आणि मंत्रांची लिपी स्वतंत्रपणे निवडा."],
+        ["शोधपट्टी उघडा", "वरची शीर्षक पट्टी टॅप करा. ती संकुचित असल्यास शोधपट्टी आणि नेव्हिगेशन पर्याय उघडतील."],
         ["मंत्र शोधा", "मंत्रातील शब्द किंवा वाक्यांश लिहून शोधा. शोध निकष वापरून अष्टक, अध्याय किंवा मंडलानुसार परिणाम मर्यादित करू शकता."],
         ["संहितेत नेव्हिगेट करा", "मंडल-सूक्त किंवा अष्टक-अध्याय-वर्ग निवडून थेट इच्छित भागात जा."],
         ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
@@ -26,6 +27,7 @@
       welcomeBody: "Take this short guided tour to discover the reader's main features. You can skip it at any time.",
       steps: [
         ["Language and script", "Choose the interface language and the mantra script independently here."],
+        ["Expand the search bar", "Tap the top title bar. If it is collapsed, this opens the search bar and navigation controls."],
         ["Search mantras", "Enter a word or phrase from a mantra. Use Search filters to narrow results by Ashtaka, Adhyaya or Mandala."],
         ["Navigate the Samhita", "Choose Mandala–Sukta or Ashtaka–Adhyaya–Varga to jump directly to a section."],
         ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
@@ -40,6 +42,7 @@
       welcomeBody: "రీడర్‌లోని ముఖ్యమైన సౌకర్యాలను తెలుసుకోవడానికి ఈ చిన్న మార్గదర్శకాన్ని చూడండి. ఎప్పుడైనా దీనిని దాటవేయవచ్చు.",
       steps: [
         ["భాష మరియు లిపి", "ఇక్కడ అనువర్తన భాషను, మంత్రాల లిపిని విడివిడిగా ఎంచుకోండి."],
+        ["శోధన పట్టీని తెరవండి", "పై శీర్షిక పట్టీని నొక్కండి. అది మూసి ఉంటే శోధన పట్టీ మరియు నావిగేషన్ ఎంపికలు తెరుచుకుంటాయి."],
         ["మంత్రాలను వెతకండి", "మంత్రంలోని పదం లేదా పదబంధాన్ని నమోదు చేసి వెతకండి. అష్టకం, అధ్యాయం లేదా మండలం ఆధారంగా ఫలితాలను వడపోసుకోవచ్చు."],
         ["సంహితలో నావిగేట్ చేయండి", "మండల–సూక్తం లేదా అష్టక–అధ్యాయం–వర్గం ఎంచుకుని కావలసిన భాగానికి వెళ్లండి."],
         ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
@@ -54,6 +57,7 @@
       welcomeBody: "ರೀಡರ್‌ನ ಮುಖ್ಯ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ತಿಳಿಯಲು ಈ ಚಿಕ್ಕ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನೋಡಿ. ಯಾವಾಗ ಬೇಕಾದರೂ ಇದನ್ನು ಬಿಟ್ಟುಬಿಡಬಹುದು.",
       steps: [
         ["ಭಾಷೆ ಮತ್ತು ಲಿಪಿ", "ಇಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ ಮತ್ತು ಮಂತ್ರಗಳ ಲಿಪಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆಯ್ಕೆಮಾಡಿ."],
+        ["ಹುಡುಕಾಟ ಪಟ್ಟಿಯನ್ನು ತೆರೆಯಿರಿ", "ಮೇಲಿನ ಶೀರ್ಷಿಕೆ ಪಟ್ಟಿಯನ್ನು ಒತ್ತಿ. ಅದು ಮುಚ್ಚಿದ್ದರೆ ಹುಡುಕಾಟ ಪಟ್ಟಿ ಮತ್ತು ಸಂಚರಣೆ ಆಯ್ಕೆಗಳು ತೆರೆಯುತ್ತವೆ."],
         ["ಮಂತ್ರಗಳನ್ನು ಹುಡುಕಿ", "ಮಂತ್ರದಲ್ಲಿರುವ ಪದ ಅಥವಾ ಪದಗುಚ್ಛವನ್ನು ನಮೂದಿಸಿ ಹುಡುಕಿ. ಅಷ್ಟಕ, ಅಧ್ಯಾಯ ಅಥವಾ ಮಂಡಲದ ಆಧಾರದಲ್ಲಿ ಫಲಿತಾಂಶಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಬಹುದು."],
         ["ಸಂಹಿತೆಯಲ್ಲಿ ಸಂಚರಿಸಿ", "ಮಂಡಲ–ಸೂಕ್ತ ಅಥವಾ ಅಷ್ಟಕ–ಅಧ್ಯಾಯ–ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ ಬೇಕಾದ ಭಾಗಕ್ಕೆ ನೇರವಾಗಿ ಹೋಗಿ."],
         ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
@@ -117,6 +121,11 @@
       startTour(true);
     });
     skipButton.addEventListener("click", finishTour);
+    const stickyHeader = $(".sticky-topbar-head");
+    stickyHeader?.addEventListener("click", () => {
+      if ($("#firstTourOverlay")?.hidden || currentStep !== 1) return;
+      if (!$("#topbar")?.classList.contains("collapsed")) showStep(2);
+    });
     backButton.addEventListener("click", () => showStep(currentStep - 1));
     nextButton.addEventListener("click", () => {
       if (currentStep >= 0 && currentStep < COPY[language()].steps.length) {
@@ -171,7 +180,14 @@
       return;
     }
 
-    const targets = [".script-selector", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    const targets = [".script-selector", ".sticky-topbar-head", "#search", "#navigationToggle", "#togglePadaBtn", "#floatingAutoScrollToggle", "#moreActionsToggle"];
+    if (step === 1) {
+      $("#topbar")?.classList.add("collapsed");
+      nextButton.hidden = true;
+    } else {
+      nextButton.hidden = false;
+    }
+
     if (step === 0) {
       const panel = $("#readerSettingsPanel");
       if (panel?.classList.contains("hidden")) {
