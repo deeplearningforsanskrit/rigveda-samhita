@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vedic Swar Editor</title>
 
 <style>
@@ -11,15 +12,30 @@ body {
 }
 
 textarea {
+    box-sizing: border-box;
     width: 100%;
     height: 300px;
     font-size: 32px;
 }
 
 button {
-    margin: 10px 0;
+    margin: 10px 8px 10px 0;
     padding: 8px 12px;
     font-size: 16px;
+}
+
+#saveStatus {
+    margin: 4px 0 10px;
+    font-size: 14px;
+    color: #39734a;
+}
+
+#recoveryNotice {
+    padding: 10px 12px;
+    margin: 10px 0;
+    background: #f1f6ed;
+    border-left: 4px solid #668b52;
+    line-height: 1.5;
 }
 </style>
 </head>
@@ -34,16 +50,51 @@ Alt+↓ = ॒ (Anudātta)<br>
 Alt+Delete = Remove swara
 </p>
 
-<button onclick="removeSpaces()">Remove All Spaces</button>
+<div id="recoveryNotice" hidden>
+    <strong>Previous text recovered.</strong>
+    Your last saved text has been restored automatically.
+</div>
 
-<textarea id="editor"></textarea>
+<div id="saveStatus" role="status" aria-live="polite">Autosave is ready.</div>
+
+<button onclick="removeSpaces()">Remove All Spaces</button>
+<button onclick="clearSavedDraft()">Clear Saved Draft</button>
+
+<textarea id="editor" placeholder="Enter your text here..."></textarea>
 
 <script>
 
 const UDATTA   = "\u0951"; // ॑
 const ANUDATTA = "\u0952"; // ॒
+const STORAGE_KEY = "vedicSwarEditorDraft";
 
 const editor = document.getElementById("editor");
+const saveStatus = document.getElementById("saveStatus");
+const recoveryNotice = document.getElementById("recoveryNotice");
+
+// Restore the most recently saved text when the editor is reopened.
+try {
+    const savedText = localStorage.getItem(STORAGE_KEY);
+    if (savedText !== null) {
+        editor.value = savedText;
+        recoveryNotice.hidden = false;
+        saveStatus.textContent = "Recovered text. Changes are being saved automatically.";
+    }
+} catch (error) {
+    saveStatus.textContent = "Browser storage is unavailable. Autosave may not work.";
+}
+
+// Save on every edit, including typing, paste, cut, and undo.
+function saveDraft() {
+    try {
+        localStorage.setItem(STORAGE_KEY, editor.value);
+        saveStatus.textContent = "Saved in this browser.";
+    } catch (error) {
+        saveStatus.textContent = "Could not save draft. Browser storage may be full or unavailable.";
+    }
+}
+
+editor.addEventListener("input", saveDraft);
 
 editor.addEventListener("keydown", (e) => {
 
@@ -69,7 +120,7 @@ editor.addEventListener("keydown", (e) => {
     function insertMark(mark) {
         let text = editor.value;
 
-        // insert WITHOUT deleting other swaras
+        // Insert WITHOUT deleting other swaras.
         editor.value =
             text.slice(0, start) +
             mark +
@@ -77,6 +128,8 @@ editor.addEventListener("keydown", (e) => {
 
         editor.selectionStart =
         editor.selectionEnd = start + 1;
+
+        saveDraft();
     }
 
     function removeMark() {
@@ -92,13 +145,27 @@ editor.addEventListener("keydown", (e) => {
 
             editor.selectionStart =
             editor.selectionEnd = start - 1;
+
+            saveDraft();
         }
     }
 });
 
-// Remove spaces (unchanged)
+// Remove spaces and save the resulting text immediately.
 function removeSpaces() {
     editor.value = editor.value.replace(/ /g, "");
+    saveDraft();
+}
+
+// Remove only the recovery copy; leave the text currently in the editor intact.
+function clearSavedDraft() {
+    try {
+        localStorage.removeItem(STORAGE_KEY);
+        recoveryNotice.hidden = true;
+        saveStatus.textContent = "Saved draft cleared. Current text is still in the editor.";
+    } catch (error) {
+        saveStatus.textContent = "Could not clear the saved draft.";
+    }
 }
 
 </script>
