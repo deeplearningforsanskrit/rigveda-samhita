@@ -2325,6 +2325,14 @@ function realignNavigationTarget() {
   if (!NAVIGATION_TARGET_REF) return;
   cancelAnimationFrame(navigationAlignmentFrame);
   navigationAlignmentFrame = requestAnimationFrame(() => {
+    const card = getNavigationTarget();
+    if (!card) return;
+    const stickyHeader = document.querySelector(".sticky-topbar-head");
+    const headerBottom = stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0;
+    const rect = card.getBoundingClientRect();
+    // A preference change should preserve the current reading position,
+    // not pull the reader back to an old search result after they have moved on.
+    if (rect.bottom <= headerBottom || rect.top >= window.innerHeight) return;
     alignNavigationTarget("auto");
   });
 }
