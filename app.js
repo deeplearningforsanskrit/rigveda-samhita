@@ -112,6 +112,7 @@ function applyReaderFontSize(value, persist = false) {
   if (slider) slider.value = String(size);
   if (persist) localStorage.setItem(READER_FONT_SIZE_KEY, String(size));
   updateReaderControlLabels();
+  realignNavigationTarget();
 }
 
 function applySeriousReadingMode(enabled, persist = false) {
@@ -124,6 +125,7 @@ function applySeriousReadingMode(enabled, persist = false) {
   const toggle = document.getElementById("seriousReadingModeToggle");
   if (toggle) toggle.checked = active;
   if (persist) localStorage.setItem("rigvedaSeriousReadingMode", String(active));
+  realignNavigationTarget();
 }
 
 function loadReaderPreferences() {
@@ -2295,21 +2297,62 @@ function openEntryInContext(ref) {
   renderBrowseMode(ref);
 }
 
-function centerAndHighlight(ref) {
-  requestAnimationFrame(() => {
-    const el = document.querySelector(`[data-ref="${cssEscape(ref)}"]`);
-    if (!el) return;
+let NAVIGATION_TARGET_REF = null;
+let navigationAlignmentFrame = 0;
 
-    el.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
+function getNavigationTarget() {
+  if (!NAVIGATION_TARGET_REF) return null;
+  return document.querySelector(`#results .mantra[data-ref="${cssEscape(NAVIGATION_TARGET_REF)}"]`);
+}
 
-    el.classList.add("highlight");
-    setTimeout(() => {
-      el.classList.remove("highlight");
-    }, 2500);
+function alignNavigationTarget(behavior = "auto") {
+  const card = getNavigationTarget();
+  if (!card || !card.isConnected) return false;
+
+  // Measure the live sticky header on every pass. Its height changes when
+  // the header expands/collapses and can differ between mobile and desktop.
+  const stickyHeader = document.querySelector(".sticky-topbar-head");
+  const headerBottom = stickyHeader ? Math.max(0, stickyHeader.getBoundingClientRect().bottom) : 0;
+  const comfortableGap = 20;
+  const targetTop = window.scrollY + card.getBoundingClientRect().top - headerBottom - comfortableGap;
+  if (Math.abs(card.getBoundingClientRect().top - headerBottom - comfortableGap) > 3) {
+    window.scrollTo({ top: Math.max(0, targetTop), behavior });
+  }
+  return true;
+}
+
+function realignNavigationTarget() {
+  if (!NAVIGATION_TARGET_REF) return;
+  cancelAnimationFrame(navigationAlignmentFrame);
+  navigationAlignmentFrame = requestAnimationFrame(() => {
+    alignNavigationTarget("auto");
   });
+}
+
+function centerAndHighlight(ref) {
+  NAVIGATION_TARGET_REF = normalizeDotRef(ref);
+  const applyAlignment = async () => {
+    // Font loading and reader preference changes can alter card geometry
+    // after the first paint. Wait for fonts, then verify the position over
+    // several frames instead of trusting a single scroll calculation.
+    if (document.fonts?.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const alignAcrossLayoutFrames = (remaining) => {
+      requestAnimationFrame(() => {
+        const found = alignNavigationTarget(remaining === 4 ? "smooth" : "auto");
+        if (found && remaining > 1) alignAcrossLayoutFrames(remaining - 1);
+      });
+    };
+    alignAcrossLayoutFrames(4);
+
+    const el = getNavigationTarget();
+    if (!el) return;
+    el.classList.add("highlight");
+    setTimeout(() => el.classList.remove("highlight"), 2500);
+  };
+  applyAlignment();
 }
 
 function toScriptDigits(value) {
