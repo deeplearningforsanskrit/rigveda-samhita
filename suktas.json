@@ -678,6 +678,21 @@
         "mantras": [
           12
         ]
+      },
+      {
+        "mandala": 8,
+        "sukta": 81,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
       }
     ],
     "slug": "brahmanaspati-suktam"
