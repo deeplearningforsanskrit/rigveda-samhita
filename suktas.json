@@ -311,5 +311,394 @@
       }
     ],
     "slug": "purushasukta"
+  },
+  {
+    "id": "deve",
+    "name": "देवे",
+    "sections": [
+      {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 27,
+        "mantras": [
+          13
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 122,
+        "mantras": [
+          3
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 147,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 164,
+        "mantras": [
+          50
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 167,
+        "mantras": [
+          4
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 169,
+        "mantras": [
+          5
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 185,
+        "mantras": [
+          9
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 186,
+        "mantras": [
+          8
+        ]
+      },
+      {
+        "mandala": 2,
+        "sukta": 28,
+        "mantras": [
+          3
+        ]
+      },
+      {
+        "mandala": 3,
+        "sukta": 6,
+        "mantras": [
+          7
+        ]
+      },
+      {
+        "mandala": 3,
+        "sukta": 49,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 3,
+        "sukta": 56,
+        "mantras": [
+          8
+        ]
+      },
+      {
+        "mandala": 4,
+        "sukta": 34,
+        "mantras": [
+          11
+        ]
+      },
+      {
+        "mandala": 4,
+        "sukta": 50,
+        "mantras": [
+          9
+        ]
+      },
+      {
+        "mandala": 4,
+        "sukta": 55,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 5,
+        "sukta": 31,
+        "mantras": [
+          8
+        ]
+      },
+      {
+        "mandala": 6,
+        "sukta": 7,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 6,
+        "sukta": 7,
+        "mantras": [
+          2
+        ]
+      },
+      {
+        "mandala": 6,
+        "sukta": 50,
+        "mantras": [
+          11
+        ]
+      },
+      {
+        "mandala": 6,
+        "sukta": 52,
+        "mantras": [
+          15
+        ]
+      },
+      {
+        "mandala": 8,
+        "sukta": 63,
+        "mantras": [
+          12
+        ]
+      },
+      {
+        "mandala": 9,
+        "sukta": 109,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 9,
+        "sukta": 109,
+        "mantras": [
+          2
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 51,
+        "mantras": [
+          8
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 55,
+        "mantras": [
+          7
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 85,
+        "mantras": [
+          23
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 85,
+        "mantras": [
+          36
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 95,
+        "mantras": [
+          7
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 109,
+        "mantras": [
+          5
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 110,
+        "mantras": [
+          11
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 112,
+        "mantras": [
+          6
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 157,
+        "mantras": [
+          1
+        ]
+      }
+    ],
+    "slug": "deve"
+  },
+  {
+    "id": "brahmanaspati-sukta",
+    "name": "ब्रह्मणस्पति सूक्त",
+    "sections": [
+      {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 18,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 40,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "mandala": 2,
+        "sukta": 23,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "mandala": 2,
+        "sukta": 24,
+        "mantras": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+      },
+      {
+        "mandala": 2,
+        "sukta": 25
+      },
+      {
+        "mandala": 2,
+        "sukta": 26,
+        "mantras": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 97,
+        "mantras": [
+          3
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 97,
+        "mantras": [
+          9
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 155,
+        "mantras": [
+          2,
+          3
+        ]
+      },
+      {
+        "parishisht": "20.11"
+      },
+      {
+        "mandala": 6,
+        "sukta": 75,
+        "mantras": [
+          17
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 164,
+        "mantras": [
+          4
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 112,
+        "mantras": [
+          9
+        ]
+      },
+      {
+        "mandala": 10,
+        "sukta": 60,
+        "mantras": [
+          12
+        ]
+      },
+      {
+        "mandala": 8,
+        "sukta": 81,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    ],
+    "slug": "brahmanaspati-suktam"
   }
 ]
