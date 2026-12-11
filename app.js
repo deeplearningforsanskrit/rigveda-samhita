@@ -1661,10 +1661,21 @@ function goToPage(index) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function getParishishtaRef(value) {
+  const label = String(value ?? "").trim();
+  if (!label) return "";
+  return /^parishisht-/i.test(label) ? label : `parishisht-${label}`;
+}
+
 function getSuktaCollectionsForEntry(item) {
   return SUKTA_COLLECTIONS.filter(collection =>
     (collection.sections || []).some(section => {
-      if (Number(section.mandala) !== Number(item.mandala) ||
+      if (section.parishisht != null) {
+        return item.is_parishisht &&
+          item.ref === getParishishtaRef(section.parishisht);
+      }
+      if (item.is_parishisht ||
+          Number(section.mandala) !== Number(item.mandala) ||
           Number(section.sukta) !== Number(item.sukta)) return false;
       return !Array.isArray(section.mantras) ||
         section.mantras.length === 0 ||
@@ -2023,7 +2034,20 @@ function resolveSuktaCollectionEntries(collection) {
   const selected = [];
   const seen = new Set();
   for (const section of collection.sections || []) {
+    // Resolve Parishishta entries by their stable ID. Their position in this
+    // ordered list affects this collection only, not canonical reading order.
+    if (section.parishisht != null) {
+      const ref = getParishishtaRef(section.parishisht);
+      const item = ENTRIES.find(entry => entry.is_parishisht && entry.ref === ref);
+      if (item && !seen.has(item.ref)) {
+        seen.add(item.ref);
+        selected.push(item);
+      }
+      continue;
+    }
+
     let matches = ENTRIES.filter(item =>
+      !item.is_parishisht &&
       item.mandala === Number(section.mandala) &&
       item.sukta === Number(section.sukta)
     );
