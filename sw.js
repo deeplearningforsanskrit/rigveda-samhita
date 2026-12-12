@@ -6,6 +6,15 @@ const FALLBACK_CACHE_NAME = 'rigveda-गीती';
 // Precache the lightweight app shell only. The large mantra datasets are fetched
 // on demand and cached by the fetch handler after a successful response. This
 // avoids making first-time installation depend on downloading large JSON files.
+// Preserve datasets that users have already downloaded when a new app-shell
+// version is activated. Never fetch these large files as part of the shell update.
+const DATA_ASSETS_TO_MIGRATE = [
+  './rigveda.json',
+  './rigveda_kannada.json',
+  './rigveda_telugu.json',
+  './suktas.json'
+];
+
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -75,7 +84,24 @@ async function refreshVersionCache(targetVersion) {
     }
     console.log('[SW] App shell cached for version:', targetVersion);
 
-    // Only reclaim storage after every required asset has been cached.
+    // Carry forward any datasets already downloaded by the previous app version.
+    // This preserves offline reading without making every update download large JSON.
+    for (const asset of DATA_ASSETS_TO_MIGRATE) {
+      const request = new Request(new URL(asset, self.registration.scope).href);
+      if (await newCache.match(request)) continue;
+      for (const oldName of cacheNamesBeforeUpdate) {
+        if (!oldName.startsWith('rigveda-') || oldName === targetVersion) continue;
+        const oldCache = await caches.open(oldName);
+        const oldResponse = await oldCache.match(request);
+        if (oldResponse) {
+          await newCache.put(request, oldResponse);
+          break;
+        }
+      }
+    }
+
+    // Only reclaim storage after the shell and any previously cached datasets
+    // have been carried into the new version.
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames.map((name) => {
