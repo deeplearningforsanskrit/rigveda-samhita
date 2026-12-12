@@ -1754,7 +1754,7 @@ function buildMantraCard(item) {
 
   card.innerHTML = `
     <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-      ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
+      ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}
     </div>
     <div class="samhita-text">${escapeHtml(item.text)}</div>
     ${
@@ -2225,7 +2225,7 @@ function renderSearchMode(rawQuery, mode, results) {
    
   card.innerHTML = `
       <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-        ${item.is_khanda ? ' <span class="khanda-badge">| खण्ड</span>' : ""}
+        ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}
       </div>
       <div class="samhita-text">${escapeHtml(item.text)}</div>
       ${
