@@ -826,7 +826,11 @@ body, html {
 .pwa-install-copy { min-width: 0; }
 .pwa-install-copy strong { display: block; margin: 1px 0 5px; font-size: 15px; }
 .pwa-install-copy p { margin: 0; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
-.pwa-install-copy .pwa-install-help { margin-top: 8px; color: #fcd34d; }
+.pwa-install-copy .pwa-install-help {
+  margin-top: 8px;
+  color: #fcd34d;
+  white-space: pre-line;
+}
 .pwa-install-close {
   position: absolute;
   top: 7px;

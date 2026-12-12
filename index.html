@@ -10,7 +10,11 @@
   
   <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#8B0000">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rigveda Samhita">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
 
   <!-- GoatCounter visitor analytics -->
   <script data-goatcounter="https://rigveda-samhita.goatcounter.com/count"
@@ -259,8 +263,24 @@
 
     const SESSION_DISMISS_KEY = 'rigveda-pwa-install-dismissed-this-session';
     let deferredInstallPrompt = null;
-    let isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    const userAgent = navigator.userAgent || '';
+    let isIOS = /iphone|ipad|ipod/i.test(userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIOSInAppBrowser = isIOS
+      && /(Instagram|FBAN|FBAV|WhatsApp|LinkedIn|Twitter|TikTok)/i.test(userAgent);
+    const installTitleEl = document.getElementById('pwaInstallTitle');
+    const setIOSInstallHelp = () => {
+      if (!isIOS) return;
+      if (installTitleEl) installTitleEl.textContent = 'Add Rigveda Samhita to your Home Screen';
+      descriptionEl.textContent = isIOSInAppBrowser
+        ? 'For the best installation experience, open this page in Safari or another browser.'
+        : 'You can add this website to your Home Screen as an app.';
+      helpEl.textContent = isIOSInAppBrowser
+        ? '1. Open this browser’s menu and choose “Open in Safari” (or another browser).\n2. Tap Share.\n3. Choose “Add to Home Screen”, then tap Add.\n\nIf the option is missing in another browser, use Safari.'
+        : '1. Tap the Share button in your browser.\n2. Choose “Add to Home Screen”.\n3. Tap Add.\n\nIf you cannot find this option, open the page in Safari.';
+      helpEl.hidden = false;
+      installButton.textContent = 'Show install steps';
+    };
     // Shared PWA-installed check: use the same detection for every install entry point.
     const isPwaInstalled = () => window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
@@ -290,7 +310,9 @@
       catch (_) { /* Storage may be unavailable; the prompt still closes. */ }
     };
     const showPrompt = () => {
-      if (!isStandalone && !wasDismissed()) promptEl.hidden = false;
+      if (isStandalone || wasDismissed()) return;
+      if (isIOS) setIOSInstallHelp();
+      promptEl.hidden = false;
     };
 
     const installOrExplain = async () => {
@@ -307,11 +329,11 @@
 
       helpEl.hidden = false;
       if (isIOS) {
-        helpEl.textContent = 'In Safari, tap Share, then choose “Add to Home Screen”.';
+        setIOSInstallHelp();
       } else {
         helpEl.textContent = 'Open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.';
+        descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
       }
-      descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
       promptEl.hidden = false;
     };
 
