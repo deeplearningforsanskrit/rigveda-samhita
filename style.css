@@ -3057,6 +3057,8 @@ html.serious-reading-mode #results .mantra.parishishta {
   flex: 1 1 auto;
   min-width: 0;
 }
+html.audio-buttons-hidden .mantra-audio-toggle,
+body.audio-buttons-hidden .mantra-audio-toggle,
 html.serious-reading-mode .mantra-audio-toggle,
 body.serious-reading-mode .mantra-audio-toggle {
   display: none !important;
