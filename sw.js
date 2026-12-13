@@ -58,7 +58,7 @@ self.addEventListener('activate', (event) => {
 async function refreshVersionCache(targetVersion) {
   const cacheNamesBeforeUpdate = await caches.keys();
   const previousVersion = cacheNamesBeforeUpdate.find((name) =>
-    name.startsWith('rigveda-') && name !== targetVersion
+    name.startsWith('rigveda-') && name !== AUDIO_CACHE_NAME && name !== targetVersion
   );
 
   try {
@@ -80,7 +80,7 @@ async function refreshVersionCache(targetVersion) {
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames.map((name) => {
-        if (name.startsWith('rigveda-') && name !== targetVersion) {
+        if (name.startsWith('rigveda-') && name !== AUDIO_CACHE_NAME && name !== targetVersion) {
           console.log('[SW] Deleting stale cache:', name);
           return caches.delete(name);
         }
@@ -233,7 +233,7 @@ async function fetchRemoteVersion() {
 
   // If we can't reach the network, try to find whichever cache we already have
   const existingCaches = await caches.keys();
-  const appCaches = existingCaches.filter((name) => name.startsWith('rigveda-'));
+  const appCaches = existingCaches.filter((name) => name.startsWith('rigveda-') && name !== AUDIO_CACHE_NAME);
   if (appCaches.length > 0) {
     cachedVersion = appCaches[0]; // use an existing Rigveda cache while offline
     return cachedVersion;
