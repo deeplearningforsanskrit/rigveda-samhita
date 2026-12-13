@@ -9,6 +9,9 @@ let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing sea
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = false;
 let ACTIVE_MANTRA_AUDIO = null;
+
+// Public Cloudflare R2 bucket URL. Keep item.audio paths relative to this root.
+const AUDIO_BASE_URL = "https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev/";
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
   ? SAVED_SCRIPT
@@ -1857,7 +1860,7 @@ function buildMantraCard(item) {
     const audio = document.createElement("audio");
     audio.preload = "none";
     audio.playbackRate = Number(localStorage.getItem(PLAYBACK_SPEED_KEY)) || 1;
-    audio.src = new URL(item.audio.trim(), document.baseURI).toString();
+    audio.src = new URL(item.audio.trim(), AUDIO_BASE_URL).toString();
     const labels = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
     const setStopped = () => {
       audioButton.textContent = "▶";
