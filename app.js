@@ -228,6 +228,7 @@ function applyUiLanguage() {
   setText("readerThemeLabel", t.theme);
   setText("continueReadingButton", t.continueReading);
   updateReaderControlLabels();
+  refreshStorageUsage();
   setText("prevTop", t.previous);
   setText("nextTop", t.next);
   setText("prevBottom", t.previousSukta);
