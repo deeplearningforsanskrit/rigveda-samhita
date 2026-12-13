@@ -1264,12 +1264,18 @@ function bindEvents() {
   }
   const audioPlaybackSpeed = document.getElementById("audioPlaybackSpeed");
   if (audioPlaybackSpeed) {
-    // Playback speed is a per-mantra adjustment, not a persistent preference.
-    audioPlaybackSpeed.value = "1";
+    // The selected speed is a reader preference and carries across the audio queue.
+    const savedSpeed = Number(localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1");
+    audioPlaybackSpeed.value = String(Math.min(3, Math.max(0.75, savedSpeed)));
     updateReaderControlLabels();
     audioPlaybackSpeed.addEventListener("input", () => {
+      const speed = Number(audioPlaybackSpeed.value);
       updateReaderControlLabels();
-      if (mantraAudioPlayer) mantraAudioPlayer.playbackRate = Number(audioPlaybackSpeed.value);
+      localStorage.setItem("rigvedaAudioPlaybackSpeed", String(speed));
+      if (mantraAudioPlayer) {
+        mantraAudioPlayer.defaultPlaybackRate = speed;
+        mantraAudioPlayer.playbackRate = speed;
+      }
     });
   }
   const readerFontSize = document.getElementById("readerFontSize");
@@ -1916,20 +1922,18 @@ function playNextMantraAudio() {
 
   activeAudioRef = next.ref;
   const player = getMantraAudioPlayer();
-  // Playback speed is per mantra: every new recording starts at 1×,
-  // regardless of the speed selected for the previous mantra.
-  player.defaultPlaybackRate = 1;
-  player.playbackRate = 1;
+  // Carry the selected playback speed forward to every mantra in this queue.
+  const speedControl = document.getElementById("audioPlaybackSpeed");
+  const selectedSpeed = Math.min(3, Math.max(0.75, Number(
+    speedControl?.value || localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1"
+  )));
+  player.defaultPlaybackRate = selectedSpeed;
+  player.playbackRate = selectedSpeed;
   player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
   player.load();
-  // Re-apply after changing the source so the new media element state is 1×.
-  player.defaultPlaybackRate = 1;
-  player.playbackRate = 1;
-  const speedControl = document.getElementById("audioPlaybackSpeed");
-  if (speedControl) {
-    speedControl.value = "1";
-    updateReaderControlLabels();
-  }
+  // Re-apply after changing the source; some browsers reset playbackRate on load.
+  player.defaultPlaybackRate = selectedSpeed;
+  player.playbackRate = selectedSpeed;
   const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
   if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
   updateMantraAudioButtons();
