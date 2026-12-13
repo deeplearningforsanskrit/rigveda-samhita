@@ -89,8 +89,7 @@ function updateReaderControlLabels() {
   const fontOutput = document.getElementById("readerFontSizeValue");
   if (fontSize && fontOutput) fontOutput.textContent = `${fontSize.value} px`;
   const playbackSpeed = document.getElementById("playbackSpeed");
-  const playbackSpeedOutput = document.getElementById("playbackSpeedValue");
-  if (playbackSpeed && playbackSpeedOutput) playbackSpeedOutput.textContent = `${Number(playbackSpeed.value).toFixed(1)}×`;
+  if (playbackSpeed) playbackSpeed.value = String(Number(playbackSpeed.value) || 1);
   const theme = document.getElementById("readerTheme");
   if (theme) {
     const labels = { dark: t.dark, light: t.light, sepia: t.sepia };
@@ -121,10 +120,11 @@ function applyReaderFontSize(value, persist = false) {
 }
 
 function applyPlaybackSpeed(value, persist = false) {
-  const speed = Math.max(0.5, Math.min(2, Number(value) || 1));
-  const normalized = Math.round(speed * 10) / 10;
-  const slider = document.getElementById("playbackSpeed");
-  if (slider) slider.value = String(normalized);
+  const allowedSpeeds = [0.5, 0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 2];
+  const requested = Number(value);
+  const normalized = allowedSpeeds.includes(requested) ? requested : 1;
+  const select = document.getElementById("playbackSpeed");
+  if (select) select.value = String(normalized);
   if (ACTIVE_MANTRA_AUDIO) ACTIVE_MANTRA_AUDIO.playbackRate = normalized;
   if (persist) localStorage.setItem(PLAYBACK_SPEED_KEY, String(normalized));
   updateReaderControlLabels();
@@ -139,6 +139,19 @@ function applySeriousReadingMode(enabled, persist = false) {
   document.body.classList.toggle("serious-reading-mode", active);
   const toggle = document.getElementById("seriousReadingModeToggle");
   if (toggle) toggle.checked = active;
+  if (active && ACTIVE_MANTRA_AUDIO) {
+    ACTIVE_MANTRA_AUDIO.pause();
+    ACTIVE_MANTRA_AUDIO.currentTime = 0;
+    const activeButton = ACTIVE_MANTRA_AUDIO._toggleButton;
+    if (activeButton) {
+      activeButton.textContent = "▶";
+      activeButton.classList.remove("is-playing");
+      const labels = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+      activeButton.setAttribute("aria-label", labels.audioPlay);
+      activeButton.title = labels.audioPlay;
+    }
+    ACTIVE_MANTRA_AUDIO = null;
+  }
   if (persist) localStorage.setItem("rigvedaSeriousReadingMode", String(active));
   realignNavigationTarget();
 }
@@ -1822,6 +1835,7 @@ function buildMantraCard(item) {
     };
     audioButton.addEventListener("click", async event => {
       event.stopPropagation();
+      if (document.documentElement.classList.contains("serious-reading-mode")) return;
       if (!audio.paused) {
         audio.pause();
         audio.currentTime = 0;
