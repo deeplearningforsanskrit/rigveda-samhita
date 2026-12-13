@@ -1235,7 +1235,7 @@ function bindEvents() {
     });
   }
   const playbackSpeed = document.getElementById("playbackSpeed");
-  playbackSpeed?.addEventListener("input", () => applyPlaybackSpeed(playbackSpeed.value, true));
+  playbackSpeed?.addEventListener("change", () => applyPlaybackSpeed(playbackSpeed.value, true));
   const readerFontSize = document.getElementById("readerFontSize");
   readerFontSize?.addEventListener("input", () => applyReaderFontSize(readerFontSize.value, true));
   const readerTheme = document.getElementById("readerTheme");
