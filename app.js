@@ -8,6 +8,9 @@ let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scr
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = false;
+
+// Public Cloudflare R2 bucket root for mantra recordings.
+const AUDIO_BASE_URL = "https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev/";
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
   ? SAVED_SCRIPT
@@ -1799,7 +1802,7 @@ function playNextMantraAudio() {
 
   activeAudioRef = next.ref;
   const player = getMantraAudioPlayer();
-  player.src = new URL(next.audio, document.baseURI).href;
+  player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
   updateMantraAudioButtons();
   player.play().then(updateMantraAudioButtons).catch(error => {
     console.warn("[Audio] Playback could not start:", error);
