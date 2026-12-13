@@ -214,8 +214,12 @@ function applyUiLanguage() {
   };
   setText("moreActionsToggle", t.more + " ▾");
   setText("suktasToggle", t.collections);
-  setText("headerInstallButton", t.installApp);
-  setText("settingsInstallButton", t.installApp);
+  const installLabel = document.documentElement.classList.contains("ios-install")
+    ? ({ mr: "⌂ मुख्यपृष्ठावर जोडा", en: "Add to Home Screen", te: "హోమ్ స్క్రీన్‌కు జోడించండి", kn: "ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ" }[CURRENT_UI_LANGUAGE] || t.installApp)
+    : t.installApp;
+  setText("headerInstallButton", installLabel);
+  setText("settingsInstallButton", installLabel);
+  if (typeof window.updatePwaInstallLanguage === "function") window.updatePwaInstallLanguage();
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
   setText("clearCachedDataBtn", t.clearCachedData);
