@@ -141,6 +141,19 @@ function applyAudioButtonsVisibility(enabled, persist = false) {
   document.body.classList.toggle("audio-buttons-hidden", !show);
   const toggle = document.getElementById("showAudioButtonsToggle");
   if (toggle) toggle.checked = show;
+  if (!show && ACTIVE_MANTRA_AUDIO) {
+    ACTIVE_MANTRA_AUDIO.pause();
+    ACTIVE_MANTRA_AUDIO.currentTime = 0;
+    const activeButton = ACTIVE_MANTRA_AUDIO._toggleButton;
+    if (activeButton) {
+      const labels = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
+      activeButton.textContent = "▶";
+      activeButton.classList.remove("is-playing");
+      activeButton.setAttribute("aria-label", labels.audioPlay);
+      activeButton.title = labels.audioPlay;
+    }
+    ACTIVE_MANTRA_AUDIO = null;
+  }
   if (persist) localStorage.setItem("rigvedaShowAudioButtons", String(show));
 }
 
@@ -1874,6 +1887,7 @@ function buildMantraCard(item) {
         }
       }
       stopAutoScroll();
+      scrollToMantra(card);
       ACTIVE_MANTRA_AUDIO = audio;
       audio._toggleButton = audioButton;
       try {
