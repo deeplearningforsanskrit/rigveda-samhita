@@ -1,7 +1,7 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-गीती';
+const FALLBACK_CACHE_NAME = 'rigveda-शुक-1';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
@@ -113,7 +113,11 @@ self.addEventListener('fetch', (event) => {
         const cachedAudio = await audioCache.match(event.request, { ignoreVary: true });
         if (cachedAudio) return cachedAudio;
         const networkResponse = await fetch(event.request);
-        if (networkResponse.ok || networkResponse.type === 'opaque') {
+        // A media element may request only a byte range (206 Partial Content).
+        // Never store that fragment as if it were the complete recording;
+        // full recordings are populated by the page's explicit prefetch.
+        const isRangeRequest = event.request.headers.has('range');
+        if (!isRangeRequest && (networkResponse.ok || networkResponse.type === 'opaque')) {
           await audioCache.put(event.request, networkResponse.clone());
         }
         return networkResponse;
