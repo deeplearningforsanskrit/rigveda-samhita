@@ -734,6 +734,7 @@ function flattenFlatRigvedaData(data) {
       anuvakaRef,
       text,
       padaPatha,
+      audio: typeof value?.audio === "string" ? value.audio.trim() : "",
 
       mandala: rikParsed.mandala,
       sukta: rikParsed.sukta,
@@ -771,6 +772,7 @@ function makeEntryObject({
   anuvakaRef,
   text,
   padaPatha,
+  audio,
   mandala,
   sukta,
   mantra,
@@ -798,6 +800,7 @@ function makeEntryObject({
     anuvakaRef,
     text,
     padaPatha,
+    audio,
 
     mandala,
     sukta,
@@ -1746,10 +1749,6 @@ function getMantraAudioPlayer() {
     mantraAudioPlayer = new Audio();
     mantraAudioPlayer.preload = "none";
     mantraAudioPlayer.addEventListener("ended", playNextMantraAudio);
-    mantraAudioPlayer.addEventListener("error", () => {
-      console.warn("[Audio] Could not play mantra audio:", mantraAudioPlayer?.src);
-      playNextMantraAudio();
-    });
     mantraAudioPlayer.addEventListener("play", updateMantraAudioButtons);
     mantraAudioPlayer.addEventListener("pause", updateMantraAudioButtons);
   }
@@ -1804,7 +1803,10 @@ function playNextMantraAudio() {
   updateMantraAudioButtons();
   player.play().then(updateMantraAudioButtons).catch(error => {
     console.warn("[Audio] Playback could not start:", error);
-    playNextMantraAudio();
+    activeAudioRef = null;
+    mantraAudioQueue = [];
+    mantraAudioQueueIndex = -1;
+    updateMantraAudioButtons();
   });
 }
 
@@ -1866,7 +1868,7 @@ function buildMantraCard(item) {
       event.stopPropagation();
       handleMantraAudioClick(item, audioButton);
     });
-    card.appendChild(audioButton);
+    card.insertBefore(audioButton, card.firstChild);
   }
 
   const refEl = card.querySelector(".ref");
