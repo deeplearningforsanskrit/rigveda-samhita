@@ -1901,35 +1901,6 @@ function appendSuktaSection(pageIndex, withDivider) {
     section.appendChild(divider);
   }
 
-  // Audio is an optional reader enhancement. Files are expected at
-  // ./audio/MM.SSS.mp3 (for example, ./audio/01.001.mp3); no mantra data
-  // or collection metadata is needed.
-  const audioBar = document.createElement("div");
-  audioBar.className = "sukta-audio-player";
-  const audioLabel = document.createElement("span");
-  audioLabel.className = "sukta-audio-label";
-  audioLabel.textContent = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.audio || "Sukta audio";
-  const audioPlayer = document.createElement("audio");
-  audioPlayer.className = "sukta-audio-control";
-  audioPlayer.controls = true;
-  audioPlayer.preload = "none";
-  audioPlayer.setAttribute("aria-label", audioLabel.textContent);
-  const mandalaNumber = String(page.mandala).padStart(2, "0");
-  const suktaNumber = String(page.sukta).padStart(3, "0");
-  audioPlayer.src = new URL(`audio/${mandalaNumber}.${suktaNumber}.mp3`, document.baseURI).toString();
-  audioBar.append(audioLabel, audioPlayer);
-  audioBar.hidden = true;
-  section.appendChild(audioBar);
-
-  // Only show a player when this Sukta actually has a matching audio file.
-  // HEAD checks the small static-file response without downloading the audio.
-  fetch(audioPlayer.src, { method: "HEAD" })
-    .then(response => {
-      if (response.ok && audioBar.isConnected) audioBar.hidden = false;
-    })
-    .catch(() => {});
-  audioPlayer.addEventListener("error", () => { audioBar.hidden = true; });
-
   const parishishtaByAnchor = new Map();
   for (const supplementary of ENTRIES) {
     if (!supplementary.is_parishisht || !supplementary.parishisht_after) continue;
