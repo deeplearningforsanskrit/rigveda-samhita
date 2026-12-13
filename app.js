@@ -1853,7 +1853,17 @@ function appendSuktaSection(pageIndex, withDivider) {
   const suktaNumber = String(page.sukta).padStart(3, "0");
   audioPlayer.src = new URL(`audio/${mandalaNumber}.${suktaNumber}.mp3`, document.baseURI).toString();
   audioBar.append(audioLabel, audioPlayer);
+  audioBar.hidden = true;
   section.appendChild(audioBar);
+
+  // Only show a player when this Sukta actually has a matching audio file.
+  // HEAD checks the small static-file response without downloading the audio.
+  fetch(audioPlayer.src, { method: "HEAD" })
+    .then(response => {
+      if (response.ok && audioBar.isConnected) audioBar.hidden = false;
+    })
+    .catch(() => {});
+  audioPlayer.addEventListener("error", () => { audioBar.hidden = true; });
 
   const parishishtaByAnchor = new Map();
   for (const supplementary of ENTRIES) {
