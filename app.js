@@ -1736,6 +1736,95 @@ function appendSuktaCollectionLinks(card, item) {
   if (row.querySelector("a")) card.appendChild(row);
 }
 
+let mantraAudioPlayer = null;
+let mantraAudioQueue = [];
+let mantraAudioQueueIndex = -1;
+let activeAudioRef = null;
+
+function getMantraAudioPlayer() {
+  if (!mantraAudioPlayer) {
+    mantraAudioPlayer = new Audio();
+    mantraAudioPlayer.preload = "none";
+    mantraAudioPlayer.addEventListener("ended", playNextMantraAudio);
+    mantraAudioPlayer.addEventListener("error", () => {
+      console.warn("[Audio] Could not play mantra audio:", mantraAudioPlayer?.src);
+      playNextMantraAudio();
+    });
+    mantraAudioPlayer.addEventListener("play", updateMantraAudioButtons);
+    mantraAudioPlayer.addEventListener("pause", updateMantraAudioButtons);
+  }
+  return mantraAudioPlayer;
+}
+
+function updateMantraAudioButtons() {
+  document.querySelectorAll(".mantra-audio-button").forEach(button => {
+    const isActive = button.dataset.audioRef === activeAudioRef;
+    const isPlaying = isActive && mantraAudioPlayer && !mantraAudioPlayer.paused;
+    button.textContent = isPlaying ? "Ⅱ" : "▶";
+    button.setAttribute("aria-label", isPlaying ? "Pause mantra audio" : "Play mantra audio");
+    button.title = isPlaying ? "Pause audio" : "Play mantra audio";
+    button.classList.toggle("playing", isPlaying);
+  });
+}
+
+function getMantraAudioQueue(item) {
+  let entries;
+  if (isSuktaCollectionReader()) {
+    const collection = SUKTA_COLLECTIONS.find(candidate => candidate.id === CURRENT_COLLECTION_ID);
+    entries = collection ? resolveSuktaCollectionEntries(collection) : [];
+  } else {
+    // The main reader follows the canonical Samhita order, not the current
+    // search-result order or the curated Suktani ordering.
+    entries = ENTRIES.filter(entry => !entry.is_parishisht);
+  }
+  const startIndex = entries.findIndex(entry => entry.ref === item.ref);
+  if (startIndex < 0) return [];
+  return entries.slice(startIndex).filter(entry => typeof entry.audio === "string" && entry.audio.trim());
+}
+
+function playNextMantraAudio() {
+  mantraAudioQueueIndex += 1;
+  const next = mantraAudioQueue[mantraAudioQueueIndex];
+  if (!next) {
+    activeAudioRef = null;
+    mantraAudioQueue = [];
+    mantraAudioQueueIndex = -1;
+    if (mantraAudioPlayer) {
+      mantraAudioPlayer.pause();
+      mantraAudioPlayer.removeAttribute("src");
+      mantraAudioPlayer.load();
+    }
+    updateMantraAudioButtons();
+    return;
+  }
+
+  activeAudioRef = next.ref;
+  const player = getMantraAudioPlayer();
+  player.src = new URL(next.audio, document.baseURI).href;
+  updateMantraAudioButtons();
+  player.play().then(updateMantraAudioButtons).catch(error => {
+    console.warn("[Audio] Playback could not start:", error);
+    playNextMantraAudio();
+  });
+}
+
+function handleMantraAudioClick(item, button) {
+  const player = getMantraAudioPlayer();
+  if (activeAudioRef === item.ref) {
+    if (player.paused) player.play().then(updateMantraAudioButtons).catch(console.warn);
+    else player.pause();
+    updateMantraAudioButtons();
+    return;
+  }
+
+  mantraAudioQueue = getMantraAudioQueue(item);
+  mantraAudioQueueIndex = -1;
+  if (!mantraAudioQueue.length) return;
+  // Start with the clicked mantra even if earlier entries in the queue have
+  // no audio; subsequent entries continue in the reader's appropriate order.
+  playNextMantraAudio();
+}
+
 function buildMantraCard(item) {
   const card = document.createElement("div");
   const vdKey = `${item.mandala}.${item.sukta}.${item.mantra}`;
@@ -1763,6 +1852,22 @@ function buildMantraCard(item) {
         : ""
     }
   `;
+
+  if (typeof item.audio === "string" && item.audio.trim()) {
+    const audioButton = document.createElement("button");
+    audioButton.type = "button";
+    audioButton.className = "mantra-audio-button";
+    audioButton.dataset.audioRef = item.ref;
+    audioButton.textContent = "▶";
+    audioButton.setAttribute("aria-label", "Play mantra audio");
+    audioButton.title = "Play mantra audio";
+    audioButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleMantraAudioClick(item, audioButton);
+    });
+    card.appendChild(audioButton);
+  }
 
   const refEl = card.querySelector(".ref");
   if (refEl) {
