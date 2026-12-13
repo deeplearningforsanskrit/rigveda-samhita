@@ -98,7 +98,30 @@ async function refreshVersionCache(targetVersion) {
 }
 
 // ─── FETCH ───────────────────────────────────────────────────────────────────
+const AUDIO_CACHE_NAME = 'rigveda-audio-v1';
+const AUDIO_BUCKET_ORIGIN = 'https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev';
+
 self.addEventListener('fetch', (event) => {
+  // Audio lives on the public Cloudflare R2 host. Cache it separately from
+  // versioned app assets so app updates never erase a user's downloaded audio.
+  if (event.request.method === 'GET') {
+    const audioURL = new URL(event.request.url);
+    if (audioURL.origin === AUDIO_BUCKET_ORIGIN &&
+        audioURL.pathname.startsWith('/jsdvv_recordings/audio/')) {
+      event.respondWith((async () => {
+        const audioCache = await caches.open(AUDIO_CACHE_NAME);
+        const cachedAudio = await audioCache.match(event.request, { ignoreVary: true });
+        if (cachedAudio) return cachedAudio;
+        const networkResponse = await fetch(event.request);
+        if (networkResponse.ok || networkResponse.type === 'opaque') {
+          await audioCache.put(event.request, networkResponse.clone());
+        }
+        return networkResponse;
+      })());
+      return;
+    }
+  }
+
   // Only handle same-origin GET requests. Keep the unlisted analytics dashboard
   // out of the app's offline cache so its private-use page is always fetched fresh.
   if (event.request.method !== 'GET') return;
