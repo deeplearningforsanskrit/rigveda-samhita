@@ -78,6 +78,13 @@
       <label for="showLinkedSuktaniToggle" id="showLinkedSuktaniLabel">संबंधित सूक्तानि दाखवा</label>
       <input id="showLinkedSuktaniToggle" type="checkbox" />
     </div>
+    <div class="settings-storage-row" aria-live="polite">
+      <span id="storageUsageLabel">संचय वापर:</span>
+      <output id="storageUsageValue">—</output>
+    </div>
+    <div class="settings-scroll-row">
+      <button id="clearAudioCacheBtn" class="secondary-btn" type="button">ध्वनी संचय पुसा</button>
+    </div>
     <div class="settings-scroll-row">
       <button id="clearCachedDataBtn" class="secondary-btn" type="button">संचित माहिती पुसा</button>
     </div>
@@ -259,8 +266,42 @@
 
     const SESSION_DISMISS_KEY = 'rigveda-pwa-install-dismissed-this-session';
     let deferredInstallPrompt = null;
-    let isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) document.documentElement.classList.add('ios-install');
+
+    const installCopy = {
+      mr: {
+        button: '⌂ मुख्यपृष्ठावर जोडा',
+        description: 'Safari मधून ऋग्वेद अँप म्हणून जोडा.',
+        help: 'Safari मध्ये Share (चौकोनातून वर जाणारा बाण) दाबा, नंतर “मुख्यपृष्ठावर जोडा” निवडा.'
+      },
+      en: {
+        button: 'Add to Home Screen',
+        description: 'Add Rigveda to your Home Screen from Safari.',
+        help: 'In Safari, tap Share (the square with the up arrow), then choose “Add to Home Screen”.'
+      },
+      te: {
+        button: 'హోమ్ స్క్రీన్‌కు జోడించండి',
+        description: 'Safari ద్వారా ఋగ్వేదాన్ని హోమ్ స్క్రీన్‌కు జోడించండి.',
+        help: 'Safariలో Share నొక్కి, “Add to Home Screen” ఎంచుకోండి.'
+      },
+      kn: {
+        button: 'ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ',
+        description: 'Safari ಮೂಲಕ ಋಗ್ವೇದವನ್ನು ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ.',
+        help: 'Safariಯಲ್ಲಿ Share ಒತ್ತಿ, “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ.'
+      }
+    };
+    window.updatePwaInstallLanguage = () => {
+      const language = localStorage.getItem('rigvedaUiLanguage') || 'mr';
+      const copy = installCopy[language] || installCopy.mr;
+      if (!isIOS) return;
+      [installButton, settingsInstallButton, headerInstallButton].forEach(button => {
+        if (button) button.textContent = copy.button;
+      });
+      descriptionEl.textContent = copy.description;
+    };
+    window.updatePwaInstallLanguage();
     // Shared PWA-installed check: use the same detection for every install entry point.
     const isPwaInstalled = () => window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
@@ -307,11 +348,13 @@
 
       helpEl.hidden = false;
       if (isIOS) {
-        helpEl.textContent = 'In Safari, tap Share, then choose “Add to Home Screen”.';
+        const language = localStorage.getItem('rigvedaUiLanguage') || 'mr';
+        const copy = installCopy[language] || installCopy.mr;
+        helpEl.textContent = copy.help;
       } else {
         helpEl.textContent = 'Open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.';
       }
-      descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
+      if (!isIOS) descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
       promptEl.hidden = false;
     };
 
