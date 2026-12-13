@@ -1264,16 +1264,11 @@ function bindEvents() {
   }
   const audioPlaybackSpeed = document.getElementById("audioPlaybackSpeed");
   if (audioPlaybackSpeed) {
-    const savedAudioSpeed = Number(localStorage.getItem("rigvedaAudioPlaybackSpeed") || 1);
-    audioPlaybackSpeed.value = String(Math.min(2, Math.max(0.5, savedAudioSpeed)));
+    // Playback speed is a per-mantra adjustment, not a persistent preference.
+    audioPlaybackSpeed.value = "1";
     updateReaderControlLabels();
     audioPlaybackSpeed.addEventListener("input", () => {
       updateReaderControlLabels();
-      const speed = Number(audioPlaybackSpeed.value);
-      if (mantraAudioPlayer) mantraAudioPlayer.playbackRate = speed;
-    });
-    audioPlaybackSpeed.addEventListener("change", () => {
-      localStorage.setItem("rigvedaAudioPlaybackSpeed", String(Number(audioPlaybackSpeed.value)));
       if (mantraAudioPlayer) mantraAudioPlayer.playbackRate = Number(audioPlaybackSpeed.value);
     });
   }
@@ -1822,7 +1817,7 @@ function getMantraAudioPlayer() {
   if (!mantraAudioPlayer) {
     mantraAudioPlayer = new Audio();
     mantraAudioPlayer.preload = "none";
-    mantraAudioPlayer.playbackRate = Number(localStorage.getItem("rigvedaAudioPlaybackSpeed") || 1);
+    mantraAudioPlayer.playbackRate = 1;
     mantraAudioPlayer.addEventListener("ended", playNextMantraAudio);
     mantraAudioPlayer.addEventListener("play", updateMantraAudioButtons);
     mantraAudioPlayer.addEventListener("pause", updateMantraAudioButtons);
@@ -1921,6 +1916,14 @@ function playNextMantraAudio() {
 
   activeAudioRef = next.ref;
   const player = getMantraAudioPlayer();
+  // Each new mantra starts at normal speed. A speed adjustment affects only
+  // the currently playing mantra; reset both player and control for the next.
+  player.playbackRate = 1;
+  const speedControl = document.getElementById("audioPlaybackSpeed");
+  if (speedControl) {
+    speedControl.value = "1";
+    updateReaderControlLabels();
+  }
   player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
   const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
   if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
