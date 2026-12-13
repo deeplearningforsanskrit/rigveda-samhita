@@ -1916,15 +1916,20 @@ function playNextMantraAudio() {
 
   activeAudioRef = next.ref;
   const player = getMantraAudioPlayer();
-  // Each new mantra starts at normal speed. A speed adjustment affects only
-  // the currently playing mantra; reset both player and control for the next.
+  // Playback speed is per mantra: every new recording starts at 1×,
+  // regardless of the speed selected for the previous mantra.
+  player.defaultPlaybackRate = 1;
+  player.playbackRate = 1;
+  player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
+  player.load();
+  // Re-apply after changing the source so the new media element state is 1×.
+  player.defaultPlaybackRate = 1;
   player.playbackRate = 1;
   const speedControl = document.getElementById("audioPlaybackSpeed");
   if (speedControl) {
     speedControl.value = "1";
     updateReaderControlLabels();
   }
-  player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
   const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
   if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
   updateMantraAudioButtons();
