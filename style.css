@@ -3045,3 +3045,31 @@ body.reader-theme-sepia .parishishta-heading {
 html.serious-reading-mode #results .mantra.parishishta {
   border: 2px solid #a855f7 !important;
 }
+
+
+/* Optional mantra audio playback */
+.mantra-audio-button {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 30px;
+  margin: 0 0 6px 10px;
+  padding: 4px 9px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1 sans-serif;
+  cursor: pointer;
+}
+.mantra-audio-button:hover,
+.mantra-audio-button.playing {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.14);
+}
+.mantra-audio-button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
