@@ -3045,3 +3045,46 @@ body.reader-theme-sepia .parishishta-heading {
 html.serious-reading-mode #results .mantra.parishishta {
   border: 2px solid #a855f7 !important;
 }
+
+
+/* Optional per-Sukta audio controls in the continuous reader. */
+.sukta-audio-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--reader-border, rgba(128, 96, 48, 0.25));
+  border-radius: 0.65rem;
+  background: var(--reader-surface, rgba(128, 96, 48, 0.06));
+}
+
+.sukta-audio-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sukta-audio-control {
+  display: block;
+  flex: 1 1 260px;
+  width: 100%;
+  min-width: 0;
+  max-width: 520px;
+  height: 40px;
+}
+
+@media (max-width: 600px) {
+  .sukta-audio-player {
+    align-items: stretch;
+    gap: 0.45rem;
+    margin: 0.6rem 0 0.85rem;
+    padding: 0.55rem;
+  }
+
+  .sukta-audio-control {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
