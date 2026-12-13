@@ -3073,3 +3073,25 @@ html.serious-reading-mode #results .mantra.parishishta {
   outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
+
+/* Storage usage and independent audio-cache controls in reader settings. */
+.settings-storage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--reader-control-border, #64748b);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.settings-storage-row output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+.reader-settings-panel #clearAudioCacheBtn {
+  border: 1px solid #64748b;
+  border-radius: 8px;
+}
