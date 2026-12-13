@@ -3088,3 +3088,35 @@ html.serious-reading-mode #results .mantra.parishishta {
     max-width: none;
   }
 }
+
+
+/* Per-mantra audio: a compact play/stop action beside the mantra text. */
+.mantra-content-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mantra-content-row .samhita-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mantra-audio-toggle {
+  flex: 0 0 auto;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--reader-control-border, #64748b);
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mantra-audio-toggle.is-playing {
+  font-size: 12px;
+}
+.mantra-audio-element { display: none; }
+@media (max-width: 600px) {
+  .mantra-content-row { gap: 7px; }
+  .mantra-audio-toggle { width: 32px; min-width: 32px; height: 32px; }
+}
