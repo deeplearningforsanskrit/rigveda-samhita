@@ -1821,6 +1821,35 @@ function updateMantraAudioButtons() {
   });
 }
 
+function scrollToAudioMantra(item) {
+  if (!item) return;
+  const root = document.getElementById("results");
+  if (!root) return;
+
+  let card = Array.from(root.querySelectorAll(".mantra[data-ref]"))
+    .find(candidate => candidate.dataset.ref === item.ref);
+
+  // The Samhita reader loads Suktas progressively. Append only as far as
+  // the playing mantra so audio can carry the reader forward without
+  // rendering the entire remaining Samhita at once.
+  if (!card && INFINITE_SCROLL_ACTIVE) {
+    const targetPageIndex = SUKTA_PAGES.findIndex(page =>
+      page.items?.some(entry => entry.ref === item.ref)
+    );
+    while (
+      targetPageIndex >= 0 &&
+      LOADED_LAST_PAGE_INDEX < targetPageIndex &&
+      LOADED_LAST_PAGE_INDEX < SUKTA_PAGES.length - 1
+    ) {
+      appendSuktaSection(LOADED_LAST_PAGE_INDEX + 1, true);
+    }
+    card = Array.from(root.querySelectorAll(".mantra[data-ref]"))
+      .find(candidate => candidate.dataset.ref === item.ref);
+  }
+
+  if (card) scrollToMantra(card);
+}
+
 function getMantraAudioQueue(item) {
   let entries;
   if (isSuktaCollectionReader()) {
@@ -1876,7 +1905,10 @@ function playNextMantraAudio() {
   const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
   if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
   updateMantraAudioButtons();
-  player.play().then(updateMantraAudioButtons).catch(error => {
+  player.play().then(() => {
+    scrollToAudioMantra(next);
+    updateMantraAudioButtons();
+  }).catch(error => {
     console.warn("[Audio] Playback could not start:", error);
     activeAudioRef = null;
     mantraAudioQueue = [];
@@ -1888,8 +1920,13 @@ function playNextMantraAudio() {
 function handleMantraAudioClick(item, button) {
   const player = getMantraAudioPlayer();
   if (activeAudioRef === item.ref) {
-    if (player.paused) player.play().then(updateMantraAudioButtons).catch(console.warn);
-    else player.pause();
+    if (player.paused) {
+      player.play().then(() => {
+        const current = mantraAudioQueue[mantraAudioQueueIndex];
+        scrollToAudioMantra(current);
+        updateMantraAudioButtons();
+      }).catch(console.warn);
+    } else player.pause();
     updateMantraAudioButtons();
     return;
   }
