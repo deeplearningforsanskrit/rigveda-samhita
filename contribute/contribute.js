@@ -28,7 +28,7 @@ function dateLabel(value) {
   if (!value?.toDate) return "";
   return value.toDate().toLocaleDateString("mr-IN", {year:"numeric",month:"short",day:"numeric"});
 }
-function normalizeName(value) { return String(value || "").trim().replace(/\\s+/g, "").toLocaleLowerCase(); }
+function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
 function stopListeners() { unsubscribers.forEach((unsubscribe) => unsubscribe()); unsubscribers = []; }
 function friendlyError(error) {
   const code = error?.code || "";
