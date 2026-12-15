@@ -8,26 +8,22 @@ service cloud.firestore {
     }
 
     // Admin membership is provisioned manually in the Firebase console.
-    // A client can read its own membership record but can never write it.
     match /admins/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
       allow list, create, update, delete: if false;
     }
 
-    match /suktaSuggestions/{suggestionId} {
+    // Any authenticated contributor may add a Sukta directly to the available list.
+    // Only administrators can later publish, remove, or otherwise edit its metadata.
+    match /suktas/{suktaId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.submittedBy == request.auth.uid
-        && request.resource.data.status == 'pending'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'available'
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 120;
-      allow update, delete: if isAdmin();
-    }
-
-    match /suktas/{suktaId} {
-      allow read: if signedIn();
-      allow create, delete: if isAdmin();
+      allow delete: if isAdmin();
       allow update: if isAdmin() || (
         signedIn()
         && resource.data.status == 'available'
@@ -40,27 +36,22 @@ service cloud.firestore {
       );
     }
 
-    match /publishedSuktas/{suktaId} {
-      // The reader is public; only approved records are publicly readable.
-      allow read: if resource.data.status == 'published';
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /publishedSuktas/{suktaId} {
-      allow read: if resource.data.status == 'published';
-      allow create, update, delete: if isAdmin();
-    }
-
     match /suktaSubmissions/{submissionId} {
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.content is string
-        && request.resource.data.content.size() > 0
+        && request.resource.data.mantraRefs is list
+        && request.resource.data.mantraRefs.size() > 0
         && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.status == 'submitted'
         && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.submissionId == submissionId;
       allow update, delete: if isAdmin();
+    }
+
+    // Public reader access is limited to published Suktas.
+    match /publishedSuktas/{suktaId} {
+      allow read: if resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
     }
   }
 }
