@@ -2,9 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function hasReaderAccess() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/readerAccess/$(request.auth.uid))
+        && get(/databases/$(database)/documents/readerAccess/$(request.auth.uid)).data.enabled == true;
+    }
     function isAdmin() {
-      return signedIn() &&
+      return hasReaderAccess() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Each user can read only their own access record. Administrators manage approvals.
+    match /readerAccess/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     // Admin membership is provisioned manually in the Firebase console.
@@ -16,8 +28,8 @@ service cloud.firestore {
     // Any authenticated contributor may add a Sukta directly to the available list.
     // Only administrators can later publish, remove, or otherwise edit its metadata.
     match /suktas/{suktaId} {
-      allow read: if signedIn();
-      allow create: if signedIn()
+      allow read: if hasReaderAccess();
+      allow create: if hasReaderAccess()
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.status == 'available'
         && request.resource.data.name is string
@@ -25,7 +37,7 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 120;
       allow delete: if isAdmin();
       allow update: if isAdmin() || (
-        signedIn()
+        hasReaderAccess()
         && resource.data.status == 'available'
         && request.resource.data.status == 'submitted'
         && request.resource.data.submittedBy == request.auth.uid
@@ -37,8 +49,8 @@ service cloud.firestore {
     }
 
     match /suktaSubmissions/{submissionId} {
-      allow read: if signedIn();
-      allow create: if signedIn()
+      allow read: if hasReaderAccess();
+      allow create: if hasReaderAccess()
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.mantraRefs is list
@@ -50,7 +62,7 @@ service cloud.firestore {
 
     // Public reader access is limited to published Suktas.
     match /publishedSuktas/{suktaId} {
-      allow read: if resource.data.status == 'published';
+      allow read: if hasReaderAccess() && resource.data.status == 'published';
       allow create, update, delete: if isAdmin();
     }
   }
