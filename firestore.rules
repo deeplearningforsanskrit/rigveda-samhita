@@ -19,6 +19,26 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Users can submit and read their own access request; only admins can review requests.
+    match /accessRequests/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if isAdmin() || (
+        signedIn()
+        && request.auth.uid == userId
+        && resource.data.status == 'rejected'
+        && request.resource.data.uid == userId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+      );
+      allow delete: if isAdmin();
+    }
+
     // Admin membership is provisioned manually in the Firebase console.
     match /admins/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
