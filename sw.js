@@ -19,6 +19,8 @@ const ASSETS_TO_CACHE = [
   './version.json',
   './published-suktas.js',
   './contribute/firebase-config.js',
+  './published-suktas.js',
+  './contribute/firebase-config.js',
   './suktas.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
