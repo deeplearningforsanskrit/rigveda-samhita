@@ -46,6 +46,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /publishedSuktas/{suktaId} {
+      allow read: if resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
     match /suktaSubmissions/{submissionId} {
       allow read: if signedIn();
       allow create: if signedIn()
