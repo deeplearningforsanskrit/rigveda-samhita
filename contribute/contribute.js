@@ -30,9 +30,9 @@ function dateLabel(value) {
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
 function parseMantraRefs(value) {
-  const refs = String(value || "").split(/[\\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
+  const refs = String(value || "").split(/[\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
   if (!refs.length) throw new Error("किमान एक मंत्र क्रमांक द्या.");
-  if (refs.some((ref) => !/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref))) {
+  if (refs.some((ref) => !/^\d{2}\.\d{3}\.\d{2}$/.test(ref))) {
     throw new Error("मंत्र क्रमांक 01.003.02 या स्वरूपात असावा.");
   }
   if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र क्रमांक एकापेक्षा जास्त वेळा दिला आहे.");
@@ -46,29 +46,13 @@ function mantraRefsToSections(refs) {
     if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
     groups.get(key).mantras.push(mantra);
   }
-  return [...groups.values()].map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b}))
-    ).sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
-}
-function parseMantraRefs(value) {
-  const refs = String(value || "").split(/[\\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
-  if (!refs.length) throw new Error("किमान एक मंत्र क्रमांक द्या.");
-  if (refs.some((ref) => !/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref))) throw new Error("मंत्र क्रमांक 01.003.02 या स्वरूपात असावा.");
-  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र क्रमांक एकापेक्षा जास्त वेळा दिला आहे.");
-  return refs;
-}
-function mantraRefsToSections(refs) {
-  const groups = new Map();
-  for (const ref of refs) {
-    const [mandala, sukta, mantra] = ref.split(".").map(Number), key = mandala + "." + sukta;
-    if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
-    groups.get(key).mantras.push(mantra);
-  }
-  return [...groups.values()].map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b)}))
+  return [...groups.values()]
+    .map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b)}))
     .sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
 }
 function makeSuktaSlug(name, id) {
   const base = String(name || "sukta").normalize("NFKC").trim()
-    .replace(/[^\\p{L}\\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase();
+    .replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase();
   return (base || "sukta") + "-" + id.slice(0,8);
 }
 function stopListeners() { unsubscribers.forEach((unsubscribe) => unsubscribe()); unsubscribers = []; }
@@ -155,9 +139,9 @@ function viewSubmission(submissionId) {
   $("viewTitle").textContent = item.suktaName || "सादर केलेले योगदान";
   const section = (title, value) => value ? '<section><h3>' + title + '</h3><pre>' + escapeHtml(value) + '</pre></section>' : "";
   $("viewContent").innerHTML = '<p class="muted-copy">सादरकर्ते: ' + escapeHtml(item.submittedByName || item.submittedByEmail || "Contributor") + ' · ' + dateLabel(item.createdAt) + '</p>' +
-    section("मंत्र क्रमांक", (item.finalMantraRefs || item.mantraRefs || []).join("\\n")) +
+    section("मंत्र क्रमांक", (item.finalMantraRefs || item.mantraRefs || []).join("\n")) +
     section("टीप / संदर्भ", item.notes) +
-    ((item.finalMantraRefs && JSON.stringify(item.finalMantraRefs) !== JSON.stringify(item.mantraRefs)) ? section("प्रशासकाने संपादित केलेली अंतिम मंत्रसूची", item.finalMantraRefs.join("\\n")) : "");
+    ((item.finalMantraRefs && JSON.stringify(item.finalMantraRefs) !== JSON.stringify(item.mantraRefs)) ? section("प्रशासकाने संपादित केलेली अंतिम मंत्रसूची", item.finalMantraRefs.join("\n")) : "");
   $("viewDialog").showModal();
 }
 async function approveSuggestion(id) {
@@ -180,7 +164,7 @@ async function rejectSuggestion(id) {
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
   if (!item) return;
-  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID):", (item.mantraRefs || []).join("\\n"));
+  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID):", (item.mantraRefs || []).join("\n"));
   if (edited === null) return;
   let finalMantraRefs;
   try { finalMantraRefs = parseMantraRefs(edited); }
