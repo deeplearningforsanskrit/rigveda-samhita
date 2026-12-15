@@ -49,6 +49,23 @@ function mantraRefsToSections(refs) {
   return [...groups.values()].map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b}))
     ).sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
 }
+function parseMantraRefs(value) {
+  const refs = String(value || "").split(/[\\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
+  if (!refs.length) throw new Error("किमान एक मंत्र क्रमांक द्या.");
+  if (refs.some((ref) => !/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref))) throw new Error("मंत्र क्रमांक 01.003.02 या स्वरूपात असावा.");
+  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र क्रमांक एकापेक्षा जास्त वेळा दिला आहे.");
+  return refs;
+}
+function mantraRefsToSections(refs) {
+  const groups = new Map();
+  for (const ref of refs) {
+    const [mandala, sukta, mantra] = ref.split(".").map(Number), key = mandala + "." + sukta;
+    if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
+    groups.get(key).mantras.push(mantra);
+  }
+  return [...groups.values()].map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b)}))
+    .sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
+}
 function makeSuktaSlug(name, id) {
   const base = String(name || "sukta").normalize("NFKC").trim()
     .replace(/[^\\p{L}\\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase();
