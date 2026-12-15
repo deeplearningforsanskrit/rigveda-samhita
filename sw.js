@@ -1,7 +1,7 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-वारुणी3';
+const FALLBACK_CACHE_NAME = 'rigveda-वारुणी4';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
@@ -17,8 +17,6 @@ const ASSETS_TO_CACHE = [
   './app.js',
   './search-worker.js',
   './version.json',
-  './published-suktas.js',
-  './contribute/firebase-config.js',
   './published-suktas.js',
   './contribute/firebase-config.js',
   './suktas.json',
