@@ -20,6 +20,9 @@
     body.access-locked > :not(#accessGate) { display: none !important; }
     #accessGate { min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 24px; background: #f4efe4; color: #29231d; font-family: system-ui, sans-serif; }
     #accessGate[hidden] { display: none !important; }
+    /* Author styles can override the browser's default [hidden] rendering. */
+    #accessGate button[hidden],
+    #accessGate p[hidden] { display: none !important; }
     #accessGate .access-card { width: min(100%, 440px); box-sizing: border-box; padding: 28px; border: 1px solid #d8cbb5; border-radius: 16px; background: #fffdf8; box-shadow: 0 12px 36px #33221112; }
     #accessGate h1 { margin: 0 0 8px; font-size: 1.55rem; }
     #accessGate p { line-height: 1.6; }
