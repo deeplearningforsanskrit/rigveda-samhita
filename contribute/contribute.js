@@ -46,9 +46,10 @@ function mantraRefsToSections(refs) {
     if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
     groups.get(key).mantras.push(mantra);
   }
-  return [...groups.values()]
-    .map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b)}))
-    .sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
+  return [...groups.values()].map((section) => ({
+    ...section,
+    mantras:section.mantras.sort((a,b)=>a-b)
+  }));
 }
 function makeSuktaSlug(name, id) {
   const base = String(name || "sukta").normalize("NFKC").trim()
