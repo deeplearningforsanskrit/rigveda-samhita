@@ -34,6 +34,7 @@ service cloud.firestore {
         && request.resource.data.status == 'submitted'
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.submissionId is string
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'submissionId', 'submittedBy', 'submittedAt'])
         && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.suktaId == suktaId
         && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.submittedBy == request.auth.uid
       );
