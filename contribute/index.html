@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>सहभागी व्हा | ऋग्वेद संहिता</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="./contribute.css">
+</head>
+<body>
+  <main class="page-shell">
+    <a class="back-link" href="../index.html">← ऋग्वेद संहिता</a>
+
+    <header class="page-header">
+      <p class="eyebrow">RIGVEDA SAMHITA</p>
+      <h1>सहभागी व्हा</h1>
+      <p class="subtitle">Contribute to the Rigveda Samhita project</p>
+    </header>
+
+    <section id="loginPanel" class="panel auth-panel" aria-labelledby="loginTitle">
+      <div class="panel-icon" aria-hidden="true">ॐ</div>
+      <h2 id="loginTitle">Google खात्याने प्रवेश करा</h2>
+      <p>योगदानाची कामे पाहण्यासाठी आणि एखादे सूक्त स्वीकारण्यासाठी आपल्या Google खात्याने प्रवेश करा.</p>
+      <button id="googleSignIn" class="google-button" type="button">
+        <span class="google-mark" aria-hidden="true">G</span>
+        Continue with Google
+      </button>
+      <p id="authStatus" class="status" role="status" aria-live="polite">प्रवेश व्यवस्था तयार होत आहे…</p>
+    </section>
+
+    <section id="accountPanel" class="panel account-panel" hidden aria-labelledby="welcomeTitle">
+      <div class="account-heading">
+        <div>
+          <p class="eyebrow">CONTRIBUTOR ACCOUNT</p>
+          <h2 id="welcomeTitle">स्वागत आहे</h2>
+        </div>
+        <button id="signOut" class="text-button" type="button">Sign out</button>
+      </div>
+      <div class="profile">
+        <img id="userPhoto" class="avatar" alt="" hidden>
+        <div>
+          <strong id="userName"></strong>
+          <span id="userEmail" class="muted"></span>
+        </div>
+      </div>
+      <div class="notice">
+        <strong>Google sign-in यशस्वी झाले.</strong>
+        <p>योगदानाची कामे, कामांचे वाटप आणि सादरीकरणे दाखवणारा फलक पुढील टप्प्यात जोडला जाईल. सध्या या पृष्ठावरून कोणतेही काम स्वीकारले जात नाही.</p>
+      </div>
+      <p id="accountStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="info-grid" aria-label="Contribution process">
+      <article class="info-card">
+        <span class="step">01</span>
+        <h3>काम निवडा</h3>
+        <p>उपलब्ध सूक्ते आणि इतर योगदानाची कामे पाहा.</p>
+      </article>
+      <article class="info-card">
+        <span class="step">02</span>
+        <h3>जबाबदारी स्वीकारा</h3>
+        <p>एका कामासाठी एकच व्यक्ती जबाबदार राहील.</p>
+      </article>
+      <article class="info-card">
+        <span class="step">03</span>
+        <h3>योगदान सादर करा</h3>
+        <p>मजकूर, स्वर, संदर्भ किंवा इतर माहिती तपासणीसाठी पाठवा.</p>
+      </article>
+    </section>
+
+    <footer>वन्दे गुरु परम्पराम्</footer>
+  </main>
+  <script type="module" src="./contribute.js"></script>
+</body>
+</html>
