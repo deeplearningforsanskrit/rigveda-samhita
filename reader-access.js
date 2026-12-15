@@ -65,7 +65,15 @@ if (!firebaseConfigured) {
         if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
           await signInWithRedirect(auth, provider);
         } else {
-          await signInWithPopup(auth, provider);
+          const credential = await signInWithPopup(auth, provider);
+          // Update the gate immediately from the successful sign-in result;
+          // do not rely solely on the asynchronous auth-state observer.
+          if (credential.user) {
+            signInButton.hidden = true;
+            signOutButton.hidden = false;
+            showIdentity(credential.user);
+            showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
+          }
         }
       } catch (error) {
         showMessage(friendlyError(error), true);
@@ -150,7 +158,15 @@ if (!firebaseConfigured) {
       }
     }, (error) => showMessage(friendlyError(error), true));
 
-    getRedirectResult(auth).catch((error) => showMessage(friendlyError(error), true));
+    getRedirectResult(auth).then((credential) => {
+      // On mobile, Firebase returns the signed-in user here after redirect.
+      if (credential?.user) {
+        signInButton.hidden = true;
+        signOutButton.hidden = false;
+        showIdentity(credential.user);
+        showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
+      }
+    }).catch((error) => showMessage(friendlyError(error), true));
   } catch (error) {
     showMessage(friendlyError(error), true);
   }
