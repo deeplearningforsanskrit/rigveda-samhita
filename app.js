@@ -3201,23 +3201,6 @@ loadData();
 // and merged into the existing Suktani navigation. Their mantra references
 // resolve against the same local Rigveda dataset as the built-in collections.
 window.addEventListener("rigveda:published-suktas", (event) => {
-  const incoming = Array.isArray(event.detail) ? event.detail : [];
-  const existing = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
-  const additions = incoming.filter((item) =>
-    item && item.id && item.slug && Array.isArray(item.sections) && !existing.has(item.id)
-  );
-  if (!additions.length) return;
-  SUKTA_COLLECTIONS = [...SUKTA_COLLECTIONS, ...additions];
-  if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
-  if (CURRENT_COLLECTION_ID && additions.some((item) => item.id === CURRENT_COLLECTION_ID)) {
-    renderSuktaCollectionReader(false);
-  }
-});
-
-
-// Merge approved community collections into the existing Suktani navigation.
-// Their sections point to mantra references already present in the local data.
-window.addEventListener("rigveda:published-suktas", (event) => {
   COMMUNITY_PUBLISHED_SUKTAS = Array.isArray(event.detail) ? event.detail : [];
   const existing = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
   const additions = COMMUNITY_PUBLISHED_SUKTAS.filter((item) =>
