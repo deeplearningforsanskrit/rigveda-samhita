@@ -1,6 +1,7 @@
 let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
+let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
 let CURRENT_PAGE_INDEX = 0;
@@ -2127,7 +2128,9 @@ async function loadSuktaCollections() {
     const response = await fetch("./suktas.json", { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
-    SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
+    SUKTA_COLLECTIONS = Array.isArray(data) ? [...data] : [];
+    const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
+    SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
     const toggle = document.getElementById("suktasToggle");
     if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
     restoreSuktaniRouteFromLocation();
@@ -3205,6 +3208,23 @@ window.addEventListener("rigveda:published-suktas", (event) => {
   );
   if (!additions.length) return;
   SUKTA_COLLECTIONS = [...SUKTA_COLLECTIONS, ...additions];
+  if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+  if (CURRENT_COLLECTION_ID && additions.some((item) => item.id === CURRENT_COLLECTION_ID)) {
+    renderSuktaCollectionReader(false);
+  }
+});
+
+
+// Merge approved community collections into the existing Suktani navigation.
+// Their sections point to mantra references already present in the local data.
+window.addEventListener("rigveda:published-suktas", (event) => {
+  COMMUNITY_PUBLISHED_SUKTAS = Array.isArray(event.detail) ? event.detail : [];
+  const existing = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
+  const additions = COMMUNITY_PUBLISHED_SUKTAS.filter((item) =>
+    item && item.id && item.slug && Array.isArray(item.sections) && !existing.has(item.id)
+  );
+  if (!additions.length) return;
+  SUKTA_COLLECTIONS.push(...additions);
   if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
   if (CURRENT_COLLECTION_ID && additions.some((item) => item.id === CURRENT_COLLECTION_ID)) {
     renderSuktaCollectionReader(false);
