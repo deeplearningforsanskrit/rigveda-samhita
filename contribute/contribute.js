@@ -5,7 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, getDocs, onSnapshot, query, orderBy,
-  runTransaction, writeBatch, serverTimestamp, deleteField
+  runTransaction, writeBatch, serverTimestamp, deleteField, setDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
@@ -14,6 +14,7 @@ const loginPanel = $("loginPanel"), accountPanel = $("accountPanel"), portal = $
 const signInButton = $("googleSignIn"), signOutButton = $("signOut");
 const authStatus = $("authStatus"), accountStatus = $("accountStatus");
 const userName = $("userName"), userEmail = $("userEmail"), userPhoto = $("userPhoto");
+const requestAccessButton = $("requestAccess"), requestAccessStatus = $("requestAccessStatus");
 let auth, db, currentUser = null, isAdmin = false, unsubscribers = [];
 let suktas = [], submissions = [];
 
@@ -248,6 +249,31 @@ if (!firebaseConfigured) {
       try {
         const accessSnap = await getDoc(doc(db,"readerAccess",user.uid));
         if (!accessSnap.exists() || accessSnap.data().enabled !== true) {
+          requestAccessButton.hidden = false;
+          requestAccessButton.onclick = async () => {
+            requestAccessButton.disabled = true;
+            status(requestAccessStatus, "प्रवेश विनंती पाठवत आहोत…");
+            try {
+              const requestRef = doc(db, "accessRequests", user.uid);
+              const existing = await getDoc(requestRef);
+              if (existing.exists() && existing.data().status === "pending") {
+                status(requestAccessStatus, "आपली विनंती आधीच पाठवली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.");
+              } else {
+                await setDoc(requestRef, {
+                  uid:user.uid, email:user.email || "", displayName:user.displayName || "",
+                  status:"pending", requestedAt:serverTimestamp()
+                }, {merge:true});
+                status(requestAccessStatus, "प्रवेश विनंती पाठवली आहे. मंजुरी मिळाल्यावर याच Google खात्याने पुन्हा प्रवेश करा.");
+                requestAccessButton.hidden = true;
+              }
+            } catch (error) { status(requestAccessStatus, friendlyError(error), true); }
+            finally { requestAccessButton.disabled = false; }
+          };
+          const requestSnap = await getDoc(doc(db, "accessRequests", user.uid));
+          if (requestSnap.exists() && requestSnap.data().status === "pending") {
+            requestAccessButton.hidden = true;
+            status(requestAccessStatus, "आपली प्रवेश विनंती प्राप्त झाली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.");
+          }
           loginPanel.hidden = true; accountPanel.hidden = false; portal.hidden = true;
           userName.textContent = user.displayName || "Google account";
           userEmail.textContent = user.email || "";
