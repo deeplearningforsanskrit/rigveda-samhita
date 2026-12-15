@@ -625,9 +625,13 @@ async function loadData(script = CURRENT_SCRIPT) {
       throw new Error(`Unknown script: ${script}`);
     }
 
-    // Do not request mantra data until Firebase confirms this account has reader access.
-    await window.RIGVEDA_AUTH_READY;
-    const data = await window.RIGVEDA_STORAGE.getJSON(filename);
+    const res = await fetch(filename, { cache: "no-store" });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
 
     // Cache the downloaded dataset
     DATA_CACHE[script] = data;
@@ -2120,9 +2124,9 @@ function renderSuktaCollectionReader(updateHistory = true) {
 
 async function loadSuktaCollections() {
   try {
-    // Suktani mappings are protected content too.
-    await window.RIGVEDA_AUTH_READY;
-    const data = await window.RIGVEDA_STORAGE.getJSON("suktas.json");
+    const response = await fetch("./suktas.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
     SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
     const toggle = document.getElementById("suktasToggle");
     if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
