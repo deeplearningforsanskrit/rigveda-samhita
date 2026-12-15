@@ -29,6 +29,31 @@ function dateLabel(value) {
   return value.toDate().toLocaleDateString("mr-IN", {year:"numeric",month:"short",day:"numeric"});
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
+function parseMantraRefs(value) {
+  const refs = String(value || "").split(/[\\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
+  if (!refs.length) throw new Error("किमान एक मंत्र क्रमांक द्या.");
+  if (refs.some((ref) => !/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref))) {
+    throw new Error("मंत्र क्रमांक 01.003.02 या स्वरूपात असावा.");
+  }
+  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र क्रमांक एकापेक्षा जास्त वेळा दिला आहे.");
+  return refs;
+}
+function mantraRefsToSections(refs) {
+  const groups = new Map();
+  for (const ref of refs) {
+    const [mandala, sukta, mantra] = ref.split(".").map(Number);
+    const key = mandala + "." + sukta;
+    if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
+    groups.get(key).mantras.push(mantra);
+  }
+  return [...groups.values()].map((section) => ({...section,mantras:section.mantras.sort((a,b)=>a-b}))
+    ).sort((a,b)=>a.mandala-b.mandala || a.sukta-b.sukta);
+}
+function makeSuktaSlug(name, id) {
+  const base = String(name || "sukta").normalize("NFKC").trim()
+    .replace(/[^\\p{L}\\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase();
+  return (base || "sukta") + "-" + id.slice(0,8);
+}
 function stopListeners() { unsubscribers.forEach((unsubscribe) => unsubscribe()); unsubscribers = []; }
 function friendlyError(error) {
   const code = error?.code || "";
@@ -89,7 +114,7 @@ function renderAdmin() {
     '<article class="queue-card"><h4>' + escapeHtml(item.name) + '</h4><p>' + escapeHtml(item.description || "वर्णन दिलेले नाही") + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="primary-button small-button" data-approve-suggestion="' + item.id + '">मंजूर करा</button><button class="text-button" data-reject-suggestion="' + item.id + '">नाकारा</button></div></article>'
   ).join("") : '<p class="empty-state">प्रलंबित सूचना नाहीत.</p>';
   submissionQueue.innerHTML = pendingSubmissions.length ? pendingSubmissions.map((item) =>
-    '<article class="queue-card"><h4>' + escapeHtml(item.suktaName) + '</h4><p>' + escapeHtml((item.content || "").slice(0,180)) + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="text-button" data-admin-view="' + item.id + '">पूर्ण मजकूर</button><button class="primary-button small-button" data-approve-submission="' + item.id + '">मंजूर / प्रकाशित</button><button class="text-button" data-reject-submission="' + item.id + '">नाकारा</button></div></article>'
+    '<article class="queue-card"><h4>' + escapeHtml(item.suktaName) + '</h4><p>' + escapeHtml((item.mantraRefs || []).join(", ")) + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="text-button" data-admin-view="' + item.id + '">पूर्ण मजकूर</button><button class="primary-button small-button" data-approve-submission="' + item.id + '">मंजूर / प्रकाशित</button><button class="text-button" data-reject-submission="' + item.id + '">नाकारा</button></div></article>'
   ).join("") : '<p class="empty-state">तपासणीसाठी योगदान नाही.</p>';
   suggestionQueue.querySelectorAll("[data-approve-suggestion]").forEach((b) => b.addEventListener("click", () => approveSuggestion(b.dataset.approveSuggestion)));
   suggestionQueue.querySelectorAll("[data-reject-suggestion]").forEach((b) => b.addEventListener("click", () => rejectSuggestion(b.dataset.rejectSuggestion)));
@@ -113,9 +138,9 @@ function viewSubmission(submissionId) {
   $("viewTitle").textContent = item.suktaName || "सादर केलेले योगदान";
   const section = (title, value) => value ? '<section><h3>' + title + '</h3><pre>' + escapeHtml(value) + '</pre></section>' : "";
   $("viewContent").innerHTML = '<p class="muted-copy">सादरकर्ते: ' + escapeHtml(item.submittedByName || item.submittedByEmail || "Contributor") + ' · ' + dateLabel(item.createdAt) + '</p>' +
-    section("मंत्र / सूक्त मजकूर", item.content) + section("स्वर / पाठभेद", item.swara) +
-    section("संदर्भ", item.reference) + section("टीप", item.notes) +
-    (item.finalContent && item.finalContent !== item.content ? section("प्रशासकाने संपादित केलेला अंतिम मजकूर", item.finalContent) : "");
+    section("मंत्र क्रमांक", (item.finalMantraRefs || item.mantraRefs || []).join("\\n")) +
+    section("टीप / संदर्भ", item.notes) +
+    ((item.finalMantraRefs && JSON.stringify(item.finalMantraRefs) !== JSON.stringify(item.mantraRefs)) ? section("प्रशासकाने संपादित केलेली अंतिम मंत्रसूची", item.finalMantraRefs.join("\\n")) : "");
   $("viewDialog").showModal();
 }
 async function approveSuggestion(id) {
@@ -138,12 +163,21 @@ async function rejectSuggestion(id) {
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
   if (!item) return;
-  const edited = window.prompt("प्रकाशित करावयाचा अंतिम मजकूर तपासा / आवश्यक बदल करा:", item.content || "");
+  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID):", (item.mantraRefs || []).join("\\n"));
   if (edited === null) return;
-  if (!edited.trim()) { alert("अंतिम मजकूर रिकामा असू शकत नाही."); return; }
+  let finalMantraRefs;
+  try { finalMantraRefs = parseMantraRefs(edited); }
+  catch (error) { alert(error.message); return; }
+  const sukta = suktas.find((entry) => entry.id === item.suktaId);
+  if (!sukta) { alert("सूक्त सापडले नाही. पुन्हा refresh करा."); return; }
+  const slug = makeSuktaSlug(sukta.name, item.suktaId);
   const batch = writeBatch(db);
-  batch.update(doc(db,"suktaSubmissions",id), {status:"approved", finalContent:edited, reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid});
-  batch.update(doc(db,"suktas",item.suktaId), {status:"published", publishedContent:edited, publishedSubmissionId:id, publishedAt:serverTimestamp()});
+  batch.update(doc(db,"suktaSubmissions",id), {status:"approved", finalMantraRefs, reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid});
+  batch.update(doc(db,"suktas",item.suktaId), {status:"published", publishedSubmissionId:id, publishedAt:serverTimestamp()});
+  batch.set(doc(db,"publishedSuktas",item.suktaId), {
+    id:item.suktaId, name:sukta.name, slug, sections:mantraRefsToSections(finalMantraRefs),
+    status:"published", submissionId:id, publishedAt:serverTimestamp()
+  });
   await batch.commit();
 }
 async function rejectSubmission(id) {
@@ -197,8 +231,8 @@ $("submissionForm").addEventListener("submit", async (event) => {
       const snap = await tx.get(suktaRef);
       if (!snap.exists() || snap.data().status !== "available") throw new Error("या सूक्तासाठी आधीच योगदान सादर झाले आहे. सूची refresh करा.");
       const sukta = snap.data();
-      tx.set(submissionRef, {suktaId, suktaName:sukta.name, content:$("contentText").value.trim(),
-        swara:$("contentSwara").value.trim(), reference:$("contentReference").value.trim(),
+      const mantraRefs = parseMantraRefs($("mantraRefs").value);
+      tx.set(submissionRef, {suktaId, suktaName:sukta.name, mantraRefs,
         notes:$("contentNotes").value.trim(), status:"pending", submittedBy:currentUser.uid,
         submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()});
       tx.update(suktaRef, {status:"submitted", submissionId:submissionRef.id, submittedBy:currentUser.uid, submittedAt:serverTimestamp()});
