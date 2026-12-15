@@ -100,7 +100,7 @@ function renderSuktas() {
     const state = sukta.status === "available" ? '<span class="pill open-pill">योगदानासाठी उपलब्ध</span>' :
       sukta.status === "submitted" ? '<span class="pill pending-pill">योगदान सादर · तपासणी बाकी</span>' :
       '<span class="pill published-pill">प्रकाशित</span>';
-    const action = submitted
+    const action = sukta.status !== "available"
       ? '<button class="text-button" data-view="' + escapeHtml(sukta.submissionId || "") + '">सादर केलेले योगदान पाहा</button>'
       : '<button class="primary-button small-button" data-contribute="' + escapeHtml(sukta.id) + '">योगदान द्या</button>';
     return '<article class="entry-card"><div class="entry-main"><h3>' + escapeHtml(sukta.name) + '</h3>' +
