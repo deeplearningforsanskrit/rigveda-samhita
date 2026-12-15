@@ -81,13 +81,16 @@ function showSignedIn(user) {
 }
 function renderPublicSuggestions() {
   const list = $("publicSuggestionList");
-  const entries = suktas.filter((item) => item.status !== "published");
+  const entries = suktas;
   if (!entries.length) { list.innerHTML = '<p class="empty-state">अद्याप कोणतेही सूक्त सुचवलेले नाही.</p>'; return; }
   list.innerHTML = entries.map((item) => {
-    const label = item.status === "submitted" ? "योगदान सादर · तपासणी सुरू" : "योगदानासाठी उपलब्ध";
+    const label = item.status === "submitted" ? "योगदान सादर · तपासणी सुरू" :
+      item.status === "published" ? "प्रकाशित" : "योगदानासाठी उपलब्ध";
+    const pill = item.status === "submitted" ? "pending-pill" :
+      item.status === "published" ? "published-pill" : "open-pill";
     return '<article class="entry-card"><div class="entry-main"><h3>' + escapeHtml(item.name) + '</h3>' +
       (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') +
-      '<span class="meta"><span class="pill ' + (item.status === "submitted" ? "pending-pill" : "open-pill") + '">' + label + '</span> · ' + dateLabel(item.createdAt) + '</span></div></article>';
+      '<span class="meta"><span class="pill ' + pill + '">' + label + '</span> · ' + dateLabel(item.createdAt) + '</span></div></article>';
   }).join("");
 }
 function renderSuktas() {
