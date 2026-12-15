@@ -79,13 +79,10 @@
         <div class="section-heading"><div><p class="eyebrow">CONTRIBUTE</p><h2 id="submissionTitle">सूक्तासाठी योगदान</h2></div><button id="closeSubmission" class="text-button" type="button">Close</button></div>
         <p class="muted-copy">मूळ मंत्रमजकूर आणि उपलब्ध असल्यास स्वर व संदर्भ द्या. सादर केल्यानंतर इतर योगदानकर्ते हा मजकूर पाहू शकतील.</p>
         <input id="submissionSuktaId" type="hidden">
-        <label for="contentText">मंत्र / सूक्त मजकूर <span class="required">*</span></label>
-        <textarea id="contentText" rows="8" required maxlength="30000" placeholder="सूक्ताचा संपूर्ण मजकूर"></textarea>
-        <label for="contentSwara">स्वर / पाठभेद (ऐच्छिक)</label>
-        <textarea id="contentSwara" rows="3" maxlength="15000" placeholder="स्वरचिन्हे किंवा पाठभेद"></textarea>
-        <label for="contentReference">संदर्भ (ऐच्छिक)</label>
-        <input id="contentReference" maxlength="1000" placeholder="ग्रंथ / आवृत्ती / पृष्ठ">
-        <label for="contentNotes">टीप (ऐच्छिक)</label>
+        <label for="mantraRefs">या सूक्तात समाविष्ट करावयाचे मंत्र क्रमांक <span class="required">*</span></label>
+        <textarea id="mantraRefs" rows="8" required maxlength="12000" placeholder="प्रत्येक ओळीत एक मंत्र क्रमांक लिहा.\nउदा.\n01.003.02\n01.003.03"></textarea>
+        <p class="muted-copy">ऋग्वेद संकेतस्थळावर आधीपासून असलेले अद्वितीय मंत्र क्रमांक वापरा. प्रत्येक ओळीत एक क्रमांक द्या.</p>
+        <label for="contentNotes">टीप / संदर्भ (ऐच्छिक)</label>
         <textarea id="contentNotes" rows="2" maxlength="3000" placeholder="प्रशासकासाठी अतिरिक्त माहिती"></textarea>
         <button class="primary-button" type="submit">योगदान सादर करा</button>
         <p id="submissionStatus" class="status" role="status"></p>
