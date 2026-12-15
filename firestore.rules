@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admin membership is provisioned manually in the Firebase console.
+    // A client can read its own membership record but can never write it.
+    match /admins/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /suktaSuggestions/{suggestionId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120;
+      allow update, delete: if isAdmin();
+    }
+
+    match /suktas/{suktaId} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.status == 'available'
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.submissionId is string
+        && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.suktaId == suktaId
+        && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.submittedBy == request.auth.uid
+      );
+    }
+
+    match /suktaSubmissions/{submissionId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0
+        && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.status == 'submitted'
+        && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.submissionId == submissionId;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
