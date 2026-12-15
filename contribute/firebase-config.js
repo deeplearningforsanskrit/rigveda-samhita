@@ -1,11 +1,14 @@
 // Firebase web-app configuration.
-// This configuration is not a password or private key. It identifies your Firebase project.
-// Replace the placeholder values after creating the Firebase project and registering a Web app.
+// These values identify the Firebase project and are intended for browser use.
+// Do not put service-account credentials or private keys in this file.
 export const firebaseConfig = {
-  apiKey: "REPLACE_WITH_FIREBASE_API_KEY",
-  authDomain: "REPLACE_WITH_PROJECT_ID.firebaseapp.com",
-  projectId: "REPLACE_WITH_PROJECT_ID",
-  appId: "REPLACE_WITH_FIREBASE_APP_ID"
+  apiKey: "AIzaSyBkUC1Irw9i3XNm_e9q4NxZUM1EiiWjNck",
+  authDomain: "rigveda-samhita-contributions.firebaseapp.com",
+  projectId: "rigveda-samhita-contributions",
+  storageBucket: "rigveda-samhita-contributions.firebasestorage.app",
+  messagingSenderId: "1088985940905",
+  appId: "1:1088985940905:web:7703b942c89856ac413ab8",
+  measurementId: "G-RXNYKSM2DL"
 };
 
 export const firebaseConfigured = Object.values(firebaseConfig).every(
