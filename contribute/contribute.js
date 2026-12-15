@@ -244,14 +244,30 @@ if (!firebaseConfigured) {
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) { isAdmin = false; $("adminPanel").hidden = true; showSignedOut(); return; }
-      showSignedIn(user);
+      stopListeners();
       try {
+        const accessSnap = await getDoc(doc(db,"readerAccess",user.uid));
+        if (!accessSnap.exists() || accessSnap.data().enabled !== true) {
+          loginPanel.hidden = true; accountPanel.hidden = false; portal.hidden = true;
+          userName.textContent = user.displayName || "Google account";
+          userEmail.textContent = user.email || "";
+          if (user.photoURL) { userPhoto.src = user.photoURL; userPhoto.hidden = false; }
+          else userPhoto.hidden = true;
+          status(accountStatus,"या खात्यासाठी अद्याप संकेतस्थळाचा प्रवेश मंजूर नाही. आपला UID प्रशासकाला पाठवा: " + user.uid,true);
+          signOutButton.disabled = false;
+          $("adminPanel").hidden = true;
+          return;
+        }
+        showSignedIn(user);
         const adminSnap = await getDoc(doc(db,"admins",user.uid));
         isAdmin = adminSnap.exists();
         $("adminPanel").hidden = !isAdmin;
         subscribeData();
         status(accountStatus,isAdmin ? "आपण प्रशासक म्हणून प्रवेश केला आहे." : "आपण योगदानकर्ता म्हणून प्रवेश केला आहे.");
-      } catch (error) { status(accountStatus,friendlyError(error),true); }
+      } catch (error) {
+        loginPanel.hidden = true; accountPanel.hidden = false; portal.hidden = true;
+        status(accountStatus,friendlyError(error),true);
+      }
     }, (error) => showSignedOut(friendlyError(error)));
     const persistenceReady = setPersistence(auth,browserLocalPersistence).catch((error) => {
       status(authStatus,friendlyError(error),true); throw error;
