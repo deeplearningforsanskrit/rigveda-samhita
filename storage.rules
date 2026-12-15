@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function hasReaderAccess() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/readerAccess/$(request.auth.uid)).data.enabled == true;
+    }
+
+    match /reader/{fileName} {
+      allow read: if hasReaderAccess()
+        && fileName in [
+          'rigveda.json',
+          'rigveda_kannada.json',
+          'rigveda_telugu.json',
+          'suktas.json'
+        ];
+      allow write: if false;
+    }
+
+    // All other objects remain inaccessible from the client.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
