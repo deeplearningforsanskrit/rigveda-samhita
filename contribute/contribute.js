@@ -28,6 +28,7 @@ function dateLabel(value) {
   if (!value?.toDate) return "";
   return value.toDate().toLocaleDateString("mr-IN", {year:"numeric",month:"short",day:"numeric"});
 }
+function normalizeName(value) { return String(value || "").trim().replace(/\\s+/g, "").toLocaleLowerCase(); }
 function stopListeners() { unsubscribers.forEach((unsubscribe) => unsubscribe()); unsubscribers = []; }
 function friendlyError(error) {
   const code = error?.code || "";
@@ -170,8 +171,14 @@ $("suggestionForm").addEventListener("submit", async (event) => {
   const button = event.currentTarget.querySelector("button[type=submit]");
   button.disabled = true;
   try {
+    const proposedName = $("suggestionName").value.trim();
+    const duplicate = [...suggestions, ...suktas].some((item) => normalizeName(item.name) === normalizeName(proposedName));
+    if (duplicate) {
+      status($("suggestionStatus"),"हे सूक्त आधीच सुचवलेले किंवा उपलब्ध आहे. खालील सूची तपासा.",true);
+      return;
+    }
     await addDoc(collection(db,"suktaSuggestions"), {
-      name:$("suggestionName").value.trim(), description:$("suggestionDescription").value.trim(),
+      name:proposedName, description:$("suggestionDescription").value.trim(),
       reference:$("suggestionReference").value.trim(), status:"pending", submittedBy:currentUser.uid,
       submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()
     });
