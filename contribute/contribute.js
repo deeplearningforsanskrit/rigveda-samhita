@@ -204,7 +204,7 @@ $("suggestionForm").addEventListener("submit", async (event) => {
         submittedByEmail:currentUser.email || "", createdBy:currentUser.uid, createdAt:serverTimestamp()
       });
     });
-    event.currentTarget.reset(); status($("suggestionStatus"),"सूक्त योगदान सूचीमध्ये जोडले आहे. आता कोणीही त्यासाठी योगदान देऊ शकते.");
+    $("suggestionForm").reset(); status($("suggestionStatus"),"सूक्त योगदान सूचीमध्ये जोडले आहे. आता कोणीही त्यासाठी योगदान देऊ शकते.");
   } catch (error) { status($("suggestionStatus"),friendlyError(error),true); }
   finally { button.disabled = false; }
 });
@@ -225,7 +225,7 @@ $("submissionForm").addEventListener("submit", async (event) => {
         submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()});
       tx.update(suktaRef, {status:"submitted", submissionId:submissionRef.id, submittedBy:currentUser.uid, submittedAt:serverTimestamp()});
     });
-    $("submissionDialog").close(); event.currentTarget.reset();
+    $("submissionDialog").close(); $("submissionForm").reset();
   } catch (error) { status($("submissionStatus"),friendlyError(error),true); }
   finally { button.disabled = false; }
 });
