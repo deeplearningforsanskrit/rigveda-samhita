@@ -5,7 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, getDocs, onSnapshot, query, orderBy,
-  addDoc, runTransaction, writeBatch, serverTimestamp, deleteField
+  runTransaction, writeBatch, serverTimestamp, deleteField
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
@@ -15,7 +15,7 @@ const signInButton = $("googleSignIn"), signOutButton = $("signOut");
 const authStatus = $("authStatus"), accountStatus = $("accountStatus");
 const userName = $("userName"), userEmail = $("userEmail"), userPhoto = $("userPhoto");
 let auth, db, currentUser = null, isAdmin = false, unsubscribers = [];
-let suktas = [], suggestions = [], submissions = [];
+let suktas = [], submissions = [];
 
 function status(element, message, error = false) {
   element.textContent = message;
@@ -81,19 +81,19 @@ function showSignedIn(user) {
 }
 function renderPublicSuggestions() {
   const list = $("publicSuggestionList");
-  const pending = suggestions.filter((item) => item.status === "pending");
-  if (!pending.length) { list.innerHTML = '<p class="empty-state">सध्या तपासणीसाठी सूचना नाहीत.</p>'; return; }
-  list.innerHTML = pending.map((item) =>
-    '<article class="entry-card"><div class="entry-main"><h3>' + escapeHtml(item.name) + '</h3>' +
-    (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') +
-    '<span class="meta"><span class="pill pending-pill">प्रशासक तपासणी बाकी</span> · ' + dateLabel(item.createdAt) + '</span></div></article>'
-  ).join("");
+  const entries = suktas.filter((item) => item.status !== "published");
+  if (!entries.length) { list.innerHTML = '<p class="empty-state">अद्याप कोणतेही सूक्त सुचवलेले नाही.</p>'; return; }
+  list.innerHTML = entries.map((item) => {
+    const label = item.status === "submitted" ? "योगदान सादर · तपासणी सुरू" : "योगदानासाठी उपलब्ध";
+    return '<article class="entry-card"><div class="entry-main"><h3>' + escapeHtml(item.name) + '</h3>' +
+      (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') +
+      '<span class="meta"><span class="pill ' + (item.status === "submitted" ? "pending-pill" : "open-pill") + '">' + label + '</span> · ' + dateLabel(item.createdAt) + '</span></div></article>';
+  }).join("");
 }
 function renderSuktas() {
   const list = $("suktaList");
   if (!suktas.length) { list.innerHTML = '<p class="empty-state">सध्या कोणतेही सूक्त उपलब्ध नाही.</p>'; return; }
   list.innerHTML = suktas.map((sukta) => {
-    const submitted = sukta.status === "submitted" || sukta.status === "published";
     const state = sukta.status === "available" ? '<span class="pill open-pill">योगदानासाठी उपलब्ध</span>' :
       sukta.status === "submitted" ? '<span class="pill pending-pill">योगदान सादर · तपासणी बाकी</span>' :
       '<span class="pill published-pill">प्रकाशित</span>';
@@ -109,17 +109,11 @@ function renderSuktas() {
 }
 function renderAdmin() {
   if (!isAdmin) return;
-  const suggestionQueue = $("suggestionQueue"), submissionQueue = $("submissionQueue");
-  const pendingSuggestions = suggestions.filter((item) => item.status === "pending");
+  const submissionQueue = $("submissionQueue");
   const pendingSubmissions = submissions.filter((item) => item.status === "pending");
-  suggestionQueue.innerHTML = pendingSuggestions.length ? pendingSuggestions.map((item) =>
-    '<article class="queue-card"><h4>' + escapeHtml(item.name) + '</h4><p>' + escapeHtml(item.description || "वर्णन दिलेले नाही") + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="primary-button small-button" data-approve-suggestion="' + item.id + '">मंजूर करा</button><button class="text-button" data-reject-suggestion="' + item.id + '">नाकारा</button></div></article>'
-  ).join("") : '<p class="empty-state">प्रलंबित सूचना नाहीत.</p>';
   submissionQueue.innerHTML = pendingSubmissions.length ? pendingSubmissions.map((item) =>
-    '<article class="queue-card"><h4>' + escapeHtml(item.suktaName) + '</h4><p>' + escapeHtml((item.mantraRefs || []).join(", ")) + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="text-button" data-admin-view="' + item.id + '">पूर्ण मजकूर</button><button class="primary-button small-button" data-approve-submission="' + item.id + '">मंजूर / प्रकाशित</button><button class="text-button" data-reject-submission="' + item.id + '">नाकारा</button></div></article>'
+    '<article class="queue-card"><h4>' + escapeHtml(item.suktaName) + '</h4><p>' + escapeHtml((item.mantraRefs || []).join(", ")) + '</p><small>' + escapeHtml(item.submittedByName || item.submittedByEmail || "") + '</small><div class="button-row"><button class="text-button" data-admin-view="' + item.id + '">पूर्ण तपशील</button><button class="primary-button small-button" data-approve-submission="' + item.id + '">मंजूर / प्रकाशित</button><button class="text-button" data-reject-submission="' + item.id + '">नाकारा</button></div></article>'
   ).join("") : '<p class="empty-state">तपासणीसाठी योगदान नाही.</p>';
-  suggestionQueue.querySelectorAll("[data-approve-suggestion]").forEach((b) => b.addEventListener("click", () => approveSuggestion(b.dataset.approveSuggestion)));
-  suggestionQueue.querySelectorAll("[data-reject-suggestion]").forEach((b) => b.addEventListener("click", () => rejectSuggestion(b.dataset.rejectSuggestion)));
   submissionQueue.querySelectorAll("[data-admin-view]").forEach((b) => b.addEventListener("click", () => viewSubmission(b.dataset.adminView)));
   submissionQueue.querySelectorAll("[data-approve-submission]").forEach((b) => b.addEventListener("click", () => approveSubmission(b.dataset.approveSubmission)));
   submissionQueue.querySelectorAll("[data-reject-submission]").forEach((b) => b.addEventListener("click", () => rejectSubmission(b.dataset.rejectSubmission)));
@@ -144,23 +138,6 @@ function viewSubmission(submissionId) {
     section("टीप / संदर्भ", item.notes) +
     ((item.finalMantraRefs && JSON.stringify(item.finalMantraRefs) !== JSON.stringify(item.mantraRefs)) ? section("प्रशासकाने संपादित केलेली अंतिम मंत्रसूची", item.finalMantraRefs.join("\n")) : "");
   $("viewDialog").showModal();
-}
-async function approveSuggestion(id) {
-  const suggestionRef = doc(db, "suktaSuggestions", id);
-  const suktaRef = doc(db, "suktas", id);
-  await runTransaction(db, async (tx) => {
-    const snap = await tx.get(suggestionRef);
-    if (!snap.exists() || snap.data().status !== "pending") throw new Error("ही सूचना आधीच तपासली गेली आहे.");
-    const item = snap.data();
-    tx.set(suktaRef, {name:item.name, description:item.description || "", reference:item.reference || "",
-      status:"available", createdAt:serverTimestamp(), createdBy:currentUser.uid, sourceSuggestionId:id});
-    tx.update(suggestionRef, {status:"approved", reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid});
-  });
-}
-async function rejectSuggestion(id) {
-  await (await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")).updateDoc(doc(db,"suktaSuggestions",id), {
-    status:"rejected", reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid
-  });
 }
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
@@ -192,11 +169,9 @@ async function rejectSubmission(id) {
 }
 function subscribeData() {
   stopListeners();
-  unsubscribers.push(onSnapshot(query(collection(db,"suktas"),orderBy("name")), (snap) => {
-    suktas = snap.docs.map((d) => ({id:d.id,...d.data()})); renderSuktas();
-  }, (error) => status(accountStatus,friendlyError(error),true)));
-  unsubscribers.push(onSnapshot(query(collection(db,"suktaSuggestions"),orderBy("createdAt","desc")), (snap) => {
-    suggestions = snap.docs.map((d) => ({id:d.id,...d.data()})); renderPublicSuggestions(); renderAdmin();
+  unsubscribers.push(onSnapshot(query(collection(db,"suktas"),orderBy("createdAt","desc")), (snap) => {
+    suktas = snap.docs.map((d) => ({id:d.id,...d.data()}));
+    renderSuktas(); renderPublicSuggestions(); renderAdmin();
   }, (error) => status(accountStatus,friendlyError(error),true)));
   unsubscribers.push(onSnapshot(query(collection(db,"suktaSubmissions"),orderBy("createdAt","desc")), (snap) => {
     submissions = snap.docs.map((d) => ({id:d.id,...d.data()})); renderAdmin(); renderSuktas();
@@ -208,17 +183,25 @@ $("suggestionForm").addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     const proposedName = $("suggestionName").value.trim();
-    const duplicate = [...suggestions, ...suktas].some((item) => normalizeName(item.name) === normalizeName(proposedName));
+    const duplicate = suktas.some((item) => normalizeName(item.name) === normalizeName(proposedName));
     if (duplicate) {
       status($("suggestionStatus"),"हे सूक्त आधीच सुचवलेले किंवा उपलब्ध आहे. खालील सूची तपासा.",true);
       return;
     }
-    await addDoc(collection(db,"suktaSuggestions"), {
-      name:proposedName, description:$("suggestionDescription").value.trim(),
-      reference:$("suggestionReference").value.trim(), status:"pending", submittedBy:currentUser.uid,
-      submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()
+    const suktaRef = doc(collection(db,"suktas"));
+    await runTransaction(db, async (tx) => {
+      const existing = await getDocs(query(collection(db,"suktas")));
+      if (existing.docs.some((d) => normalizeName(d.data().name) === normalizeName(proposedName))) {
+        throw new Error("हे सूक्त आधीच सुचवलेले किंवा उपलब्ध आहे. खालील सूची तपासा.");
+      }
+      tx.set(suktaRef, {
+        name:proposedName, description:$("suggestionDescription").value.trim(),
+        reference:$("suggestionReference").value.trim(), status:"available",
+        submittedBy:currentUser.uid, submittedByName:currentUser.displayName || "",
+        submittedByEmail:currentUser.email || "", createdBy:currentUser.uid, createdAt:serverTimestamp()
+      });
     });
-    event.currentTarget.reset(); status($("suggestionStatus"),"सूक्त सूचना प्रशासकाकडे तपासणीसाठी पाठवली आहे.");
+    event.currentTarget.reset(); status($("suggestionStatus"),"सूक्त योगदान सूचीमध्ये जोडले आहे. आता कोणीही त्यासाठी योगदान देऊ शकते.");
   } catch (error) { status($("suggestionStatus"),friendlyError(error),true); }
   finally { button.disabled = false; }
 });
