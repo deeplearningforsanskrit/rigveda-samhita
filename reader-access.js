@@ -3,13 +3,15 @@ import {
   getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup,
   signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./contribute/firebase-config.js";
 
 const message = document.getElementById("accessMessage");
 const identity = document.getElementById("accessIdentity");
 const signInButton = document.getElementById("accessSignIn");
 const signOutButton = document.getElementById("accessSignOut");
+const requestButton = document.getElementById("accessRequest");
+const requestStatus = document.getElementById("accessRequestStatus");
 let auth;
 
 function showMessage(text, error = false) {
@@ -70,6 +72,33 @@ if (!firebaseConfigured) {
         signInButton.disabled = false;
       }
     });
+    requestButton.addEventListener("click", async () => {
+      if (!auth?.currentUser) return;
+      requestButton.disabled = true;
+      requestStatus.textContent = "प्रवेश विनंती पाठवत आहोत…";
+      try {
+        const requestRef = doc(db, "accessRequests", auth.currentUser.uid);
+        const existing = await getDoc(requestRef);
+        if (existing.exists() && existing.data().status === "pending") {
+          requestStatus.textContent = "आपली विनंती आधीच पाठवली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.";
+        } else {
+          const payload = {
+            uid: auth.currentUser.uid,
+            email: auth.currentUser.email || "",
+            displayName: auth.currentUser.displayName || "",
+            status: "pending",
+            requestedAt: serverTimestamp()
+          };
+          await setDoc(requestRef, payload, { merge: true });
+          requestStatus.textContent = "प्रवेश विनंती पाठवली आहे. मंजुरी मिळाल्यावर याच Google खात्याने पुन्हा प्रवेश करा.";
+        }
+      } catch (error) {
+        requestStatus.textContent = friendlyError(error);
+      } finally {
+        requestButton.disabled = false;
+      }
+    });
+
     signOutButton.addEventListener("click", async () => {
       signOutButton.disabled = true;
       try {
@@ -100,10 +129,21 @@ if (!firebaseConfigured) {
       try {
         const access = await getDoc(doc(db, "readerAccess", user.uid));
         if (access.exists() && access.data().enabled === true) {
+          requestButton.hidden = true;
+          requestStatus.textContent = "";
           showMessage("प्रवेश मंजूर. संकेतस्थळ उघडत आहे…");
           await startReader();
         } else {
-          showMessage("या Google खात्यासाठी अद्याप प्रवेश मंजूर केलेला नाही. प्रशासकाशी संपर्क साधा.", true);
+          showMessage("या Google खात्यासाठी अद्याप प्रवेश मंजूर केलेला नाही. खालील बटणाद्वारे प्रवेशाची विनंती करा.", true);
+          requestButton.hidden = false;
+          const requestSnap = await getDoc(doc(db, "accessRequests", user.uid));
+          if (requestSnap.exists() && requestSnap.data().status === "pending") {
+            requestButton.hidden = true;
+            requestStatus.textContent = "आपली प्रवेश विनंती प्राप्त झाली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.";
+          } else {
+            requestButton.hidden = false;
+            requestStatus.textContent = "";
+          }
         }
       } catch (error) {
         showMessage(friendlyError(error), true);
