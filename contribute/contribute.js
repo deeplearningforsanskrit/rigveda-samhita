@@ -279,7 +279,7 @@ if (!firebaseConfigured) {
           userEmail.textContent = user.email || "";
           if (user.photoURL) { userPhoto.src = user.photoURL; userPhoto.hidden = false; }
           else userPhoto.hidden = true;
-          status(accountStatus,"या खात्यासाठी अद्याप संकेतस्थळाचा प्रवेश मंजूर नाही. आपला UID प्रशासकाला पाठवा: " + user.uid,true);
+          status(accountStatus,"या खात्यासाठी अद्याप संकेतस्थळाचा प्रवेश मंजूर नाही. खालील बटणाद्वारे प्रवेशाची विनंती करा.,true);
           signOutButton.disabled = false;
           $("adminPanel").hidden = true;
           return;
