@@ -3,8 +3,8 @@
 // When online, the authoritative version is always fetched from version.json.
 const FALLBACK_CACHE_NAME = 'rigveda-वारुणी1';
 
-// Reader datasets are not precached or stored in the public app cache.
-// They are fetched from Firebase Storage only after Firebase authorizes the user.
+// Precache only the default Devanagari dataset. Alternate scripts are fetched
+// on demand by app.js; the fetch handler below caches them after first use.
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -13,11 +13,11 @@ const ASSETS_TO_CACHE = [
   './style.css',
   './first-tour.css',
   './first-tour.js',
+  './rigveda.json',
   './app.js',
-  './reader-auth.js',
-  './reader-auth.css',
   './search-worker.js',
   './version.json',
+  './suktas.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
@@ -124,9 +124,18 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      // Legacy public JSON URLs are never cached by the service worker.
-      const isLegacyDataFile = /(?:^|\\/)(?:rigveda(?:_kannada|_telugu)?\\.json|suktas\\.json)$/.test(requestURL.pathname);
-      if (isLegacyDataFile) return fetch(event.request, { cache: "no-store" });
+      // Data files must be revalidated against the network so a manual cache
+      // clear (or a fresh load) always gets the latest published JSON.
+      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/.test(requestURL.pathname);
+      if (isDataFile) {
+        try {
+          const networkResponse = await fetch(event.request, { cache: "no-store" });
+          if (networkResponse.ok) await cache.put(event.request, networkResponse.clone());
+          return networkResponse;
+        } catch {
+          return (await cache.match(event.request)) || Response.error();
+        }
+      }
 
       // All other assets: cache-first, fall back to network
       const cached = await cache.match(event.request);
