@@ -11,64 +11,85 @@
 <body>
   <main class="page-shell">
     <a class="back-link" href="../index.html">← ऋग्वेद संहिता</a>
-
     <header class="page-header">
       <p class="eyebrow">RIGVEDA SAMHITA</p>
       <h1>सहभागी व्हा</h1>
-      <p class="subtitle">Contribute to the Rigveda Samhita project</p>
+      <p class="subtitle">सूक्ते सुचवा, उपलब्ध सूक्तांसाठी योगदान द्या आणि सादर केलेले काम पाहा.</p>
     </header>
 
     <section id="loginPanel" class="panel auth-panel" aria-labelledby="loginTitle">
       <div class="panel-icon" aria-hidden="true">ॐ</div>
       <h2 id="loginTitle">Google खात्याने प्रवेश करा</h2>
-      <p>योगदानाची कामे पाहण्यासाठी आणि एखादे सूक्त स्वीकारण्यासाठी आपल्या Google खात्याने प्रवेश करा.</p>
-      <button id="googleSignIn" class="google-button" type="button">
-        <span class="google-mark" aria-hidden="true">G</span>
-        Continue with Google
-      </button>
+      <p>सूक्ते सुचवण्यासाठी, योगदान देण्यासाठी आणि इतरांचे योगदान पाहण्यासाठी प्रवेश करा.</p>
+      <button id="googleSignIn" class="google-button" type="button"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
       <p id="authStatus" class="status" role="status" aria-live="polite">प्रवेश व्यवस्था तयार होत आहे…</p>
     </section>
 
     <section id="accountPanel" class="panel account-panel" hidden aria-labelledby="welcomeTitle">
       <div class="account-heading">
-        <div>
-          <p class="eyebrow">CONTRIBUTOR ACCOUNT</p>
-          <h2 id="welcomeTitle">स्वागत आहे</h2>
-        </div>
+        <div><p class="eyebrow">CONTRIBUTOR ACCOUNT</p><h2 id="welcomeTitle">स्वागत आहे</h2></div>
         <button id="signOut" class="text-button" type="button">Sign out</button>
       </div>
       <div class="profile">
         <img id="userPhoto" class="avatar" alt="" hidden>
-        <div>
-          <strong id="userName"></strong>
-          <span id="userEmail" class="muted"></span>
-        </div>
-      </div>
-      <div class="notice">
-        <strong>Google sign-in यशस्वी झाले.</strong>
-        <p>योगदानाची कामे, कामांचे वाटप आणि सादरीकरणे दाखवणारा फलक पुढील टप्प्यात जोडला जाईल. सध्या या पृष्ठावरून कोणतेही काम स्वीकारले जात नाही.</p>
+        <div><strong id="userName"></strong><span id="userEmail" class="muted"></span></div>
       </div>
       <p id="accountStatus" class="status" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="info-grid" aria-label="Contribution process">
-      <article class="info-card">
-        <span class="step">01</span>
-        <h3>काम निवडा</h3>
-        <p>उपलब्ध सूक्ते आणि इतर योगदानाची कामे पाहा.</p>
-      </article>
-      <article class="info-card">
-        <span class="step">02</span>
-        <h3>जबाबदारी स्वीकारा</h3>
-        <p>एका कामासाठी एकच व्यक्ती जबाबदार राहील.</p>
-      </article>
-      <article class="info-card">
-        <span class="step">03</span>
-        <h3>योगदान सादर करा</h3>
-        <p>मजकूर, स्वर, संदर्भ किंवा इतर माहिती तपासणीसाठी पाठवा.</p>
-      </article>
-    </section>
+    <div id="portal" hidden>
+      <section class="panel suggestion-panel">
+        <div class="section-heading"><div><p class="eyebrow">STAGE 1</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill">Admin verification</span></div>
+        <p class="muted-copy">उदा. मन्युसूक्त, श्रीसूक्त, मेधासूक्त. तपासणीनंतर मंजूर सूक्त योगदानासाठी उपलब्ध होईल.</p>
+        <form id="suggestionForm" class="stack">
+          <label for="suggestionName">सूक्ताचे नाव <span class="required">*</span></label>
+          <input id="suggestionName" maxlength="120" required placeholder="उदा. मन्युसूक्त">
+          <label for="suggestionDescription">वर्णन (ऐच्छिक)</label>
+          <textarea id="suggestionDescription" rows="2" maxlength="1000" placeholder="सूक्ताबद्दल थोडक्यात माहिती"></textarea>
+          <label for="suggestionReference">संदर्भ / स्रोत (ऐच्छिक)</label>
+          <input id="suggestionReference" maxlength="500" placeholder="ग्रंथ, शाखा किंवा संदर्भ">
+          <button class="primary-button" type="submit">सूक्त सुचवा</button>
+          <p id="suggestionStatus" class="status" role="status"></p>
+        </form>
+      </section>
 
+      <section class="content-section">
+        <div class="section-heading"><div><p class="eyebrow">STAGE 2</p><h2>सूक्त योगदान सूची</h2></div><button id="refreshButton" class="text-button" type="button">Refresh</button></div>
+        <p class="muted-copy">प्रत्येक सूक्ताची सद्यस्थिती येथे दिसेल. सादर केलेला मजकूर इतर योगदानकर्त्यांनाही पाहता येईल.</p>
+        <div id="suktaList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
+      </section>
+
+      <section id="adminPanel" class="panel admin-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>प्रशासक फलक</h2></div><span class="pill admin-pill">Admin</span></div>
+        <div class="admin-columns">
+          <div><h3>सूक्त सूचना</h3><div id="suggestionQueue" class="entry-list compact"></div></div>
+          <div><h3>योगदान तपासणी</h3><div id="submissionQueue" class="entry-list compact"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="submissionDialog" class="dialog">
+      <form id="submissionForm" class="stack">
+        <div class="section-heading"><div><p class="eyebrow">CONTRIBUTE</p><h2 id="submissionTitle">सूक्तासाठी योगदान</h2></div><button id="closeSubmission" class="text-button" type="button">Close</button></div>
+        <p class="muted-copy">मूळ मंत्रमजकूर आणि उपलब्ध असल्यास स्वर व संदर्भ द्या. सादर केल्यानंतर इतर योगदानकर्ते हा मजकूर पाहू शकतील.</p>
+        <input id="submissionSuktaId" type="hidden">
+        <label for="contentText">मंत्र / सूक्त मजकूर <span class="required">*</span></label>
+        <textarea id="contentText" rows="8" required maxlength="30000" placeholder="सूक्ताचा संपूर्ण मजकूर"></textarea>
+        <label for="contentSwara">स्वर / पाठभेद (ऐच्छिक)</label>
+        <textarea id="contentSwara" rows="3" maxlength="15000" placeholder="स्वरचिन्हे किंवा पाठभेद"></textarea>
+        <label for="contentReference">संदर्भ (ऐच्छिक)</label>
+        <input id="contentReference" maxlength="1000" placeholder="ग्रंथ / आवृत्ती / पृष्ठ">
+        <label for="contentNotes">टीप (ऐच्छिक)</label>
+        <textarea id="contentNotes" rows="2" maxlength="3000" placeholder="प्रशासकासाठी अतिरिक्त माहिती"></textarea>
+        <button class="primary-button" type="submit">योगदान सादर करा</button>
+        <p id="submissionStatus" class="status" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="viewDialog" class="dialog">
+      <div class="section-heading"><div><p class="eyebrow">SUBMISSION DETAILS</p><h2 id="viewTitle">सादर केलेले योगदान</h2></div><button id="closeView" class="text-button" type="button">Close</button></div>
+      <div id="viewContent" class="submission-content"></div>
+    </dialog>
     <footer>वन्दे गुरु परम्पराम्</footer>
   </main>
   <script type="module" src="./contribute.js"></script>
