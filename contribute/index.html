@@ -39,8 +39,8 @@
 
     <div id="portal" hidden>
       <section class="panel suggestion-panel">
-        <div class="section-heading"><div><p class="eyebrow">STAGE 1</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill">Admin verification</span></div>
-        <p class="muted-copy">उदा. मन्युसूक्त, श्रीसूक्त, मेधासूक्त. तपासणीनंतर मंजूर सूक्त योगदानासाठी उपलब्ध होईल.</p>
+        <div class="section-heading"><div><p class="eyebrow">सूचना</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill open-pill">थेट उपलब्ध</span></div>
+        <p class="muted-copy">उदा. मन्युसूक्त, श्रीसूक्त, मेधासूक्त. सूक्त सुचवल्यानंतर ते लगेच योगदान सूचीमध्ये उपलब्ध होईल; त्यासाठी प्रशासकाची पूर्वपरवानगी आवश्यक नाही.</p>
         <form id="suggestionForm" class="stack">
           <label for="suggestionName">सूक्ताचे नाव <span class="required">*</span></label>
           <input id="suggestionName" maxlength="120" required placeholder="उदा. मन्युसूक्त">
@@ -48,14 +48,14 @@
           <textarea id="suggestionDescription" rows="2" maxlength="1000" placeholder="सूक्ताबद्दल थोडक्यात माहिती"></textarea>
           <label for="suggestionReference">संदर्भ / स्रोत (ऐच्छिक)</label>
           <input id="suggestionReference" maxlength="500" placeholder="ग्रंथ, शाखा किंवा संदर्भ">
-          <button class="primary-button" type="submit">सूक्त सुचवा</button>
+          <button class="primary-button" type="submit">सूक्त सूचीमध्ये जोडा</button>
           <p id="suggestionStatus" class="status" role="status"></p>
         </form>
       </section>
 
       <section class="content-section">
-        <div class="section-heading"><div><p class="eyebrow">SUGGESTIONS IN REVIEW</p><h2>तपासणीसाठी सुचवलेली सूक्ते</h2></div></div>
-        <p class="muted-copy">इतरांनी आधीच सुचवलेली सूक्ते येथे दिसतील. त्यामुळे तीच सूचना पुन्हा पाठवण्याची गरज नाही.</p>
+        <div class="section-heading"><div><p class="eyebrow">SUGGESTED SUKTAS</p><h2>आधीच सुचवलेली सूक्ते</h2></div></div>
+        <p class="muted-copy">सर्वांनी सुचवलेली सूक्ते येथे दिसतील. त्यामुळे तीच सूचना पुन्हा पाठवण्याची गरज नाही. योगदान सादर झाल्यास त्याची स्थितीही येथे दिसेल.</p>
         <div id="publicSuggestionList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
       </section>
 
@@ -67,10 +67,7 @@
 
       <section id="adminPanel" class="panel admin-panel" hidden>
         <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>प्रशासक फलक</h2></div><span class="pill admin-pill">Admin</span></div>
-        <div class="admin-columns">
-          <div><h3>सूक्त सूचना</h3><div id="suggestionQueue" class="entry-list compact"></div></div>
-          <div><h3>योगदान तपासणी</h3><div id="submissionQueue" class="entry-list compact"></div></div>
-        </div>
+        <div><h3>सादर केलेल्या योगदानांची तपासणी</h3><div id="submissionQueue" class="entry-list compact"></div></div>
       </section>
     </div>
 
