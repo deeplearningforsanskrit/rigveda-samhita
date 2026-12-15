@@ -23,14 +23,15 @@ Admin membership is deliberately not self-service. Firestore Rules allow a user 
 
 - `suktaSuggestions/{autoId}`: contributor suggestions, initially `pending`; an admin approves or rejects them.
 - `suktas/{suggestionId}`: the approved Sukta work item. Its status is `available`, `submitted`, or `published`.
-- `suktaSubmissions/{autoId}`: submitted content, visible to signed-in contributors while awaiting review. The Sukta is atomically moved from `available` to `submitted`, preventing a second submission from winning the same task.
+- `suktaSubmissions/{autoId}`: submitted lists of existing mantra IDs (for example `01.003.02`), visible to signed-in contributors while awaiting review. The Sukta is atomically moved from `available` to `submitted`, preventing duplicate submissions.
+- `publishedSuktas/{suktaId}`: admin-approved Suktani collection definitions, publicly readable by the reader. Each document contains `sections` grouped by Mandala and Sukta, with mantra numbers.
 - `admins/{uid}`: manually provisioned administrator membership.
 
-A rejected content submission remains in the history with status `rejected`, and its Sukta returns to `available`. Approval publishes the admin-reviewed final text into the Sukta document's `publishedContent` field and marks the submission `approved`.
+A rejected submission remains in history and returns its Sukta to `available`. On approval, the admin can edit the mantra-ID list. The portal converts it into the reader's existing Suktani `sections` format and writes a `publishedSuktas` record. The reader merges approved records into its Suktani list; mantra text continues to come from the existing Rigveda datasets.
 
 ## 4. Publication into the reader
 
-This milestone stores the approved final text in Firestore; it does **not** automatically rewrite the static reader JSON files. After reviewing the workflow, a separate publishing/export step can map approved records to the reader's existing mantra JSON schema and create a reviewed GitHub change. Do not paste raw contributor submissions directly into the production JSON.
+The reader loads only `publishedSuktas` records with status `published` from Firestore and merges them into its existing Suktani navigation. Approved collections point to existing mantra IDs, so mantra text remains sourced from the site's current script-specific Rigveda JSON datasets. The JSON datasets are not rewritten.
 
 ## 5. Testing checklist
 
