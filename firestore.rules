@@ -40,6 +40,12 @@ service cloud.firestore {
       );
     }
 
+    match /publishedSuktas/{suktaId} {
+      // The reader is public; only approved records are publicly readable.
+      allow read: if resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
     match /suktaSubmissions/{submissionId} {
       allow read: if signedIn();
       allow create: if signedIn()
