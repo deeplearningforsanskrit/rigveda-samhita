@@ -39,7 +39,7 @@ async function getCanonicalMantraIds() {
         return response.json();
       })
       .then((data) => Object.keys(data)
-        .filter((id) => /^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(id) && !id.endsWith(".00"))
+        .filter((id) => /^\d{2}\.\d{3}\.\d{2}$/.test(id) && !id.endsWith(".00"))
         .sort());
   }
   return canonicalMantraIdsPromise;
@@ -47,13 +47,13 @@ async function getCanonicalMantraIds() {
 async function parseMantraRefs(value) {
   // Treat each non-empty line as contributor-provided content. Do not impose
   // canonical ordering, uniqueness, or ID-format validation.
-  const entries = String(value || "").split(/[\\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  const entries = String(value || "").split(/[\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
   if (!entries.length) throw new Error("किमान एक मंत्र क्रमांक किंवा मजकूर द्या.");
 
   const refs = [];
   let canonicalIds = null;
   for (const entry of entries) {
-    const range = entry.match(/^(\\d{2}\\.\\d{3}\\.\\d{2})\\s*-\\s*(\\d{2}\\.\\d{3}\\.\\d{2})$/);
+    const range = entry.match(/^(\d{2}\.\d{3}\.\d{2})\s*-\s*(\d{2}\.\d{3}\.\d{2})$/);
     if (range) {
       const [, startId, endId] = range;
       try {
@@ -83,7 +83,7 @@ function mantraRefsToSections(refs) {
     // The contribution record keeps every value exactly as supplied. Only
     // standard Rigveda IDs can be projected into the reader's structured
     // mandala/sukta sections.
-    if (!/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref)) continue;
+    if (!/^\d{2}\.\d{3}\.\d{2}$/.test(ref)) continue;
     const [mandala, sukta, mantra] = ref.split(".").map(Number);
     const key = mandala + "." + sukta;
     if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
