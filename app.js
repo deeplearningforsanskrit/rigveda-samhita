@@ -2121,21 +2121,20 @@ function renderSuktaCollectionReader(updateHistory = true) {
     root.appendChild(empty);
     return;
   }
-  let lastMetadataKey = null;
-  for (const item of entries) {
-    if (collection.showSuktaMetadata === true && !item.is_parishisht) {
-      const metadataKey = `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
-      if (metadataKey !== lastMetadataKey) {
-        const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
-        if (metadata?.text) {
-          const metadataElement = document.createElement("div");
-          metadataElement.className = "sukta-metadata";
-          metadataElement.textContent = metadata.text;
-          root.appendChild(metadataElement);
-        }
-        lastMetadataKey = metadataKey;
-      }
+  if (collection.showSuktaMetadata === true) {
+    const metadataKeys = [...new Set(entries
+      .filter(item => !item.is_parishisht)
+      .map(item => `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`))];
+    for (const metadataKey of metadataKeys) {
+      const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
+      if (!metadata?.text) continue;
+      const metadataElement = document.createElement("div");
+      metadataElement.className = "sukta-metadata";
+      metadataElement.textContent = metadata.text;
+      root.appendChild(metadataElement);
     }
+  }
+  for (const item of entries) {
     appendReadingMantra(root, item, root);
   }
 }
