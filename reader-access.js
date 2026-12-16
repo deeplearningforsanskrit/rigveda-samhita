@@ -78,11 +78,9 @@ if (!firebaseConfigured) {
       showMessage("Google खात्याशी जोडत आहोत…");
       try {
         await persistenceReady;
-        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          await signInWithPopup(auth, provider);
-        }
+        // Use the same popup flow on mobile and desktop. The redirect flow can
+        // lose Firebase's auth state on mobile browsers that restrict cross-site storage.
+        await signInWithPopup(auth, provider);
       } catch (error) {
         showMessage(friendlyError(error), true);
         signInButton.disabled = false;
