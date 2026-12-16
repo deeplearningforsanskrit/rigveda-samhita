@@ -379,15 +379,32 @@
       {
         "mandala": 10,
         "sukta": 83,
-        "mantras": [1, 2, 3, 4, 5, 6, 7]
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       {
         "mandala": 10,
         "sukta": 84,
-        "mantras": [1, 2, 3, 4, 5, 6, 7]
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       }
     ],
-    "slug": "manyusuktam"
+    "slug": "manyusuktam",
+    "showSuktaMetadata": true
   },
   {
     "id": "deve",
@@ -684,7 +701,24 @@
       {
         "mandala": 2,
         "sukta": 24,
-        "mantras": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "mandala": 2,
