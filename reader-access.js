@@ -45,6 +45,15 @@ function friendlyError(error) {
   return error?.message || "प्रवेश करताना त्रुटी आली.";
 }
 
+// Reader access is granted to explicitly approved users OR a provisioned admin.
+// Admin status is checked independently; it must not depend on readerAccess/{uid}.
+async function hasReaderAccess(db, user) {
+  const admin = await getDoc(doc(db, "admins", user.uid));
+  if (admin.exists()) return true;
+  const access = await getDoc(doc(db, "readerAccess", user.uid));
+  return access.exists() && access.data().enabled === true;
+}
+
 if (!firebaseConfigured) {
   showMessage("Firebase configuration उपलब्ध नाही. प्रवेश सुरू करता येत नाही.", true);
 } else {
@@ -65,21 +74,14 @@ if (!firebaseConfigured) {
         if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
           await signInWithRedirect(auth, provider);
         } else {
-          const credential = await signInWithPopup(auth, provider);
-          // Update the gate immediately from the successful sign-in result;
-          // do not rely solely on the asynchronous auth-state observer.
-          if (credential.user) {
-            signInButton.hidden = true;
-            signOutButton.hidden = false;
-            showIdentity(credential.user);
-            showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
-          }
+          await signInWithPopup(auth, provider);
         }
       } catch (error) {
         showMessage(friendlyError(error), true);
         signInButton.disabled = false;
       }
     });
+
     requestButton.addEventListener("click", async () => {
       if (!auth?.currentUser) return;
       requestButton.disabled = true;
@@ -90,14 +92,13 @@ if (!firebaseConfigured) {
         if (existing.exists() && existing.data().status === "pending") {
           requestStatus.textContent = "आपली विनंती आधीच पाठवली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.";
         } else {
-          const payload = {
+          await setDoc(requestRef, {
             uid: auth.currentUser.uid,
             email: auth.currentUser.email || "",
             displayName: auth.currentUser.displayName || "",
             status: "pending",
             requestedAt: serverTimestamp()
-          };
-          await setDoc(requestRef, payload, { merge: true });
+          }, { merge: true });
           requestStatus.textContent = "प्रवेश विनंती पाठवली आहे. मंजुरी मिळाल्यावर याच Google खात्याने पुन्हा प्रवेश करा.";
         }
       } catch (error) {
@@ -114,6 +115,9 @@ if (!firebaseConfigured) {
         identity.hidden = true;
         signOutButton.hidden = true;
         signInButton.hidden = false;
+        signInButton.disabled = false;
+        requestButton.hidden = true;
+        requestStatus.textContent = "";
         showMessage("प्रवेशासाठी Google खात्याने sign in करा.");
       } catch (error) {
         showMessage(friendlyError(error), true);
@@ -125,8 +129,10 @@ if (!firebaseConfigured) {
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         signInButton.hidden = false;
+        signInButton.disabled = false;
         signOutButton.hidden = true;
         identity.hidden = true;
+        requestButton.hidden = true;
         showMessage("या संकेतस्थळासाठी मंजूर Google खात्याने प्रवेश करा.");
         return;
       }
@@ -135,15 +141,13 @@ if (!firebaseConfigured) {
       showIdentity(user);
       showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
       try {
-        const access = await getDoc(doc(db, "readerAccess", user.uid));
-        if (access.exists() && access.data().enabled === true) {
+        if (await hasReaderAccess(db, user)) {
           requestButton.hidden = true;
           requestStatus.textContent = "";
           showMessage("प्रवेश मंजूर. संकेतस्थळ उघडत आहे…");
           await startReader();
         } else {
           showMessage("या Google खात्यासाठी अद्याप प्रवेश मंजूर केलेला नाही. खालील बटणाद्वारे प्रवेशाची विनंती करा.", true);
-          requestButton.hidden = false;
           const requestSnap = await getDoc(doc(db, "accessRequests", user.uid));
           if (requestSnap.exists() && requestSnap.data().status === "pending") {
             requestButton.hidden = true;
@@ -158,15 +162,7 @@ if (!firebaseConfigured) {
       }
     }, (error) => showMessage(friendlyError(error), true));
 
-    getRedirectResult(auth).then((credential) => {
-      // On mobile, Firebase returns the signed-in user here after redirect.
-      if (credential?.user) {
-        signInButton.hidden = true;
-        signOutButton.hidden = false;
-        showIdentity(credential.user);
-        showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
-      }
-    }).catch((error) => showMessage(friendlyError(error), true));
+    getRedirectResult(auth).catch((error) => showMessage(friendlyError(error), true));
   } catch (error) {
     showMessage(friendlyError(error), true);
   }
