@@ -242,6 +242,15 @@ if (!firebaseConfigured) {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app); db = getFirestore(app);
     const provider = new GoogleAuthProvider(); provider.setCustomParameters({prompt:"select_account"});
+    // Match the reader's local persistence and wait for Firebase to restore the
+    // existing Google session before deciding whether to show the sign-in panel.
+    const persistenceReady = setPersistence(auth,browserLocalPersistence).catch((error) => {
+      status(authStatus,friendlyError(error),true); throw error;
+    });
+    await persistenceReady;
+    try { await getRedirectResult(auth); }
+    catch (error) { status(authStatus,friendlyError(error),true); }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) { isAdmin = false; $("adminPanel").hidden = true; showSignedOut(); return; }
@@ -295,9 +304,6 @@ if (!firebaseConfigured) {
         status(accountStatus,friendlyError(error),true);
       }
     }, (error) => showSignedOut(friendlyError(error)));
-    const persistenceReady = setPersistence(auth,browserLocalPersistence).catch((error) => {
-      status(authStatus,friendlyError(error),true); throw error;
-    });
     signInButton.addEventListener("click",async () => {
       signInButton.disabled = true; status(authStatus,"Google खात्याशी जोडत आहोत…");
       try {
@@ -311,6 +317,5 @@ if (!firebaseConfigured) {
       try { await signOut(auth); } catch (error) { status(accountStatus,friendlyError(error),true); }
       finally { signOutButton.disabled = false; }
     });
-    getRedirectResult(auth).catch((error) => status(authStatus,friendlyError(error),true));
   } catch (error) { showSignedOut(friendlyError(error)); signInButton.disabled = true; }
 }
