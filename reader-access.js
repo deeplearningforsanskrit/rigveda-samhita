@@ -69,7 +69,10 @@ if (!firebaseConfigured) {
     provider.setCustomParameters({ prompt: "consent select_account" });
     const persistenceReady = setPersistence(auth, browserLocalPersistence);
 
-    signInButton.hidden = false;
+    // Keep the gate in a loading state until Firebase has restored the session and
+    // any pending Google redirect result has been processed.
+    signInButton.hidden = true;
+    showMessage("Google प्रवेशाची स्थिती तपासत आहोत…");
     signInButton.addEventListener("click", async () => {
       signInButton.disabled = true;
       showMessage("Google खात्याशी जोडत आहोत…");
@@ -130,7 +133,17 @@ if (!firebaseConfigured) {
       }
     });
 
-    onAuthStateChanged(auth, async (user) => {
+    async function initializeAuthFlow() {
+      // Do not subscribe to the initial auth state before persistence and redirect
+      // processing are ready; otherwise the signed-out initial state can flash/show
+      // the sign-in button while a redirect session is still being restored.
+      await persistenceReady;
+      try {
+        await getRedirectResult(auth);
+      } catch (error) {
+        showMessage(friendlyError(error), true);
+      }
+      onAuthStateChanged(auth, async (user) => {
       if (!user) {
         signInButton.hidden = false;
         signInButton.disabled = false;
@@ -164,9 +177,14 @@ if (!firebaseConfigured) {
       } catch (error) {
         showMessage(friendlyError(error), true);
       }
-    }, (error) => showMessage(friendlyError(error), true));
+      }, (error) => showMessage(friendlyError(error), true));
+    }
 
-    getRedirectResult(auth).catch((error) => showMessage(friendlyError(error), true));
+    initializeAuthFlow().catch((error) => {
+      showMessage(friendlyError(error), true);
+      signInButton.hidden = false;
+      signInButton.disabled = false;
+    });
   } catch (error) {
     showMessage(friendlyError(error), true);
   }
