@@ -16,8 +16,35 @@
   <script data-goatcounter="https://rigveda-samhita.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 
+  <style>
+    body.access-locked > :not(#accessGate) { display: none !important; }
+    #accessGate { min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 24px; background: #f4efe4; color: #29231d; font-family: system-ui, sans-serif; }
+    #accessGate[hidden] { display: none !important; }
+    /* Author styles can override the browser's default [hidden] rendering. */
+    #accessGate button[hidden],
+    #accessGate p[hidden] { display: none !important; }
+    #accessGate .access-card { width: min(100%, 440px); box-sizing: border-box; padding: 28px; border: 1px solid #d8cbb5; border-radius: 16px; background: #fffdf8; box-shadow: 0 12px 36px #33221112; }
+    #accessGate h1 { margin: 0 0 8px; font-size: 1.55rem; }
+    #accessGate p { line-height: 1.6; }
+    #accessGate button { width: 100%; border: 0; border-radius: 8px; padding: 12px 16px; margin-top: 10px; cursor: pointer; font-size: 1rem; }
+    #accessGate button:disabled { opacity: .6; cursor: wait; }
+    #accessGate .access-primary { background: #7b241c; color: white; }
+    #accessGate .access-secondary { background: #eee7dc; color: #29231d; }
+    #accessGate .access-muted { color: #665d51; font-size: .9rem; overflow-wrap: anywhere; }
+    #accessGate .access-error { color: #a11; }
+  </style>
 </head>
-<body>
+<body class="access-locked">
+  <section id="accessGate" aria-live="polite">
+    <div class="access-card">
+      <h1>ऋग्वेद संहिता</h1>
+      <p id="accessMessage">प्रवेश व्यवस्था तपासत आहोत…</p>
+      <p class="access-muted">Google खात्याने प्रवेश केल्यास, तुमचे नाव आणि ईमेल पत्ता Firebase Authentication कडे पाठवला जाईल. याचा उपयोग तुमची ओळख निश्चित करण्यासाठी केला जाईल. वाचनासाठी स्वतंत्र मंजुरीची आवश्यकता नाही. तुमचा Google पासवर्ड या संकेतस्थळाला मिळत नाही.</p>
+      <p id="accessIdentity" class="access-muted" hidden></p>
+      <button id="accessSignIn" class="access-primary" type="button" hidden>Google खात्याने प्रवेश करा</button>
+      <button id="accessSignOut" class="access-secondary" type="button" hidden>दुसऱ्या Google खात्याने प्रयत्न करा</button>
+    </div>
+  </section>
 <div class="topbar-head sticky-topbar-head">
     <button id="settingsToggle" class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="readerSettingsPanel" title="Settings">⚙</button>
   <div class="topbar-title-group">
@@ -172,6 +199,7 @@
       <span>Developed by <a href="https://abhi-glitchhg.github.io/" target="_blank" rel="noopener noreferrer"> अभिजित श्रीराम देव</a></span>
       <a href="https://deeplearningforsanskrit.github.io/" target="_blank" rel="noopener noreferrer">Project Website</a>
       <a href="sources.html">Sources</a>
+      <a href="contribute/">सहभागी व्हा</a>
     </div>
 
   <div id="filterModal" class="modal hidden">
@@ -224,8 +252,7 @@
     </div>
   </main>
 
-  <script src="app.js"></script>
-  <script src="first-tour.js"></script>
+  <script type="module" src="reader-access.js"></script>
 
 
 
