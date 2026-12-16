@@ -2147,12 +2147,20 @@ function renderSuktaCollectionReader(updateHistory = true) {
       root.appendChild(metadataElement);
     }
   }
-  let previousSuktaKey = null;
+  const shownShriForSuktas = new Set();
+  if (collection.showSuktaMetadata === true) {
+    for (const item of entries) {
+      const key = suktaKey(item);
+      if (key) shownShriForSuktas.add(key);
+    }
+  }
   for (const item of entries) {
     if (collection.showSuktaMetadata !== true) {
       const currentSuktaKey = suktaKey(item);
-      if (currentSuktaKey && currentSuktaKey !== previousSuktaKey) addShriHeading();
-      previousSuktaKey = currentSuktaKey;
+      if (currentSuktaKey && !shownShriForSuktas.has(currentSuktaKey)) {
+        addShriHeading();
+        shownShriForSuktas.add(currentSuktaKey);
+      }
     }
     appendReadingMantra(root, item, root);
   }
