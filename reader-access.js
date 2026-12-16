@@ -80,7 +80,15 @@ if (!firebaseConfigured) {
         await persistenceReady;
         // Use the same popup flow on mobile and desktop. The redirect flow can
         // lose Firebase's auth state on mobile browsers that restrict cross-site storage.
-        await signInWithPopup(auth, provider);
+        const credential = await signInWithPopup(auth, provider);
+        // Process the popup result immediately instead of waiting only for
+        // onAuthStateChanged. This also makes mobile popup failures easier to isolate.
+        if (credential?.user) {
+          await handleAuthUser(credential.user);
+        } else {
+          showMessage("Google sign-in पूर्ण झाले, पण Firebase कडून वापरकर्त्याची माहिती मिळाली नाही. पुन्हा प्रयत्न करा.", true);
+          signInButton.disabled = false;
+        }
       } catch (error) {
         showMessage(friendlyError(error), true);
         signInButton.disabled = false;
