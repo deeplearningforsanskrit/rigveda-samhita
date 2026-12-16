@@ -21,6 +21,7 @@ const ASSETS_TO_CACHE = [
   './reader-access.js',
   './contribute/firebase-config.js',
   './suktas.json',
+  './chhanda-rishi-devata.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
@@ -129,7 +130,7 @@ self.addEventListener('fetch', (event) => {
 
       // Data files must be revalidated against the network so a manual cache
       // clear (or a fresh load) always gets the latest published JSON.
-      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/.test(requestURL.pathname);
+      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/.test(requestURL.pathname);
       if (isDataFile) {
         try {
           const networkResponse = await fetch(event.request, { cache: "no-store" });
@@ -162,7 +163,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'CLEAR_DATA_CACHE') {
     event.waitUntil((async () => {
-      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/;
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/;
       for (const cacheName of await caches.keys()) {
         const cache = await caches.open(cacheName);
         for (const request of await cache.keys()) {

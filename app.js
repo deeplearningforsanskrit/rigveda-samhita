@@ -1,6 +1,7 @@
 let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
+let SUKTA_CHHANDA_METADATA = {};
 let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
@@ -2120,7 +2121,49 @@ function renderSuktaCollectionReader(updateHistory = true) {
     root.appendChild(empty);
     return;
   }
-  for (const item of entries) appendReadingMantra(root, item, root);
+  const suktaKey = item => item.is_parishisht
+    ? null
+    : `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
+  const addShriHeading = () => {
+    const shri = document.createElement("div");
+    shri.className = "sukta-shri";
+    shri.textContent = "॥ श्री ॥";
+    root.appendChild(shri);
+  };
+  if (collection.showSuktaMetadata === true) {
+    // Manyu Sukta's two metadata entries are presented together at the top.
+    // Keep the invocation above both Chhanda–Rishi–Devata entries.
+    addShriHeading();
+    const metadataKeys = [...new Set(entries
+      .filter(item => !item.is_parishisht)
+      .map(suktaKey)
+      .filter(Boolean))];
+    for (const metadataKey of metadataKeys) {
+      const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
+      if (!metadata?.text) continue;
+      const metadataElement = document.createElement("div");
+      metadataElement.className = "sukta-metadata";
+      metadataElement.textContent = metadata.text;
+      root.appendChild(metadataElement);
+    }
+  }
+  const shownShriForSuktas = new Set();
+  if (collection.showSuktaMetadata === true) {
+    for (const item of entries) {
+      const key = suktaKey(item);
+      if (key) shownShriForSuktas.add(key);
+    }
+  }
+  for (const item of entries) {
+    if (collection.showSuktaMetadata !== true) {
+      const currentSuktaKey = suktaKey(item);
+      if (currentSuktaKey && !shownShriForSuktas.has(currentSuktaKey)) {
+        addShriHeading();
+        shownShriForSuktas.add(currentSuktaKey);
+      }
+    }
+    appendReadingMantra(root, item, root);
+  }
 }
 
 async function loadSuktaCollections() {
@@ -2129,6 +2172,16 @@ async function loadSuktaCollections() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     SUKTA_COLLECTIONS = Array.isArray(data) ? [...data] : [];
+    try {
+      const metadataResponse = await fetch("./chhanda-rishi-devata.json", { cache: "no-store" });
+      if (metadataResponse.ok) {
+        const metadata = await metadataResponse.json();
+        SUKTA_CHHANDA_METADATA = metadata && typeof metadata === "object" ? metadata : {};
+      }
+    } catch (metadataError) {
+      console.warn("[Suktas] Could not load Chhanda-Rishi-Devata metadata:", metadataError);
+      SUKTA_CHHANDA_METADATA = {};
+    }
     const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
     SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
     const toggle = document.getElementById("suktasToggle");

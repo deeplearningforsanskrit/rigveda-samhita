@@ -3045,3 +3045,27 @@ body.reader-theme-sepia .parishishta-heading {
 html.serious-reading-mode #results .mantra.parishishta {
   border: 2px solid #a855f7 !important;
 }
+
+
+/* Sukta-level Chhanda, Rishi and Devata metadata (shown only by opted-in collections). */
+.sukta-metadata {
+  margin: 18px 12px 22px;
+  padding: 10px 8px 14px;
+  border-bottom: 1px solid var(--reader-control-border, currentColor);
+  color: var(--reader-text, inherit);
+  font-family: var(--sanskrit-font), serif;
+  font-size: 1rem;
+  line-height: 1.9;
+  text-align: center;
+}
+
+
+/* Simple invocation centered above each sukta in Suktani collections. */
+.sukta-shri {
+  margin: 18px 12px 12px;
+  color: var(--reader-text, inherit);
+  font-family: var(--sanskrit-font), serif;
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: center;
+}
