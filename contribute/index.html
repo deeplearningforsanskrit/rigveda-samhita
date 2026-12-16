@@ -40,8 +40,18 @@
     </section>
 
     <div id="portal" hidden>
+
+
+
+
+      <section class="content-section">
+        <div class="section-heading"><div><p class="eyebrow">योगदान</p><h2>सूक्त योगदान सूची</h2></div><button id="refreshButton" class="text-button" type="button">Refresh</button></div>
+        <p class="muted-copy">प्रत्येक सूक्ताची सद्यस्थिती येथे दिसेल. सादर केलेला मजकूर इतर योगदानकर्त्यांनाही पाहता येईल.</p>
+        <div id="suktaList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
+      </section>
+
       <section class="panel suggestion-panel">
-        <div class="section-heading"><div><p class="eyebrow">सूचना</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill open-pill">थेट उपलब्ध</span></div>
+        <div class="section-heading"><div><p class="eyebrow">नवीन सूचना</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill open-pill">थेट उपलब्ध</span></div>
         <p class="muted-copy">उदा. मन्युसूक्त, श्रीसूक्त, मेधासूक्त. सूक्त सुचवल्यानंतर ते लगेच योगदान सूचीमध्ये उपलब्ध होईल; त्यासाठी प्रशासकाची पूर्वपरवानगी आवश्यक नाही.</p>
         <form id="suggestionForm" class="stack">
           <label for="suggestionName">सूक्ताचे नाव <span class="required">*</span></label>
@@ -53,18 +63,6 @@
           <button class="primary-button" type="submit">सूक्त सूचीमध्ये जोडा</button>
           <p id="suggestionStatus" class="status" role="status"></p>
         </form>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><div><p class="eyebrow">SUGGESTED SUKTAS</p><h2>आधीच सुचवलेली सूक्ते</h2></div></div>
-        <p class="muted-copy">सर्वांनी सुचवलेली सूक्ते येथे दिसतील. त्यामुळे तीच सूचना पुन्हा पाठवण्याची गरज नाही. योगदान सादर झाल्यास त्याची स्थितीही येथे दिसेल.</p>
-        <div id="publicSuggestionList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><div><p class="eyebrow">STAGE 2</p><h2>सूक्त योगदान सूची</h2></div><button id="refreshButton" class="text-button" type="button">Refresh</button></div>
-        <p class="muted-copy">प्रत्येक सूक्ताची सद्यस्थिती येथे दिसेल. सादर केलेला मजकूर इतर योगदानकर्त्यांनाही पाहता येईल.</p>
-        <div id="suktaList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
       </section>
 
       <section id="adminPanel" class="panel admin-panel" hidden>
