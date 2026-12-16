@@ -2,14 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function hasReaderAccess() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/readerAccess/$(request.auth.uid))
-        && get(/databases/$(database)/documents/readerAccess/$(request.auth.uid)).data.enabled == true;
-    }
     function isAdmin() {
-      return hasReaderAccess() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function hasReaderAccess() {
+      return signedIn() && (
+        isAdmin()
+        || (
+          exists(/databases/$(database)/documents/readerAccess/$(request.auth.uid))
+          && get(/databases/$(database)/documents/readerAccess/$(request.auth.uid)).data.enabled == true
+        )
+      );
     }
 
     // Each user can read only their own access record. Administrators manage approvals.
@@ -45,8 +49,7 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Any authenticated contributor may add a Sukta directly to the available list.
-    // Only administrators can later publish, remove, or otherwise edit its metadata.
+    // Reader access is limited to approved users and administrators.
     match /suktas/{suktaId} {
       allow read: if hasReaderAccess();
       allow create: if hasReaderAccess()
@@ -80,7 +83,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Public reader access is limited to published Suktas.
+    // Published community Suktas are readable only by approved readers and admins.
     match /publishedSuktas/{suktaId} {
       allow read: if hasReaderAccess() && resource.data.status == 'published';
       allow create, update, delete: if isAdmin();
