@@ -30,46 +30,66 @@ function dateLabel(value) {
   return value.toDate().toLocaleDateString("mr-IN", {year:"numeric",month:"short",day:"numeric"});
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
-function parseMantraRefs(value) {
+let canonicalMantraIdsPromise;
+async function getCanonicalMantraIds() {
+  if (!canonicalMantraIdsPromise) {
+    canonicalMantraIdsPromise = fetch("../rigveda.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("मंत्रसूची लोड करता आली नाही. कृपया पुन्हा प्रयत्न करा.");
+        return response.json();
+      })
+      .then((data) => Object.keys(data)
+        .filter((id) => /^\d{2}\.\d{3}\.\d{2}$/.test(id) && !id.endsWith(".00"))
+        .sort());
+  }
+  return canonicalMantraIdsPromise;
+}
+async function parseMantraRefs(value) {
+  // Treat each non-empty line as contributor-provided content. Do not impose
+  // canonical ordering, uniqueness, or ID-format validation.
   const entries = String(value || "").split(/[\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  if (!entries.length) throw new Error("किमान एक मंत्र क्रमांक किंवा मजकूर द्या.");
+
   const refs = [];
-  const idPattern = /^\d{2}\.\d{3}\.\d{2}$/;
-  if (!entries.length) throw new Error("किमान एक मंत्र ID द्या.");
+  let canonicalIds = null;
   for (const entry of entries) {
     const range = entry.match(/^(\d{2}\.\d{3}\.\d{2})\s*-\s*(\d{2}\.\d{3}\.\d{2})$/);
     if (range) {
       const [, startId, endId] = range;
-      const [startMandala, startSukta, startMantra] = startId.split(".").map(Number);
-      const [endMandala, endSukta, endMantra] = endId.split(".").map(Number);
-      if (startMandala !== endMandala || startSukta !== endSukta || endMantra < startMantra) {
-        throw new Error("एका सलग क्रमात एकाच मंडलातील आणि सूक्तातील वाढत्या मंत्र क्रमांकांचा वापर करा.");
+      try {
+        canonicalIds ||= await getCanonicalMantraIds();
+        const startIndex = canonicalIds.indexOf(startId);
+        const endIndex = canonicalIds.indexOf(endId);
+        if (startIndex >= 0 && endIndex >= 0) {
+          const low = Math.min(startIndex, endIndex);
+          const high = Math.max(startIndex, endIndex);
+          const expanded = canonicalIds.slice(low, high + 1);
+          if (startIndex > endIndex) expanded.reverse();
+          refs.push(...expanded);
+          continue;
+        }
+      } catch (error) {
+        // If the canonical index is unavailable, retain the contributor's
+        // original range rather than rejecting their submission.
       }
-      for (let mantra = startMantra; mantra <= endMantra; mantra++) {
-        refs.push([String(startMandala).padStart(2,"0"), String(startSukta).padStart(3,"0"), String(mantra).padStart(2,"0")].join("."));
-      }
-      continue;
     }
-    const ids = entry.split(/\s+/).filter(Boolean);
-    if (ids.some((id) => !idPattern.test(id))) {
-      throw new Error("मंत्र ID 01.003.02 या स्वरूपात असावा. सलग मंत्रांसाठी 01.003.02 - 01.003.05 असे लिहा.");
-    }
-    refs.push(...ids);
+    refs.push(entry);
   }
-  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र ID एकापेक्षा जास्त वेळा दिला आहे.");
   return refs;
 }
 function mantraRefsToSections(refs) {
   const groups = new Map();
   for (const ref of refs) {
+    // The contribution record keeps every value exactly as supplied. Only
+    // standard Rigveda IDs can be projected into the reader's structured
+    // mandala/sukta sections.
+    if (!/^\d{2}\.\d{3}\.\d{2}$/.test(ref)) continue;
     const [mandala, sukta, mantra] = ref.split(".").map(Number);
     const key = mandala + "." + sukta;
     if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
     groups.get(key).mantras.push(mantra);
   }
-  return [...groups.values()].map((section) => ({
-    ...section,
-    mantras:section.mantras.sort((a,b)=>a-b)
-  }));
+  return [...groups.values()];
 }
 function makeSuktaSlug(name, id) {
   const base = String(name || "sukta").normalize("NFKC").trim()
@@ -151,10 +171,10 @@ function viewSubmission(submissionId) {
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
   if (!item) return;
-  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID किंवा सलग मंत्रांसाठी ID range):", (item.mantraRefs || []).join("\n"));
+  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत योगदानकर्त्याने दिलेला मंत्र क्रमांक किंवा मजकूर):", (item.mantraRefs || []).join("\n"));
   if (edited === null) return;
   let finalMantraRefs;
-  try { finalMantraRefs = parseMantraRefs(edited); }
+  try { finalMantraRefs = await parseMantraRefs(edited); }
   catch (error) { alert(error.message); return; }
   const sukta = suktas.find((entry) => entry.id === item.suktaId);
   if (!sukta) { alert("सूक्त सापडले नाही. पुन्हा refresh करा."); return; }
@@ -163,7 +183,7 @@ async function approveSubmission(id) {
   batch.update(doc(db,"suktaSubmissions",id), {status:"approved", finalMantraRefs, reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid});
   batch.update(doc(db,"suktas",item.suktaId), {status:"published", publishedSubmissionId:id, publishedAt:serverTimestamp()});
   batch.set(doc(db,"publishedSuktas",item.suktaId), {
-    id:item.suktaId, name:sukta.name, slug, sections:mantraRefsToSections(finalMantraRefs),
+    id:item.suktaId, name:sukta.name, slug, mantraRefs:finalMantraRefs, sections:mantraRefsToSections(finalMantraRefs),
     status:"published", submissionId:id, publishedAt:serverTimestamp()
   });
   await batch.commit();
@@ -225,7 +245,7 @@ $("submissionForm").addEventListener("submit", async (event) => {
       const snap = await tx.get(suktaRef);
       if (!snap.exists() || snap.data().status !== "available") throw new Error("या सूक्तासाठी आधीच योगदान सादर झाले आहे. सूची refresh करा.");
       const sukta = snap.data();
-      const mantraRefs = parseMantraRefs($("mantraRefs").value);
+      const mantraRefs = await parseMantraRefs($("mantraRefs").value);
       tx.set(submissionRef, {suktaId, suktaName:sukta.name, mantraRefs,
         notes:$("contentNotes").value.trim(), status:"pending", submittedBy:currentUser.uid,
         submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()});
