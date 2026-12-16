@@ -62,7 +62,11 @@ if (!firebaseConfigured) {
     auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+    // Force Google to display its OAuth consent screen, including the profile/email permissions.
+    // select_account alone only asks which account to use and may skip the consent screen.
+    provider.addScope("email");
+    provider.addScope("profile");
+    provider.setCustomParameters({ prompt: "consent select_account" });
     const persistenceReady = setPersistence(auth, browserLocalPersistence);
 
     signInButton.hidden = false;
