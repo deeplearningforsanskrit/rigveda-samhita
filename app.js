@@ -1,6 +1,7 @@
 let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
+let SUKTA_CHHANDA_METADATA = {};
 let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
@@ -2120,7 +2121,23 @@ function renderSuktaCollectionReader(updateHistory = true) {
     root.appendChild(empty);
     return;
   }
-  for (const item of entries) appendReadingMantra(root, item, root);
+  let lastMetadataKey = null;
+  for (const item of entries) {
+    if (collection.showSuktaMetadata === true && !item.is_parishisht) {
+      const metadataKey = `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
+      if (metadataKey !== lastMetadataKey) {
+        const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
+        if (metadata?.text) {
+          const metadataElement = document.createElement("div");
+          metadataElement.className = "sukta-metadata";
+          metadataElement.textContent = metadata.text;
+          root.appendChild(metadataElement);
+        }
+        lastMetadataKey = metadataKey;
+      }
+    }
+    appendReadingMantra(root, item, root);
+  }
 }
 
 async function loadSuktaCollections() {
@@ -2129,6 +2146,16 @@ async function loadSuktaCollections() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     SUKTA_COLLECTIONS = Array.isArray(data) ? [...data] : [];
+    try {
+      const metadataResponse = await fetch("./chhanda-rishi-devata.json", { cache: "no-store" });
+      if (metadataResponse.ok) {
+        const metadata = await metadataResponse.json();
+        SUKTA_CHHANDA_METADATA = metadata && typeof metadata === "object" ? metadata : {};
+      }
+    } catch (metadataError) {
+      console.warn("[Suktas] Could not load Chhanda-Rishi-Devata metadata:", metadataError);
+      SUKTA_CHHANDA_METADATA = {};
+    }
     const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
     SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
     const toggle = document.getElementById("suktasToggle");
