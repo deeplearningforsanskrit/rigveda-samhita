@@ -30,7 +30,21 @@ function dateLabel(value) {
   return value.toDate().toLocaleDateString("mr-IN", {year:"numeric",month:"short",day:"numeric"});
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
-function parseMantraRefs(value) {
+let canonicalMantraIdsPromise;
+async function getCanonicalMantraIds() {
+  if (!canonicalMantraIdsPromise) {
+    canonicalMantraIdsPromise = fetch("../rigveda.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("मंत्रसूची लोड करता आली नाही. कृपया पुन्हा प्रयत्न करा.");
+        return response.json();
+      })
+      .then((data) => Object.keys(data)
+        .filter((id) => /^\d{2}\.\d{3}\.\d{2}$/.test(id) && !id.endsWith(".00"))
+        .sort());
+  }
+  return canonicalMantraIdsPromise;
+}
+async function parseMantraRefs(value) {
   const entries = String(value || "").split(/[\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
   const refs = [];
   const idPattern = /^\d{2}\.\d{3}\.\d{2}$/;
@@ -39,14 +53,15 @@ function parseMantraRefs(value) {
     const range = entry.match(/^(\d{2}\.\d{3}\.\d{2})\s*-\s*(\d{2}\.\d{3}\.\d{2})$/);
     if (range) {
       const [, startId, endId] = range;
-      const [startMandala, startSukta, startMantra] = startId.split(".").map(Number);
-      const [endMandala, endSukta, endMantra] = endId.split(".").map(Number);
-      if (startMandala !== endMandala || startSukta !== endSukta || endMantra < startMantra) {
-        throw new Error("एका सलग क्रमात एकाच मंडलातील आणि सूक्तातील वाढत्या मंत्र क्रमांकांचा वापर करा.");
+      if (endId <= startId) {
+        throw new Error("शेवटचा मंत्र क्रमांक सुरुवातीच्या मंत्र क्रमांकापेक्षा मोठा असावा.");
       }
-      for (let mantra = startMantra; mantra <= endMantra; mantra++) {
-        refs.push([String(startMandala).padStart(2,"0"), String(startSukta).padStart(3,"0"), String(mantra).padStart(2,"0")].join("."));
+      const allIds = await getCanonicalMantraIds();
+      const expanded = allIds.filter((id) => id >= startId && id <= endId);
+      if (!expanded.includes(startId) || !expanded.includes(endId)) {
+        throw new Error("दिलेल्या range मधील सुरुवातीचा किंवा शेवटचा मंत्र ID ऋग्वेद मंत्रसूचीत सापडला नाही.");
       }
+      refs.push(...expanded);
       continue;
     }
     const ids = entry.split(/\s+/).filter(Boolean);
@@ -154,7 +169,7 @@ async function approveSubmission(id) {
   const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID किंवा सलग मंत्रांसाठी ID range):", (item.mantraRefs || []).join("\n"));
   if (edited === null) return;
   let finalMantraRefs;
-  try { finalMantraRefs = parseMantraRefs(edited); }
+  try { finalMantraRefs = await parseMantraRefs(edited); }
   catch (error) { alert(error.message); return; }
   const sukta = suktas.find((entry) => entry.id === item.suktaId);
   if (!sukta) { alert("सूक्त सापडले नाही. पुन्हा refresh करा."); return; }
@@ -225,7 +240,7 @@ $("submissionForm").addEventListener("submit", async (event) => {
       const snap = await tx.get(suktaRef);
       if (!snap.exists() || snap.data().status !== "available") throw new Error("या सूक्तासाठी आधीच योगदान सादर झाले आहे. सूची refresh करा.");
       const sukta = snap.data();
-      const mantraRefs = parseMantraRefs($("mantraRefs").value);
+      const mantraRefs = await parseMantraRefs($("mantraRefs").value);
       tx.set(submissionRef, {suktaId, suktaName:sukta.name, mantraRefs,
         notes:$("contentNotes").value.trim(), status:"pending", submittedBy:currentUser.uid,
         submittedByName:currentUser.displayName || "", submittedByEmail:currentUser.email || "", createdAt:serverTimestamp()});
