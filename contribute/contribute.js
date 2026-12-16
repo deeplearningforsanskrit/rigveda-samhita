@@ -31,12 +31,12 @@ function dateLabel(value) {
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
 function parseMantraRefs(value) {
-  const entries = String(value || "").split(/[\\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  const entries = String(value || "").split(/[\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
   const refs = [];
-  const idPattern = /^\\d{2}\\.\\d{3}\\.\\d{2}$/;
+  const idPattern = /^\d{2}\.\d{3}\.\d{2}$/;
   if (!entries.length) throw new Error("किमान एक मंत्र ID द्या.");
   for (const entry of entries) {
-    const range = entry.match(/^(\\d{2}\\.\\d{3}\\.\\d{2})\\s*-\\s*(\\d{2}\\.\\d{3}\\.\\d{2})$/);
+    const range = entry.match(/^(\d{2}\.\d{3}\.\d{2})\s*-\s*(\d{2}\.\d{3}\.\d{2})$/);
     if (range) {
       const [, startId, endId] = range;
       const [startMandala, startSukta, startMantra] = startId.split(".").map(Number);
@@ -49,7 +49,7 @@ function parseMantraRefs(value) {
       }
       continue;
     }
-    const ids = entry.split(/\\s+/).filter(Boolean);
+    const ids = entry.split(/\s+/).filter(Boolean);
     if (ids.some((id) => !idPattern.test(id))) {
       throw new Error("मंत्र ID 01.003.02 या स्वरूपात असावा. सलग मंत्रांसाठी 01.003.02 - 01.003.05 असे लिहा.");
     }
