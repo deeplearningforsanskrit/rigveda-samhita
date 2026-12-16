@@ -45,13 +45,10 @@ function friendlyError(error) {
   return error?.message || "प्रवेश करताना त्रुटी आली.";
 }
 
-// Reader access is granted to explicitly approved users OR a provisioned admin.
-// Admin status is checked independently; it must not depend on readerAccess/{uid}.
-async function hasReaderAccess(db, user) {
-  const admin = await getDoc(doc(db, "admins", user.uid));
-  if (admin.exists()) return true;
-  const access = await getDoc(doc(db, "readerAccess", user.uid));
-  return access.exists() && access.data().enabled === true;
+// Every Google-authenticated account is allowed to use the reader.
+// Authentication is still mandatory; individual readerAccess approval is no longer required.
+async function hasReaderAccess(_db, _user) {
+  return true;
 }
 
 if (!firebaseConfigured) {
