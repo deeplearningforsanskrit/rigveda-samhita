@@ -39,52 +39,57 @@ async function getCanonicalMantraIds() {
         return response.json();
       })
       .then((data) => Object.keys(data)
-        .filter((id) => /^\d{2}\.\d{3}\.\d{2}$/.test(id) && !id.endsWith(".00"))
+        .filter((id) => /^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(id) && !id.endsWith(".00"))
         .sort());
   }
   return canonicalMantraIdsPromise;
 }
 async function parseMantraRefs(value) {
-  const entries = String(value || "").split(/[\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  // Treat each non-empty line as contributor-provided content. Do not impose
+  // canonical ordering, uniqueness, or ID-format validation.
+  const entries = String(value || "").split(/[\\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  if (!entries.length) throw new Error("किमान एक मंत्र क्रमांक किंवा मजकूर द्या.");
+
   const refs = [];
-  const idPattern = /^\d{2}\.\d{3}\.\d{2}$/;
-  if (!entries.length) throw new Error("किमान एक मंत्र ID द्या.");
+  let canonicalIds = null;
   for (const entry of entries) {
-    const range = entry.match(/^(\d{2}\.\d{3}\.\d{2})\s*-\s*(\d{2}\.\d{3}\.\d{2})$/);
+    const range = entry.match(/^(\\d{2}\\.\\d{3}\\.\\d{2})\\s*-\\s*(\\d{2}\\.\\d{3}\\.\\d{2})$/);
     if (range) {
       const [, startId, endId] = range;
-      if (endId <= startId) {
-        throw new Error("शेवटचा मंत्र क्रमांक सुरुवातीच्या मंत्र क्रमांकापेक्षा मोठा असावा.");
+      try {
+        canonicalIds ||= await getCanonicalMantraIds();
+        const startIndex = canonicalIds.indexOf(startId);
+        const endIndex = canonicalIds.indexOf(endId);
+        if (startIndex >= 0 && endIndex >= 0) {
+          const low = Math.min(startIndex, endIndex);
+          const high = Math.max(startIndex, endIndex);
+          const expanded = canonicalIds.slice(low, high + 1);
+          if (startIndex > endIndex) expanded.reverse();
+          refs.push(...expanded);
+          continue;
+        }
+      } catch (error) {
+        // If the canonical index is unavailable, retain the contributor's
+        // original range rather than rejecting their submission.
       }
-      const allIds = await getCanonicalMantraIds();
-      const expanded = allIds.filter((id) => id >= startId && id <= endId);
-      if (!expanded.includes(startId) || !expanded.includes(endId)) {
-        throw new Error("दिलेल्या range मधील सुरुवातीचा किंवा शेवटचा मंत्र ID ऋग्वेद मंत्रसूचीत सापडला नाही.");
-      }
-      refs.push(...expanded);
-      continue;
     }
-    const ids = entry.split(/\s+/).filter(Boolean);
-    if (ids.some((id) => !idPattern.test(id))) {
-      throw new Error("मंत्र ID 01.003.02 या स्वरूपात असावा. सलग मंत्रांसाठी 01.003.02 - 01.003.05 असे लिहा.");
-    }
-    refs.push(...ids);
+    refs.push(entry);
   }
-  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र ID एकापेक्षा जास्त वेळा दिला आहे.");
   return refs;
 }
 function mantraRefsToSections(refs) {
   const groups = new Map();
   for (const ref of refs) {
+    // The contribution record keeps every value exactly as supplied. Only
+    // standard Rigveda IDs can be projected into the reader's structured
+    // mandala/sukta sections.
+    if (!/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(ref)) continue;
     const [mandala, sukta, mantra] = ref.split(".").map(Number);
     const key = mandala + "." + sukta;
     if (!groups.has(key)) groups.set(key, {mandala, sukta, mantras:[]});
     groups.get(key).mantras.push(mantra);
   }
-  return [...groups.values()].map((section) => ({
-    ...section,
-    mantras:section.mantras.sort((a,b)=>a-b)
-  }));
+  return [...groups.values()];
 }
 function makeSuktaSlug(name, id) {
   const base = String(name || "sukta").normalize("NFKC").trim()
@@ -166,7 +171,7 @@ function viewSubmission(submissionId) {
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
   if (!item) return;
-  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID किंवा सलग मंत्रांसाठी ID range):", (item.mantraRefs || []).join("\n"));
+  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत योगदानकर्त्याने दिलेला मंत्र क्रमांक किंवा मजकूर):", (item.mantraRefs || []).join("\n"));
   if (edited === null) return;
   let finalMantraRefs;
   try { finalMantraRefs = await parseMantraRefs(edited); }
