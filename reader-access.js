@@ -133,17 +133,9 @@ if (!firebaseConfigured) {
       }
     });
 
-    async function initializeAuthFlow() {
-      // Do not subscribe to the initial auth state before persistence and redirect
-      // processing are ready; otherwise the signed-out initial state can flash/show
-      // the sign-in button while a redirect session is still being restored.
-      await persistenceReady;
-      try {
-        await getRedirectResult(auth);
-      } catch (error) {
-        showMessage(friendlyError(error), true);
-      }
-      onAuthStateChanged(auth, async (user) => {
+    let readerStarted = false;
+
+    async function handleAuthUser(user) {
       if (!user) {
         signInButton.hidden = false;
         signInButton.disabled = false;
@@ -153,6 +145,7 @@ if (!firebaseConfigured) {
         showMessage("या संकेतस्थळासाठी मंजूर Google खात्याने प्रवेश करा.");
         return;
       }
+
       signInButton.hidden = true;
       signOutButton.hidden = false;
       showIdentity(user);
@@ -162,7 +155,10 @@ if (!firebaseConfigured) {
           requestButton.hidden = true;
           requestStatus.textContent = "";
           showMessage("प्रवेश मंजूर. संकेतस्थळ उघडत आहे…");
-          await startReader();
+          if (!readerStarted) {
+            readerStarted = true;
+            await startReader();
+          }
         } else {
           showMessage("या Google खात्यासाठी अद्याप प्रवेश मंजूर केलेला नाही. खालील बटणाद्वारे प्रवेशाची विनंती करा.", true);
           const requestSnap = await getDoc(doc(db, "accessRequests", user.uid));
@@ -177,9 +173,26 @@ if (!firebaseConfigured) {
       } catch (error) {
         showMessage(friendlyError(error), true);
       }
-      }, (error) => showMessage(friendlyError(error), true));
     }
 
+    async function initializeAuthFlow() {
+      // Restore persistence before processing the redirect. On mobile, Firebase
+      // may return the signed-in user in getRedirectResult before the observer
+      // delivers its first state change, so handle that result explicitly.
+      await persistenceReady;
+      try {
+        const redirectResult = await getRedirectResult(auth);
+        if (redirectResult?.user) {
+          await handleAuthUser(redirectResult.user);
+        }
+      } catch (error) {
+        showMessage(friendlyError(error), true);
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        handleAuthUser(user);
+      }, (error) => showMessage(friendlyError(error), true));
+    }
     initializeAuthFlow().catch((error) => {
       showMessage(friendlyError(error), true);
       signInButton.hidden = false;
