@@ -183,7 +183,7 @@ async function approveSubmission(id) {
   batch.update(doc(db,"suktaSubmissions",id), {status:"approved", finalMantraRefs, reviewedAt:serverTimestamp(), reviewedBy:currentUser.uid});
   batch.update(doc(db,"suktas",item.suktaId), {status:"published", publishedSubmissionId:id, publishedAt:serverTimestamp()});
   batch.set(doc(db,"publishedSuktas",item.suktaId), {
-    id:item.suktaId, name:sukta.name, slug, sections:mantraRefsToSections(finalMantraRefs),
+    id:item.suktaId, name:sukta.name, slug, mantraRefs:finalMantraRefs, sections:mantraRefsToSections(finalMantraRefs),
     status:"published", submissionId:id, publishedAt:serverTimestamp()
   });
   await batch.commit();
