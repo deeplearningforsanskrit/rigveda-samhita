@@ -1,29 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
-    function hasReaderAccess() {
-      return signedIn() && (
-        isAdmin()
-        || (
-          exists(/databases/$(database)/documents/readerAccess/$(request.auth.uid))
-          && get(/databases/$(database)/documents/readerAccess/$(request.auth.uid)).data.enabled == true
-        )
-      );
-    }
 
-    // Each user can read only their own access record. Administrators manage approvals.
+    // Legacy access records are retained for administration, but are no
+    // longer required for reading or contributing.
     match /readerAccess/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow list, create, update, delete: if isAdmin();
     }
 
-    // Users can submit and read their own access request; only admins can review requests.
+    // Keep legacy access requests readable/manageable by their owner/admin.
     match /accessRequests/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
       allow list: if isAdmin();
@@ -43,49 +37,75 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Admin membership is provisioned manually in the Firebase console.
+    // Admin membership is provisioned manually in the Firebase Console.
     match /admins/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
       allow list, create, update, delete: if false;
     }
 
-    // Reader access is limited to approved users and administrators.
+    // Every authenticated Google/Firebase user can read and suggest Suktas.
     match /suktas/{suktaId} {
-      allow read: if hasReaderAccess();
-      allow create: if hasReaderAccess()
+      allow read: if signedIn();
+
+      allow create: if signedIn()
         && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.status == 'available'
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 120;
-      allow delete: if isAdmin();
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.keys().hasOnly([
+          'name', 'description', 'reference', 'status',
+          'submittedBy', 'submittedByName', 'submittedByEmail',
+          'createdBy', 'createdAt'
+        ]);
+
+      // Any signed-in contributor may claim an available Sukta by submitting
+      // a matching submission in the same transaction. Only admins can
+      // perform review/publication changes.
       allow update: if isAdmin() || (
-        hasReaderAccess()
+        signedIn()
         && resource.data.status == 'available'
         && request.resource.data.status == 'submitted'
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.submissionId is string
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'submissionId', 'submittedBy', 'submittedAt'])
-        && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.suktaId == suktaId
-        && getAfter(/databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)).data.submittedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'submissionId', 'submittedBy', 'submittedAt'])
+        && getAfter(
+          /databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)
+        ).data.suktaId == suktaId
+        && getAfter(
+          /databases/$(database)/documents/suktaSubmissions/$(request.resource.data.submissionId)
+        ).data.submittedBy == request.auth.uid
       );
+
+      allow delete: if isAdmin();
     }
 
+    // All signed-in users can see contribution history and submit references.
+    // Only admins can edit, approve, reject, or delete submissions.
     match /suktaSubmissions/{submissionId} {
-      allow read: if hasReaderAccess();
-      allow create: if hasReaderAccess()
+      allow read: if signedIn();
+
+      allow create: if signedIn()
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.suktaId is string
         && request.resource.data.mantraRefs is list
         && request.resource.data.mantraRefs.size() > 0
-        && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.status == 'submitted'
-        && getAfter(/databases/$(database)/documents/suktas/$(request.resource.data.suktaId)).data.submissionId == submissionId;
+        && getAfter(
+          /databases/$(database)/documents/suktas/$(request.resource.data.suktaId)
+        ).data.status == 'submitted'
+        && getAfter(
+          /databases/$(database)/documents/suktas/$(request.resource.data.suktaId)
+        ).data.submissionId == submissionId;
+
       allow update, delete: if isAdmin();
     }
 
-    // Published community Suktas are readable only by approved readers and admins.
+    // Published Suktas are visible to every signed-in reader.
     match /publishedSuktas/{suktaId} {
-      allow read: if hasReaderAccess() && resource.data.status == 'published';
+      allow read: if signedIn() && resource.data.status == 'published';
       allow create, update, delete: if isAdmin();
     }
   }
