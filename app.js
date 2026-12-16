@@ -2121,10 +2121,23 @@ function renderSuktaCollectionReader(updateHistory = true) {
     root.appendChild(empty);
     return;
   }
+  const suktaKey = item => item.is_parishisht
+    ? null
+    : `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
+  const addShriHeading = () => {
+    const shri = document.createElement("div");
+    shri.className = "sukta-shri";
+    shri.textContent = "॥ श्री ॥";
+    root.appendChild(shri);
+  };
   if (collection.showSuktaMetadata === true) {
+    // Manyu Sukta's two metadata entries are presented together at the top.
+    // Keep the invocation above both Chhanda–Rishi–Devata entries.
+    addShriHeading();
     const metadataKeys = [...new Set(entries
       .filter(item => !item.is_parishisht)
-      .map(item => `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`))];
+      .map(suktaKey)
+      .filter(Boolean))];
     for (const metadataKey of metadataKeys) {
       const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
       if (!metadata?.text) continue;
@@ -2134,7 +2147,13 @@ function renderSuktaCollectionReader(updateHistory = true) {
       root.appendChild(metadataElement);
     }
   }
+  let previousSuktaKey = null;
   for (const item of entries) {
+    if (collection.showSuktaMetadata !== true) {
+      const currentSuktaKey = suktaKey(item);
+      if (currentSuktaKey && currentSuktaKey !== previousSuktaKey) addShriHeading();
+      previousSuktaKey = currentSuktaKey;
+    }
     appendReadingMantra(root, item, root);
   }
 }
