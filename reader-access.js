@@ -3,15 +3,13 @@ import {
   getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup,
   signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 import { firebaseConfig, firebaseConfigured } from "./contribute/firebase-config.js";
 
 const message = document.getElementById("accessMessage");
 const identity = document.getElementById("accessIdentity");
 const signInButton = document.getElementById("accessSignIn");
 const signOutButton = document.getElementById("accessSignOut");
-const requestButton = document.getElementById("accessRequest");
-const requestStatus = document.getElementById("accessRequestStatus");
 let auth;
 
 function showMessage(text, error = false) {
@@ -40,14 +38,13 @@ async function startReader() {
 }
 function friendlyError(error) {
   if (error?.code?.includes("unauthorized-domain")) return "हा domain Firebase Authentication मध्ये अधिकृत नाही. Firebase Console मधील Authorized domains तपासा.";
-  if (error?.code?.includes("permission-denied")) return "प्रवेश तपासता आला नाही. Firestore Security Rules लागू आहेत का ते तपासा.";
   if (error?.code?.includes("popup-blocked")) return "Browser ने Google sign-in popup रोखला. पुन्हा प्रयत्न करा.";
   return error?.message || "प्रवेश करताना त्रुटी आली.";
 }
 
 // Every Google-authenticated account is allowed to use the reader.
 // Authentication is still mandatory; individual readerAccess approval is no longer required.
-async function hasReaderAccess(_db, _user) {
+function hasReaderAccess() {
   return true;
 }
 
@@ -57,7 +54,6 @@ if (!firebaseConfigured) {
   try {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
-    const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     // Force Google to display its OAuth consent screen, including the profile/email permissions.
     // select_account alone only asks which account to use and may skip the consent screen.
@@ -92,32 +88,6 @@ if (!firebaseConfigured) {
       }
     });
 
-    requestButton.addEventListener("click", async () => {
-      if (!auth?.currentUser) return;
-      requestButton.disabled = true;
-      requestStatus.textContent = "प्रवेश विनंती पाठवत आहोत…";
-      try {
-        const requestRef = doc(db, "accessRequests", auth.currentUser.uid);
-        const existing = await getDoc(requestRef);
-        if (existing.exists() && existing.data().status === "pending") {
-          requestStatus.textContent = "आपली विनंती आधीच पाठवली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.";
-        } else {
-          await setDoc(requestRef, {
-            uid: auth.currentUser.uid,
-            email: auth.currentUser.email || "",
-            displayName: auth.currentUser.displayName || "",
-            status: "pending",
-            requestedAt: serverTimestamp()
-          }, { merge: true });
-          requestStatus.textContent = "प्रवेश विनंती पाठवली आहे. मंजुरी मिळाल्यावर याच Google खात्याने पुन्हा प्रवेश करा.";
-        }
-      } catch (error) {
-        requestStatus.textContent = friendlyError(error);
-      } finally {
-        requestButton.disabled = false;
-      }
-    });
-
     signOutButton.addEventListener("click", async () => {
       signOutButton.disabled = true;
       try {
@@ -126,8 +96,6 @@ if (!firebaseConfigured) {
         signOutButton.hidden = true;
         signInButton.hidden = false;
         signInButton.disabled = false;
-        requestButton.hidden = true;
-        requestStatus.textContent = "";
         showMessage("प्रवेशासाठी Google खात्याने sign in करा.");
       } catch (error) {
         showMessage(friendlyError(error), true);
@@ -144,33 +112,20 @@ if (!firebaseConfigured) {
         signInButton.disabled = false;
         signOutButton.hidden = true;
         identity.hidden = true;
-        requestButton.hidden = true;
-        showMessage("या संकेतस्थळासाठी मंजूर Google खात्याने प्रवेश करा.");
+        showMessage("संकेतस्थळ वापरण्यासाठी Google खात्याने प्रवेश करा.");
         return;
       }
 
       signInButton.hidden = true;
       signOutButton.hidden = false;
       showIdentity(user);
-      showMessage("आपल्या खात्याची प्रवेश परवानगी तपासत आहोत…");
+      showMessage("Google प्रवेश निश्चित झाला. संकेतस्थळ उघडत आहे…");
       try {
-        if (await hasReaderAccess(db, user)) {
-          requestButton.hidden = true;
-          requestStatus.textContent = "";
+        if (hasReaderAccess()) {
           showMessage("प्रवेश मंजूर. संकेतस्थळ उघडत आहे…");
           if (!readerStarted) {
             readerStarted = true;
             await startReader();
-          }
-        } else {
-          showMessage("या Google खात्यासाठी अद्याप प्रवेश मंजूर केलेला नाही. खालील बटणाद्वारे प्रवेशाची विनंती करा.", true);
-          const requestSnap = await getDoc(doc(db, "accessRequests", user.uid));
-          if (requestSnap.exists() && requestSnap.data().status === "pending") {
-            requestButton.hidden = true;
-            requestStatus.textContent = "आपली प्रवेश विनंती प्राप्त झाली आहे. प्रशासकाच्या मंजुरीची प्रतीक्षा करा.";
-          } else {
-            requestButton.hidden = false;
-            requestStatus.textContent = "";
           }
         }
       } catch (error) {
