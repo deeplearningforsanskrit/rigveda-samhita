@@ -80,20 +80,6 @@ function showSignedIn(user) {
   else userPhoto.hidden = true;
   status(accountStatus, "आपण Google खात्याने प्रवेश केला आहे.");
 }
-function renderPublicSuggestions() {
-  const list = $("publicSuggestionList");
-  const entries = suktas;
-  if (!entries.length) { list.innerHTML = '<p class="empty-state">अद्याप कोणतेही सूक्त सुचवलेले नाही.</p>'; return; }
-  list.innerHTML = entries.map((item) => {
-    const label = item.status === "submitted" ? "योगदान सादर · तपासणी सुरू" :
-      item.status === "published" ? "प्रकाशित" : "योगदानासाठी उपलब्ध";
-    const pill = item.status === "submitted" ? "pending-pill" :
-      item.status === "published" ? "published-pill" : "open-pill";
-    return '<article class="entry-card"><div class="entry-main"><h3>' + escapeHtml(item.name) + '</h3>' +
-      (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') +
-      '<span class="meta"><span class="pill ' + pill + '">' + label + '</span> · ' + dateLabel(item.createdAt) + '</span></div></article>';
-  }).join("");
-}
 function renderSuktas() {
   const list = $("suktaList");
   if (!suktas.length) { list.innerHTML = '<p class="empty-state">सध्या कोणतेही सूक्त उपलब्ध नाही.</p>'; return; }
@@ -175,7 +161,7 @@ function subscribeData() {
   stopListeners();
   unsubscribers.push(onSnapshot(query(collection(db,"suktas"),orderBy("createdAt","desc")), (snap) => {
     suktas = snap.docs.map((d) => ({id:d.id,...d.data()}));
-    renderSuktas(); renderPublicSuggestions(); renderAdmin();
+    renderSuktas(); renderAdmin();
   }, (error) => status(accountStatus,friendlyError(error),true)));
   unsubscribers.push(onSnapshot(query(collection(db,"suktaSubmissions"),orderBy("createdAt","desc")), (snap) => {
     submissions = snap.docs.map((d) => ({id:d.id,...d.data()})); renderAdmin(); renderSuktas();
