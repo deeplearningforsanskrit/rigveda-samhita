@@ -3058,3 +3058,14 @@ html.serious-reading-mode #results .mantra.parishishta {
   line-height: 1.9;
   text-align: center;
 }
+
+
+/* Simple invocation centered above each sukta in Suktani collections. */
+.sukta-shri {
+  margin: 18px 12px 12px;
+  color: var(--reader-text, inherit);
+  font-family: var(--sanskrit-font), serif;
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: center;
+}
