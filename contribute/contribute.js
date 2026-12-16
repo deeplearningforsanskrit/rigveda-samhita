@@ -31,12 +31,31 @@ function dateLabel(value) {
 }
 function normalizeName(value) { return String(value || "").trim().replace(/\s+/g, "").toLocaleLowerCase(); }
 function parseMantraRefs(value) {
-  const refs = String(value || "").split(/[\s,;]+/).map((ref) => ref.trim()).filter(Boolean);
-  if (!refs.length) throw new Error("किमान एक मंत्र क्रमांक द्या.");
-  if (refs.some((ref) => !/^\d{2}\.\d{3}\.\d{2}$/.test(ref))) {
-    throw new Error("मंत्र क्रमांक 01.003.02 या स्वरूपात असावा.");
+  const entries = String(value || "").split(/[\\n,;]+/).map((entry) => entry.trim()).filter(Boolean);
+  const refs = [];
+  const idPattern = /^\\d{2}\\.\\d{3}\\.\\d{2}$/;
+  if (!entries.length) throw new Error("किमान एक मंत्र ID द्या.");
+  for (const entry of entries) {
+    const range = entry.match(/^(\\d{2}\\.\\d{3}\\.\\d{2})\\s*-\\s*(\\d{2}\\.\\d{3}\\.\\d{2})$/);
+    if (range) {
+      const [, startId, endId] = range;
+      const [startMandala, startSukta, startMantra] = startId.split(".").map(Number);
+      const [endMandala, endSukta, endMantra] = endId.split(".").map(Number);
+      if (startMandala !== endMandala || startSukta !== endSukta || endMantra < startMantra) {
+        throw new Error("एका सलग क्रमात एकाच मंडलातील आणि सूक्तातील वाढत्या मंत्र क्रमांकांचा वापर करा.");
+      }
+      for (let mantra = startMantra; mantra <= endMantra; mantra++) {
+        refs.push([String(startMandala).padStart(2,"0"), String(startSukta).padStart(3,"0"), String(mantra).padStart(2,"0")].join("."));
+      }
+      continue;
+    }
+    const ids = entry.split(/\\s+/).filter(Boolean);
+    if (ids.some((id) => !idPattern.test(id))) {
+      throw new Error("मंत्र ID 01.003.02 या स्वरूपात असावा. सलग मंत्रांसाठी 01.003.02 - 01.003.05 असे लिहा.");
+    }
+    refs.push(...ids);
   }
-  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र क्रमांक एकापेक्षा जास्त वेळा दिला आहे.");
+  if (new Set(refs).size !== refs.length) throw new Error("एकच मंत्र ID एकापेक्षा जास्त वेळा दिला आहे.");
   return refs;
 }
 function mantraRefsToSections(refs) {
@@ -132,7 +151,7 @@ function viewSubmission(submissionId) {
 async function approveSubmission(id) {
   const item = submissions.find((entry) => entry.id === id);
   if (!item) return;
-  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID):", (item.mantraRefs || []).join("\n"));
+  const edited = window.prompt("प्रकाशित करावयाची अंतिम मंत्रसूची तपासा / आवश्यक बदल करा (प्रत्येक ओळीत एक ID किंवा सलग मंत्रांसाठी ID range):", (item.mantraRefs || []).join("\n"));
   if (edited === null) return;
   let finalMantraRefs;
   try { finalMantraRefs = parseMantraRefs(edited); }
