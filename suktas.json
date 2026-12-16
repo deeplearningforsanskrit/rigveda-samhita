@@ -373,6 +373,23 @@
     "slug": "purushasukta"
   },
   {
+    "id": "manyu-sukta",
+    "name": "मन्यु सूक्त",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 83,
+        "mantras": [1, 2, 3, 4, 5, 6, 7]
+      },
+      {
+        "mandala": 10,
+        "sukta": 84,
+        "mantras": [1, 2, 3, 4, 5, 6, 7]
+      }
+    ],
+    "slug": "manyusuktam"
+  },
+  {
     "id": "deve",
     "name": "देवे",
     "sections": [
