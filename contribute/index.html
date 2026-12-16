@@ -74,13 +74,13 @@
     <dialog id="submissionDialog" class="dialog">
       <form id="submissionForm" class="stack">
         <div class="section-heading"><div><p class="eyebrow">CONTRIBUTE</p><h2 id="submissionTitle">सूक्तासाठी योगदान</h2></div><button id="closeSubmission" class="text-button" type="button">Close</button></div>
-        <p class="muted-copy">मूळ मंत्रमजकूर आणि उपलब्ध असल्यास स्वर व संदर्भ द्या. सादर केल्यानंतर इतर योगदानकर्ते हा मजकूर पाहू शकतील.</p>
+        <p class="muted-copy">ऋग्वेद संकेतस्थळावर उपलब्ध असलेल्या मंत्रांसाठी त्यांचे ID द्या. एखादा मंत्र संकेतस्थळावर सापडत नसल्यास, त्याचा मूळ मंत्रमजकूर आणि उपलब्ध असल्यास स्वर व संदर्भ खालील प्रतिसादात द्या. सादर केलेली माहिती इतर योगदानकर्त्यांनाही पाहता येईल.</p>
         <input id="submissionSuktaId" type="hidden">
-        <label for="mantraRefs">या सूक्तात समाविष्ट करावयाचे मंत्र क्रमांक <span class="required">*</span></label>
-        <textarea id="mantraRefs" rows="8" required maxlength="12000" placeholder="प्रत्येक ओळीत एक मंत्र क्रमांक लिहा.\nउदा.\n01.003.02\n01.003.03"></textarea>
-        <p class="muted-copy">ऋग्वेद संकेतस्थळावर आधीपासून असलेले अद्वितीय मंत्र क्रमांक वापरा. प्रत्येक ओळीत एक क्रमांक द्या.</p>
-        <label for="contentNotes">टीप / संदर्भ (ऐच्छिक)</label>
-        <textarea id="contentNotes" rows="2" maxlength="3000" placeholder="प्रशासकासाठी अतिरिक्त माहिती"></textarea>
+        <label for="mantraRefs">या सूक्तात समाविष्ट करावयाच्या मंत्रांचे ID <span class="required">*</span></label>
+        <textarea id="mantraRefs" rows="8" required maxlength="12000" placeholder="प्रत्येक ओळीत एक ID लिहा.\nउदा.\n01.003.02\n01.003.03\nकिंवा\n01.003.02 - 01.003.05"></textarea>
+        <p class="muted-copy">प्रत्येक मंत्रासाठी ऋग्वेद संकेतस्थळावर दिलेले ID वापरा. सलग मंत्रांचे ID एकत्र लिहू शकता. उदाहरणार्थ, 01.003.02 - 01.003.05 असे लिहिल्यास 01.003.02, 01.003.03, 01.003.04 आणि 01.003.05 हे चारही मंत्र समाविष्ट मानले जातील.</p>
+        <label for="contentNotes">संकेतस्थळावर न सापडलेल्या मंत्रांचा मूळ मजकूर, स्वर किंवा संदर्भ (ऐच्छिक)</label>
+        <textarea id="contentNotes" rows="4" maxlength="12000" placeholder="संकेतस्थळावर न सापडलेल्या मंत्रांचा मूळ मजकूर येथे द्या. उपलब्ध असल्यास स्वर व संदर्भही जोडा."></textarea>
         <button class="primary-button" type="submit">योगदान सादर करा</button>
         <p id="submissionStatus" class="status" role="status"></p>
       </form>
