@@ -2130,10 +2130,13 @@ function renderSuktaCollectionReader(updateHistory = true) {
     shri.textContent = "॥ श्री ॥";
     root.appendChild(shri);
   };
+  // A Suktani collection can contain mantras from several distinct
+  // Rigveda Suktas. The invocation belongs to the collection, so render it
+  // once here rather than repeating it at each underlying Sukta boundary.
+  addShriHeading();
   if (collection.showSuktaMetadata === true) {
-    // Manyu Sukta's two metadata entries are presented together at the top.
-    // Keep the invocation above both Chhanda–Rishi–Devata entries.
-    addShriHeading();
+    // Manyu Sukta's metadata entries are presented together below the
+    // collection invocation.
     const metadataKeys = [...new Set(entries
       .filter(item => !item.is_parishisht)
       .map(suktaKey)
@@ -2147,21 +2150,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
       root.appendChild(metadataElement);
     }
   }
-  const shownShriForSuktas = new Set();
-  if (collection.showSuktaMetadata === true) {
-    for (const item of entries) {
-      const key = suktaKey(item);
-      if (key) shownShriForSuktas.add(key);
-    }
-  }
   for (const item of entries) {
-    if (collection.showSuktaMetadata !== true) {
-      const currentSuktaKey = suktaKey(item);
-      if (currentSuktaKey && !shownShriForSuktas.has(currentSuktaKey)) {
-        addShriHeading();
-        shownShriForSuktas.add(currentSuktaKey);
-      }
-    }
     appendReadingMantra(root, item, root);
   }
 }
