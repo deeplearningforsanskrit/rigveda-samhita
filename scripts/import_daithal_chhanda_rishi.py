@@ -89,9 +89,14 @@ class SuktaHeadingParser(HTMLParser):
             if self.current_heading:
                 numbering = "".join(self.numbering_text)
                 # The second tuple is the canonical {Mandala.Sukta.Mantra} ref.
-                refs = MANTRA_REF_RE.findall(numbering)
-                if refs:
-                    mandala, sukta, _mantra = refs[0]
+                groups = re.findall(r"\\{([^{}]*)\\}", numbering)
+                canonical = groups[1] if len(groups) >= 2 else ""
+                match = re.fullmatch(
+                    r"\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*",
+                    canonical,
+                )
+                if match:
+                    mandala, sukta, _mantra = match.groups()
                     self.rows.append({
                         "id": f"{int(mandala)}.{int(sukta)}",
                         "heading": self.current_heading,
