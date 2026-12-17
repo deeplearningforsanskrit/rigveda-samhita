@@ -89,10 +89,10 @@ class SuktaHeadingParser(HTMLParser):
             if self.current_heading:
                 numbering = "".join(self.numbering_text)
                 # The second tuple is the canonical {Mandala.Sukta.Mantra} ref.
-                groups = re.findall(r"\\{([^{}]*)\\}", numbering)
+                groups = re.findall(r"\{([^{}]*)\}", numbering)
                 canonical = groups[1] if len(groups) >= 2 else ""
                 match = re.fullmatch(
-                    r"\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*",
+                    r"\s*(\d+)\s*\.\s*(\d+)\s*\.\s*(\d+)\s*",
                     canonical,
                 )
                 if match:
