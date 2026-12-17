@@ -3126,7 +3126,9 @@ function getCurrentShareText() {
 
   const mantraText = visibleMantra?.querySelector(".samhita-text")?.textContent?.trim();
   if (mantraText) {
-    return mantraText.split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
+    // Remove Vedic svara marks, then use the first 15 Unicode characters.
+    const withoutSvara = mantraText.replace(/[\u0951\u0952\u1CD0-\u1CFF\uA8E0-\uA8FF]/gu, "");
+    return Array.from(withoutSvara).slice(0, 15).join("");
   }
 
   return "ऋग्वेद";
