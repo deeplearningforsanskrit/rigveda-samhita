@@ -2079,7 +2079,7 @@ function resolveSuktaCollectionEntries(collection) {
         seen.add(item.ref);
         if (section.ardhaRucha === "first") {
           // Display only the first half of the Samhita text in this collection.
-          const firstHalf = String(item.text || "").split(/\\s*।\\s*/, 2)[0];
+          const firstHalf = String(item.text || "").split(/\s*।\s*/, 2)[0];
           selected.push({
             ...item,
             text: firstHalf ? firstHalf.trimEnd() + " ।" : item.text,
