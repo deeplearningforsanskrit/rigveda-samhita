@@ -805,8 +805,109 @@
     "name": "सौर सूक्त",
     "sections": [
       {
+        "mandala": 1,
+        "sukta": 50
+      },
+      {
+        "mandala": 1,
+        "sukta": 115,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "mandala": 1,
+        "sukta": 164,
+        "mantras": [
+          46,
+          47
+        ]
+      },
+      {
+        "mandala": 4,
+        "sukta": 40,
+        "mantras": [
+          5
+        ]
+      },
+      {
+        "mandala": 5,
+        "sukta": 40,
+        "mantras": [
+          5
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 60,
+        "mantras": [
+          1
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 62,
+        "mantras": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 63,
+        "mantras": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 66,
+        "mantras": [
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "mandala": 8,
+        "sukta": 101,
+        "mantras": [
+          11,
+          12
+        ]
+      },
+      {
         "mandala": 10,
         "sukta": 37
+      },
+      {
+        "mandala": 10,
+        "sukta": 137
+      },
+      {
+        "mandala": 10,
+        "sukta": 158
+      },
+      {
+        "mandala": 10,
+        "sukta": 170
+      },
+      {
+        "mandala": 10,
+        "sukta": 189
+      },
+      {
+        "mandala": 10,
+        "sukta": 190
       }
     ],
     "slug": "sourasuktam"
