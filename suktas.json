@@ -870,6 +870,14 @@
       },
       {
         "mandala": 7,
+        "sukta": 63,
+        "mantras": [
+          5
+        ],
+        "ardhaRucha": "first"
+      },
+      {
+        "mandala": 7,
         "sukta": 66,
         "mantras": [
           14,
