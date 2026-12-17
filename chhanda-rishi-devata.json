@@ -7,10 +7,15 @@
   },
   "_sources": [
     {
+      "name": "Existing project-provided metadata",
+      "scope": "Currently present Chhanda–Rishi–Devata entries (including 10.083 and 10.084)",
+      "note": "These entries were supplied directly for the project; no external book, edition, or website was specified."
+    },
+    {
       "name": "Daithal (Saswara Rigveda Samhita)",
       "url": "https://github.com/daithal/saswara-rigveda",
-      "scope": "Sukta-level Chhanda–Rishi headings; Devanagari SamhitaPatha, Format 1",
-      "note": "Source for future reviewed imports. No extracted entries are approved or added by this PR."
+      "scope": "Candidate source for future Sukta-level Chhanda–Rishi headings; Devanagari SamhitaPatha, Format 1",
+      "note": "To be used for extraction after review. No bulk extracted entries are approved or added by this PR."
     }
   ]
 }
