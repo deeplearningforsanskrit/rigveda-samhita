@@ -4,5 +4,13 @@
   },
   "10.084": {
     "text": "॥ त्वयामन्योइतिसप्तर्चस्यसूक्तस्यतापसोमन्युर्ऋषिः मन्युर्देवताआद्यास्तिस्रस्त्रिष्टुभस्ततश्चतस्रोजगत्यः ॥"
-  }
+  },
+  "_sources": [
+    {
+      "name": "Daithal (Saswara Rigveda Samhita)",
+      "url": "https://github.com/daithal/saswara-rigveda",
+      "scope": "Sukta-level Chhanda–Rishi headings; Devanagari SamhitaPatha, Format 1",
+      "note": "Source for future reviewed imports. No extracted entries are approved or added by this PR."
+    }
+  ]
 }
