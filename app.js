@@ -3110,7 +3110,7 @@ function getCurrentShareText() {
   ).find(card => card.getBoundingClientRect().bottom > 0);
   const mantraText = visibleMantra?.querySelector(".samhita-text")?.textContent?.trim();
   if (mantraText) {
-    return mantraText.split(/\\s+/).filter(Boolean).slice(0, 2).join(" ");
+    return mantraText.split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
   }
 
   return "ऋग्वेद";
@@ -3139,7 +3139,7 @@ async function shareCurrentSukta() {
   }
 
   try {
-    await navigator.clipboard.writeText(`${shareText}\\n${url}`);
+    await navigator.clipboard.writeText(`${shareText}\n${url}`);
     const btn = document.getElementById("shareBtn");
     if (btn) {
       btn.textContent = t.linkCopied;
