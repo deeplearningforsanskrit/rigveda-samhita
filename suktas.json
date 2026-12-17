@@ -908,6 +908,13 @@
       {
         "mandala": 10,
         "sukta": 190
+      },
+      {
+        "mandala": 10,
+        "sukta": 36,
+        "mantras": [
+          14
+        ]
       }
     ],
     "slug": "sourasuktam"
