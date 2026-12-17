@@ -3022,8 +3022,103 @@ function getCurrentShareUrl() {
   return url.toString();
 }
 
+function transliterateShareName(text) {
+  if (CURRENT_SCRIPT === "devanagari") return text;
+
+  const scripts = {
+    kannada: {
+      vowels: {
+        "अ":"ಅ","आ":"ಆ","इ":"ಇ","ई":"ಈ","उ":"ಉ","ऊ":"ಊ","ऋ":"ಋ","ॠ":"ೠ",
+        "ऌ":"ಌ","ॡ":"ೡ","ए":"ಏ","ऐ":"ಐ","ओ":"ಓ","औ":"ಔ"
+      },
+      consonants: {
+        "क":"ಕ","ख":"ಖ","ग":"ಗ","घ":"ಘ","ङ":"ಙ","च":"ಚ","छ":"ಛ","ज":"ಜ","झ":"ಝ","ञ":"ಞ",
+        "ट":"ಟ","ठ":"ಠ","ड":"ಡ","ढ":"ಢ","ण":"ಣ","त":"ತ","थ":"ಥ","द":"ದ","ध":"ಧ","न":"ನ",
+        "प":"ಪ","फ":"ಫ","ब":"ಬ","भ":"ಭ","म":"ಮ","य":"ಯ","र":"ರ","ल":"ಲ","व":"ವ",
+        "श":"ಶ","ष":"ಷ","स":"ಸ","ह":"ಹ","ळ":"ಳ"
+      },
+      signs: {
+        "ा":"ಾ","ि":"ಿ","ी":"ೀ","ु":"ು","ू":"ೂ","ृ":"ೃ","ॄ":"ೄ","ॢ":"ೢ","ॣ":"ೣ",
+        "े":"ೇ","ै":"ೈ","ो":"ೋ","ौ":"ೌ"
+      },
+      virama: "್", anusvara: "ಂ", visarga: "ಃ", chandrabindu: "ಁ"
+    },
+    telugu: {
+      vowels: {
+        "अ":"అ","आ":"ఆ","इ":"ఇ","ई":"ఈ","उ":"ఉ","ऊ":"ఊ","ऋ":"ఋ","ॠ":"ౠ",
+        "ऌ":"ఌ","ॡ":"ౡ","ए":"ఏ","ऐ":"ఐ","ओ":"ఓ","औ":"ఔ"
+      },
+      consonants: {
+        "क":"క","ख":"ఖ","ग":"గ","घ":"ఘ","ङ":"ఙ","च":"చ","छ":"ఛ","ज":"జ","झ":"ఝ","ञ":"ఞ",
+        "ट":"ట","ठ":"ఠ","ड":"డ","ढ":"ఢ","ण":"ణ","त":"త","थ":"థ","द":"ద","ध":"ధ","न":"న",
+        "प":"ప","फ":"ఫ","ब":"బ","भ":"భ","म":"మ","य":"య","र":"ర","ल":"ల","व":"వ",
+        "श":"శ","ष":"ష","स":"స","ह":"హ","ळ":"ళ"
+      },
+      signs: {
+        "ा":"ా","ि":"ి","ी":"ీ","ु":"ు","ू":"ూ","ृ":"ృ","ॄ":"ౄ","ॢ":"ౢ","ॣ":"ౣ",
+        "े":"ే","ै":"ై","ो":"ో","ौ":"ౌ"
+      },
+      virama: "్", anusvara: "ం", visarga: "ః", chandrabindu: "ఁ"
+    }
+  };
+
+  const target = scripts[CURRENT_SCRIPT];
+  if (!target) return text;
+  let output = "";
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1] || "";
+
+    if (target.vowels[char]) {
+      output += target.vowels[char];
+    } else if (target.consonants[char]) {
+      output += target.consonants[char];
+      if (next === "्") {
+        output += target.virama;
+        i++;
+      } else if (target.signs[next]) {
+        output += target.signs[next];
+        i++;
+      }
+    } else if (target.signs[char]) {
+      output += target.signs[char];
+    } else if (char === "ं") {
+      output += target.anusvara;
+    } else if (char === "ः") {
+      output += target.visarga;
+    } else if (char === "ँ") {
+      output += target.chandrabindu;
+    } else if (char === "ऽ") {
+      output += CURRENT_SCRIPT === "kannada" ? "ಽ" : "ఽ";
+    } else {
+      output += char;
+    }
+  }
+
+  return output;
+}
+
+function getCurrentShareText() {
+  if (CURRENT_COLLECTION_ID) {
+    const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
+    if (collection?.name) return transliterateShareName(collection.name);
+  }
+
+  const visibleMantra = Array.from(
+    document.querySelectorAll("#results .mantra[data-ref]")
+  ).find(card => card.getBoundingClientRect().bottom > 0);
+  const mantraText = visibleMantra?.querySelector(".samhita-text")?.textContent?.trim();
+  if (mantraText) {
+    return mantraText.split(/\\s+/).filter(Boolean).slice(0, 2).join(" ");
+  }
+
+  return "ऋग्वेद";
+}
+
 async function shareCurrentSukta() {
   const url = getCurrentShareUrl();
+  const shareText = getCurrentShareText();
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
 
   // On Android and other supported browsers this opens the native system
@@ -3031,8 +3126,8 @@ async function shareCurrentSukta() {
   if (typeof navigator.share === "function") {
     try {
       await navigator.share({
-        title: "ऋग्वेद",
-        text: t.share,
+        title: shareText,
+        text: shareText,
         url
       });
       return;
@@ -3044,10 +3139,9 @@ async function shareCurrentSukta() {
   }
 
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(`${shareText}\\n${url}`);
     const btn = document.getElementById("shareBtn");
     if (btn) {
-      const old = btn.textContent;
       btn.textContent = t.linkCopied;
       setTimeout(() => {
         btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr).share;
