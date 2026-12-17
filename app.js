@@ -2077,7 +2077,18 @@ function resolveSuktaCollectionEntries(collection) {
     for (const item of matches) {
       if (!seen.has(item.ref)) {
         seen.add(item.ref);
-        selected.push(item);
+        if (section.ardhaRucha === "first") {
+          // Display only the first half of the Samhita text in this collection.
+          const firstHalf = String(item.text || "").split(/\\s*।\\s*/, 2)[0];
+          selected.push({
+            ...item,
+            text: firstHalf ? firstHalf.trimEnd() + " ।" : item.text,
+            padaPatha: "",
+            collectionArdhaRucha: "first"
+          });
+        } else {
+          selected.push(item);
+        }
       }
     }
   }
@@ -2475,7 +2486,8 @@ function formatMantraReference(item) {
   }
 
   const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
-  return `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const reference = `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  return item.collectionArdhaRucha === "first" ? `${reference} · पूर्वार्ध` : reference;
 }
 
 function updatePageInfo(overrideText = null) {
