@@ -3105,9 +3105,25 @@ function getCurrentShareText() {
     if (collection?.name) return transliterateShareName(collection.name);
   }
 
-  const visibleMantra = Array.from(
+  const mantraCards = Array.from(
     document.querySelectorAll("#results .mantra[data-ref]")
-  ).find(card => card.getBoundingClientRect().bottom > 0);
+  );
+  const visibleIndex = mantraCards.findIndex(
+    card => card.getBoundingClientRect().bottom > 0
+  );
+  let visibleMantra = visibleIndex >= 0 ? mantraCards[visibleIndex] : null;
+
+  // Khanda entries are structural headings, not Samhita mantras. If the
+  // current entry is a Khanda, take the text from the next actual mantra.
+  if (visibleMantra?.classList.contains("khanda")) {
+    visibleMantra = mantraCards
+      .slice(visibleIndex + 1)
+      .find(card =>
+        !card.classList.contains("khanda") &&
+        card.querySelector(".samhita-text")?.textContent?.trim()
+      ) || null;
+  }
+
   const mantraText = visibleMantra?.querySelector(".samhita-text")?.textContent?.trim();
   if (mantraText) {
     return mantraText.split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
