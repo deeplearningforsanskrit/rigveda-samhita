@@ -1702,13 +1702,12 @@ function getSuktaCollectionsForEntry(item) {
   );
 }
 
-function openSuktaCollection(collection) {
+function openSuktaCollection(collection, targetRef = null) {
   if (!collection?.slug) return;
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  updateSuktaniUrl(collection.slug);
-  renderSuktaCollectionReader(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  updateSuktaniUrl(collection.slug, false, targetRef);
+  renderSuktaCollectionReader(false, targetRef);
 }
 
 function appendSuktaCollectionLinks(card, item) {
@@ -1726,12 +1725,12 @@ function appendSuktaCollectionLinks(card, item) {
   for (const collection of collections) {
     if (!collection.slug) continue;
     const link = document.createElement("a");
-    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
+    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}${item.ref ? `#ref=${encodeURIComponent(item.ref)}` : ""}`;
     link.textContent = getCollectionDisplayName(collection);
     link.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      openSuktaCollection(collection);
+      openSuktaCollection(collection, item.ref);
     });
     row.appendChild(link);
   }
@@ -1945,11 +1944,30 @@ function getSuktaniBasePath() {
   return base || "";
 }
 
-function updateSuktaniUrl(slug = null, replace = false) {
+function updateSuktaniUrl(slug = null, replace = false, targetRef = null) {
   const base = getSuktaniBasePath();
   const target = slug ? `${base}/suktani/${slug}` : `${base}/suktani/`;
+  const hash = targetRef ? `#ref=${encodeURIComponent(targetRef)}` : "";
   const method = replace ? "replaceState" : "pushState";
-  window.history[method]({}, "", target);
+  window.history[method]({}, "", `${target}${hash}`);
+}
+
+function readSuktaniTargetRef() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  return params.get("ref");
+}
+
+function scrollToCollectionMantra(targetRef) {
+  if (!targetRef) return;
+  requestAnimationFrame(() => {
+    const card = document.querySelector(`#results .mantra[data-ref="${cssEscape(targetRef)}"]`);
+    if (!card) return;
+    const stickyHeader = document.querySelector(".sticky-topbar-head");
+    const probe = (stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0) + 24;
+    window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - probe, behavior: "smooth" });
+    card.classList.add("highlight");
+    window.setTimeout(() => card.classList.remove("highlight"), 1800);
+  });
 }
 
 function readSuktaniRoute() {
@@ -1966,7 +1984,8 @@ function readSuktaniRoute() {
 function restoreSuktaniRouteFromLocation() {
   const route = readSuktaniRoute();
   if (!route.isSuktani || !ENTRIES.length || !SUKTA_COLLECTIONS.length) return false;
-  if (route.fromFallback) updateSuktaniUrl(route.slug, true);
+  const targetRef = readSuktaniTargetRef();
+  if (route.fromFallback) updateSuktaniUrl(route.slug, true, targetRef);
   if (!route.slug) {
     renderSuktaCollectionList(false);
     return true;
@@ -1979,7 +1998,7 @@ function restoreSuktaniRouteFromLocation() {
   }
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  renderSuktaCollectionReader(false);
+  renderSuktaCollectionReader(false, targetRef);
   return true;
 }
 
@@ -2121,7 +2140,7 @@ function resolveSuktaCollectionEntries(collection) {
   return selected;
 }
 
-function renderSuktaCollectionReader(updateHistory = true) {
+function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   const root = document.getElementById("results");
   const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
   if (!root || !collection) {
@@ -2190,6 +2209,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   for (const item of entries) {
     appendReadingMantra(root, item, root);
   }
+  scrollToCollectionMantra(targetRef);
 }
 
 async function loadSuktaCollections() {
