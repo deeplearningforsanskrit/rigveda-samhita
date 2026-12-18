@@ -1727,7 +1727,7 @@ function appendSuktaCollectionLinks(card, item) {
     if (!collection.slug) continue;
     const link = document.createElement("a");
     link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
-    link.textContent = collection.name;
+    link.textContent = getCollectionDisplayName(collection);
     link.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
@@ -2035,7 +2035,7 @@ function renderSuktaCollectionList(updateHistory = true) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "sukta-collection-item";
-    button.textContent = collection.name;
+    button.textContent = getCollectionDisplayName(collection);
     button.addEventListener("click", () => {
       CURRENT_COLLECTION_ID = collection.id;
       COLLECTION_LIST_OPEN = false;
@@ -2134,7 +2134,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   document.body.classList.add("collections-view", "suktani-reader-view");
   document.body.classList.remove("suktani-list-view");
   disablePagerButtons();
-  updatePageInfo(collection.name);
+  updatePageInfo(getCollectionDisplayName(collection));
   root.innerHTML = "";
   const navigation = document.createElement("div");
   navigation.className = "collection-navigation";
@@ -2148,7 +2148,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   root.appendChild(navigation);
   const heading = document.createElement("h2");
   heading.className = "collection-reader-title";
-  heading.textContent = collection.name;
+  heading.textContent = getCollectionDisplayName(collection);
   root.appendChild(heading);
   const entries = resolveSuktaCollectionEntries(collection);
   if (!entries.length) {
@@ -3124,6 +3124,10 @@ function transliterateShareName(text) {
   }
 
   return output;
+}
+
+function getCollectionDisplayName(collection) {
+  return collection?.name ? transliterateShareName(collection.name) : "";
 }
 
 function getCurrentShareText() {
