@@ -1966,7 +1966,7 @@ function readSuktaniRoute() {
 function restoreSuktaniRouteFromLocation() {
   const route = readSuktaniRoute();
   if (!route.isSuktani || !ENTRIES.length || !SUKTA_COLLECTIONS.length) return false;
-  if (route.fromFallback) updateSuktaniUrl(route.slug, true);
+  if (route.fromFallback) updateSuktaniUrl(route.slug, true, route.targetRef);
   if (!route.slug) {
     renderSuktaCollectionList(false);
     return true;
