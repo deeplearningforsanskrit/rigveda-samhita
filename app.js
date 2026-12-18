@@ -1727,7 +1727,7 @@ function appendSuktaCollectionLinks(card, item) {
     if (!collection.slug) continue;
     const link = document.createElement("a");
     link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
-    link.textContent = collection.name;
+    link.textContent = getCollectionDisplayName(collection);
     link.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
@@ -2035,7 +2035,7 @@ function renderSuktaCollectionList(updateHistory = true) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "sukta-collection-item";
-    button.textContent = collection.name;
+    button.textContent = getCollectionDisplayName(collection);
     button.addEventListener("click", () => {
       CURRENT_COLLECTION_ID = collection.id;
       COLLECTION_LIST_OPEN = false;
@@ -2064,20 +2064,57 @@ function resolveSuktaCollectionEntries(collection) {
       continue;
     }
 
+    const requestedMantras = Array.isArray(section.mantras) && section.mantras.length
+      ? section.mantras.map(value => {
+          const match = String(value).match(/^(\d+)(?:\.(\d+))?$/);
+          return match
+            ? { mantra: Number(match[1]), portion: match[2] ? Number(match[2]) : null }
+            : null;
+        }).filter(Boolean)
+      : null;
+
     let matches = ENTRIES.filter(item =>
       !item.is_parishisht &&
       item.mandala === Number(section.mandala) &&
       item.sukta === Number(section.sukta)
     );
-    if (Array.isArray(section.mantras) && section.mantras.length) {
-      const allowed = new Set(section.mantras.map(Number));
-      matches = matches.filter(item => allowed.has(item.mantra));
+    if (requestedMantras) {
+      matches = matches.filter(item =>
+        requestedMantras.some(request => request.mantra === item.mantra)
+      );
     }
     matches.sort((a, b) => (a.mantra ?? Infinity) - (b.mantra ?? Infinity));
+
     for (const item of matches) {
-      if (!seen.has(item.ref)) {
-        seen.add(item.ref);
-        selected.push(item);
+      const requests = requestedMantras
+        ? requestedMantras.filter(request => request.mantra === item.mantra)
+        : [{ mantra: item.mantra, portion: null }];
+
+      for (const request of requests) {
+        const portionKey = request.portion == null ? "full" : String(request.portion);
+        const selectionKey = `${item.ref}:${portionKey}`;
+        if (seen.has(selectionKey)) continue;
+        seen.add(selectionKey);
+
+        if (request.portion == null) {
+          selected.push(item);
+          continue;
+        }
+
+        // A suffix such as "5.1" selects one numbered portion of mantra 5.
+        // Single danda marks separate portions; the double danda closes the mantra.
+        const portions = String(item.text || "").split(/(?<!।)।(?!।)/);
+        const portion = portions[request.portion - 1];
+        if (request.portion < 1 || !portion) continue;
+        const text = request.portion < portions.length
+          ? portion.trimEnd() + " ।"
+          : portion.trim();
+        selected.push({
+          ...item,
+          text,
+          padaPatha: "",
+          collectionArdhaRucha: request.portion
+        });
       }
     }
   }
@@ -2097,7 +2134,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   document.body.classList.add("collections-view", "suktani-reader-view");
   document.body.classList.remove("suktani-list-view");
   disablePagerButtons();
-  updatePageInfo(collection.name);
+  updatePageInfo(getCollectionDisplayName(collection));
   root.innerHTML = "";
   const navigation = document.createElement("div");
   navigation.className = "collection-navigation";
@@ -2111,7 +2148,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   root.appendChild(navigation);
   const heading = document.createElement("h2");
   heading.className = "collection-reader-title";
-  heading.textContent = collection.name;
+  heading.textContent = getCollectionDisplayName(collection);
   root.appendChild(heading);
   const entries = resolveSuktaCollectionEntries(collection);
   if (!entries.length) {
@@ -2475,7 +2512,8 @@ function formatMantraReference(item) {
   }
 
   const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
-  return `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const reference = `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  return item.collectionArdhaRucha != null ? `${reference} · अंश ${number(item.collectionArdhaRucha)}` : reference;
 }
 
 function updatePageInfo(overrideText = null) {
@@ -3086,6 +3124,10 @@ function transliterateShareName(text) {
   }
 
   return output;
+}
+
+function getCollectionDisplayName(collection) {
+  return collection?.name ? transliterateShareName(collection.name) : "";
 }
 
 function getCurrentShareText() {
