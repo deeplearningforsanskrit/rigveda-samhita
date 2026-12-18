@@ -1601,5 +1601,24 @@
       }
     ],
     "slug": "panchsuktpavamana"
+  },
+  {
+    "id": "vishnu-sukta",
+    "name": "विष्णु सूक्त",
+    "sections": [
+      {
+        "mandala": 1,
+        "sukta": 154
+      },
+      {
+        "mandala": 1,
+        "sukta": 155
+      },
+      {
+        "mandala": 1,
+        "sukta": 156
+      }
+    ],
+    "slug": "vishnusuktam"
   }
 ]
