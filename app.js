@@ -1966,15 +1966,17 @@ function readSuktaniTargetRef() {
 
 function scrollToCollectionMantra(targetRef) {
   if (!targetRef) return;
-  requestAnimationFrame(() => {
-    const card = document.querySelector(`#results .mantra[data-ref="${cssEscape(targetRef)}"]`);
+  // Wait until the collection cards have been painted before measuring them.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const card = Array.from(document.querySelectorAll("#results .mantra[data-ref]"))
+      .find(element => element.dataset.ref === targetRef);
     if (!card) return;
     const stickyHeader = document.querySelector(".sticky-topbar-head");
     const probe = (stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0) + 24;
     window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - probe, behavior: "smooth" });
     card.classList.add("highlight");
-    window.setTimeout(() => card.classList.remove("highlight"), 1800);
-  });
+    window.setTimeout(() => card.classList.remove("highlight"), 2400);
+  }));
 }
 
 function readSuktaniRoute() {
