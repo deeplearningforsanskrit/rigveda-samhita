@@ -1662,5 +1662,34 @@
       }
     ],
     "slug": "hiranyagarbhasuktam"
+  },
+  {
+    "id": "vivaha-sukta",
+    "name": "विवाह सूक्तम्",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 85
+      }
+    ],
+    "slug": "vivahasuktam"
+  },
+  {
+    "id": "vastu-sukta",
+    "name": "वास्तु सूक्तम्",
+    "sections": [
+      {
+        "mandala": 7,
+        "sukta": 54
+      },
+      {
+        "mandala": 7,
+        "sukta": 55,
+        "mantras": [
+          1
+        ]
+      }
+    ],
+    "slug": "vastusuktam"
   }
 ]
