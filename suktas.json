@@ -1076,7 +1076,7 @@
   },
   {
     "id": "pancha-sukta",
-    "name": "पञ्चसूक्त",
+    "name": "पञ्चसूक्त पवमान",
     "sections": [
       {
         "mandala": 10,
@@ -1514,6 +1514,6 @@
         ]
       }
     ],
-    "slug": "panchasuktam"
+    "slug": "panchsuktpavamana"
   }
 ]
