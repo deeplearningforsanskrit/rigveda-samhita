@@ -1691,5 +1691,20 @@
       }
     ],
     "slug": "vastusuktam"
+  },
+  {
+    "id": "upanayan-aashirvad-sukta",
+    "name": "उपनयन आशीर्वाद सूक्तम्",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 62
+      },
+      {
+        "mandala": 10,
+        "sukta": 63
+      }
+    ],
+    "slug": "upanayanashirvadasuktam"
   }
 ]
