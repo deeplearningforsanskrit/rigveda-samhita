@@ -2066,7 +2066,7 @@ function resolveSuktaCollectionEntries(collection) {
 
     const requestedMantras = Array.isArray(section.mantras) && section.mantras.length
       ? section.mantras.map(value => {
-          const match = String(value).match(/^(\\d+)(?:\\.(\\d+))?$/);
+          const match = String(value).match(/^(\d+)(?:\.(\d+))?$/);
           return match
             ? { mantra: Number(match[1]), portion: match[2] ? Number(match[2]) : null }
             : null;
