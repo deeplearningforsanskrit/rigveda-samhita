@@ -1651,5 +1651,16 @@
       }
     ],
     "slug": "sarpasuktam"
+  },
+  {
+    "id": "hiranyagarbha-sukta",
+    "name": "हिरण्यगर्भ सूक्तम्",
+    "sections": [
+      {
+        "mandala": 10,
+        "sukta": 121
+      }
+    ],
+    "slug": "hiranyagarbhasuktam"
   }
 ]
