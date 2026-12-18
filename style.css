@@ -3069,3 +3069,17 @@ html.serious-reading-mode #results .mantra.parishishta {
   line-height: 1.8;
   text-align: center;
 }
+
+
+/* Briefly identify the mantra that a Suktani link navigated to. */
+.mantra.linked-mantra-target {
+  outline: 2px solid var(--accent-color, #b8860b);
+  outline-offset: 4px;
+  border-radius: 4px;
+  animation: linked-mantra-target-pulse 2.4s ease-out forwards;
+}
+
+@keyframes linked-mantra-target-pulse {
+  0%, 45% { background-color: rgba(184, 134, 11, 0.16); }
+  100% { background-color: transparent; }
+}
