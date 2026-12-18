@@ -1617,6 +1617,44 @@
       {
         "mandala": 1,
         "sukta": 156
+      },
+      {
+        "mandala": 5,
+        "sukta": 3,
+        "mantras": [
+          3
+        ]
+      },
+      {
+        "mandala": 6,
+        "sukta": 69,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "mandala": 7,
+        "sukta": 99
+      },
+      {
+        "mandala": 7,
+        "sukta": 100,
+        "mantras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       }
     ],
     "slug": "vishnusuktam"
