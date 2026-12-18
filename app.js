@@ -1702,13 +1702,13 @@ function getSuktaCollectionsForEntry(item) {
   );
 }
 
-function openSuktaCollection(collection) {
+function openSuktaCollection(collection, targetRef = null) {
   if (!collection?.slug) return;
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  updateSuktaniUrl(collection.slug);
-  renderSuktaCollectionReader(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  updateSuktaniUrl(collection.slug, false, targetRef);
+  renderSuktaCollectionReader(false, targetRef);
+  if (!targetRef) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function appendSuktaCollectionLinks(card, item) {
@@ -1726,12 +1726,12 @@ function appendSuktaCollectionLinks(card, item) {
   for (const collection of collections) {
     if (!collection.slug) continue;
     const link = document.createElement("a");
-    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
+    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}${item.ref ? `?ref=${encodeURIComponent(item.ref)}` : ""}`;
     link.textContent = getCollectionDisplayName(collection);
     link.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      openSuktaCollection(collection);
+      openSuktaCollection(collection, item.ref);
     });
     row.appendChild(link);
   }
@@ -1945,20 +1945,20 @@ function getSuktaniBasePath() {
   return base || "";
 }
 
-function updateSuktaniUrl(slug = null, replace = false) {
+function updateSuktaniUrl(slug = null, replace = false, targetRef = null) {
   const base = getSuktaniBasePath();
-  const target = slug ? `${base}/suktani/${slug}` : `${base}/suktani/`;
+  const target = slug ? `${base}/suktani/${slug}${targetRef ? `?ref=${encodeURIComponent(targetRef)}` : ""}` : `${base}/suktani/`;
   const method = replace ? "replaceState" : "pushState";
   window.history[method]({}, "", target);
 }
 
 function readSuktaniRoute() {
   const pathMatch = window.location.pathname.match(/\/suktani(?:\/([^/]+))?\/?$/);
-  if (pathMatch) return { isSuktani: true, slug: pathMatch[1] || null };
+  if (pathMatch) return { isSuktani: true, slug: pathMatch[1] || null, targetRef: new URLSearchParams(window.location.search).get("ref") || null };
   const params = new URLSearchParams(window.location.search);
   if (params.has("suktani")) {
     const slug = params.get("suktani");
-    return { isSuktani: true, slug: slug && slug !== "list" ? slug : null, fromFallback: true };
+    return { isSuktani: true, slug: slug && slug !== "list" ? slug : null, targetRef: params.get("ref") || null, fromFallback: true };
   }
   return { isSuktani: false, slug: null };
 }
@@ -1979,7 +1979,7 @@ function restoreSuktaniRouteFromLocation() {
   }
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  renderSuktaCollectionReader(false);
+  renderSuktaCollectionReader(false, route.targetRef);
   return true;
 }
 
@@ -2121,7 +2121,7 @@ function resolveSuktaCollectionEntries(collection) {
   return selected;
 }
 
-function renderSuktaCollectionReader(updateHistory = true) {
+function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   const root = document.getElementById("results");
   const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
   if (!root || !collection) {
@@ -2189,6 +2189,15 @@ function renderSuktaCollectionReader(updateHistory = true) {
   }
   for (const item of entries) {
     appendReadingMantra(root, item, root);
+  }
+  if (targetRef) {
+    requestAnimationFrame(() => {
+      const target = Array.from(root.querySelectorAll(".mantra[data-ref]"))
+        .find(card => card.dataset.ref === targetRef);
+      if (!target) return;
+      target.classList.add("linked-mantra-target");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   }
 }
 
