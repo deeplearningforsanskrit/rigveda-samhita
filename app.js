@@ -1215,6 +1215,13 @@ function bindEvents() {
 
   const showLinkedSuktaniToggle = document.getElementById("showLinkedSuktaniToggle");
   if (showLinkedSuktaniToggle) {
+    // One-time migration: enable linked Suktani for existing installations,
+    // then preserve each user's choice on subsequent visits.
+    const linkedSuktaniDefaultVersion = "rigveda-ग्मा 9";
+    if (localStorage.getItem("rigvedaLinkedSuktaniDefaultVersion") !== linkedSuktaniDefaultVersion) {
+      localStorage.setItem("rigvedaShowLinkedSuktani", "true");
+      localStorage.setItem("rigvedaLinkedSuktaniDefaultVersion", linkedSuktaniDefaultVersion);
+    }
     const showLinkedSuktani = localStorage.getItem("rigvedaShowLinkedSuktani") === "true";
     showLinkedSuktaniToggle.checked = showLinkedSuktani;
     document.body.classList.toggle("show-linked-suktani", showLinkedSuktani);
