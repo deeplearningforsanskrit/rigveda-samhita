@@ -1,23 +1,4 @@
 {
-  "10.083": {
-    "text": "॥ यस्तेमन्योइतिसप्तर्चस्यसूक्तस्यतापसोमन्युर्ऋषिः मन्युर्देवताजगती छंदः द्वितीयासप्तमीचत्रिष्टुप् ॥"
-  },
-  "10.084": {
-    "text": "॥ त्वयामन्योइतिसप्तर्चस्यसूक्तस्यतापसोमन्युर्ऋषिः मन्युर्देवताआद्यास्तिस्रस्त्रिष्टुभस्ततश्चतस्रोजगत्यः ॥"
-  },
-  "_sources": [
-    {
-      "name": "Existing project-provided metadata",
-      "scope": "Currently present Chhanda–Rishi–Devata entries (including 10.083 and 10.084)",
-      "note": "These entries were supplied directly for the project; no external book, edition, or website was specified."
-    },
-    {
-      "name": "Daithal (Saswara Rigveda Samhita)",
-      "url": "https://github.com/daithal/saswara-rigveda",
-      "scope": "Candidate source for future Sukta-level Chhanda–Rishi headings; Devanagari SamhitaPatha, Format 1",
-      "note": "To be used for extraction after review. No bulk extracted entries are approved or added by this PR."
-    }
-  ],
   "1.1": {
     "text": "॥ अग्निमीळ इति नवर्चस्य सूक्तस्य वैश्वामित्रोमधुच्छंदाअग्निर्गायत्री | ॥"
   },
