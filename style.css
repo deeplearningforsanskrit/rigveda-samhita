@@ -3049,14 +3049,17 @@ html.serious-reading-mode #results .mantra.parishishta {
 
 /* Sukta-level Chhanda, Rishi and Devata metadata (shown only by opted-in collections). */
 .sukta-metadata {
-  margin: 18px 12px 22px;
-  padding: 10px 8px 14px;
-  border-bottom: 1px solid var(--reader-control-border, currentColor);
+  display: none;
+  margin: 7px 12px 12px;
+  padding: 3px 8px 7px;
   color: var(--reader-text, inherit);
   font-family: var(--sanskrit-font), serif;
-  font-size: 1rem;
-  line-height: 1.9;
+  font-size: 0.78rem;
+  line-height: 1.65;
   text-align: center;
+}
+body.show-sukta-metadata .sukta-metadata {
+  display: block;
 }
 
 
