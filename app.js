@@ -220,6 +220,7 @@ function applyUiLanguage() {
   setText("clearCachedDataBtn", t.clearCachedData);
   setText("autoScrollIntervalLabel", t.scrollInterval);
   setText("showLinkedSuktaniLabel", t.showLinkedSuktani);
+  setText("showSuktaMetadataLabel", t.showSuktaMetadata);
   setText("seriousReadingModeLabel", t.seriousReadingMode);
   setText("readerFontSizeLabel", t.fontSize);
   setText("readerThemeLabel", t.theme);
@@ -611,6 +612,7 @@ async function clearCachedData() {
 
 async function loadData(script = CURRENT_SCRIPT) {
   try {
+    await suktaCollectionsReady;
     CURRENT_SCRIPT = script;
 
     setStatus(`Loading ${getScriptName(script)}...`);
@@ -3439,7 +3441,7 @@ function setupAutoScroll() {
 
 bindEvents();
 setupAutoScroll();
-loadSuktaCollections();
+const suktaCollectionsReady = loadSuktaCollections();
 loadData();
 
 
