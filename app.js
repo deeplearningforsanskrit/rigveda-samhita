@@ -1855,7 +1855,6 @@ function appendSuktaSection(pageIndex, withDivider) {
   if (withDivider) {
     const divider = document.createElement("div");
     divider.className = "sukta-divider";
-    divider.textContent = `Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`;
     section.appendChild(divider);
   }
 
