@@ -1860,12 +1860,18 @@ function appendSuktaSection(pageIndex, withDivider) {
 
   const metadataKey = `${page.mandala}.${page.sukta}`;
   const suktaMetadata = SUKTA_CHHANDA_METADATA[metadataKey];
-  if (suktaMetadata?.text) {
+  const appendSuktaMetadata = () => {
+    if (!suktaMetadata?.text) return;
     const metadataElement = document.createElement("div");
     metadataElement.className = "reader-sukta-metadata";
     metadataElement.textContent = suktaMetadata.text;
     section.appendChild(metadataElement);
-  }
+  };
+  // In the Ashtaka/Adhyaya arrangement, a Khanda heading may precede
+  // the first mantra. Keep the Sukta metadata below that heading.
+  const firstMantraIndex = page.items.findIndex(item => !item.is_khanda);
+  const metadataAfterKhanda = firstMantraIndex > 0;
+  if (!metadataAfterKhanda) appendSuktaMetadata();
 
   const parishishtaByAnchor = new Map();
   for (const supplementary of ENTRIES) {
@@ -1878,8 +1884,12 @@ function appendSuktaSection(pageIndex, withDivider) {
     groups.get(label).push(supplementary);
   }
 
-  for (const item of page.items) {
+  for (let itemIndex = 0; itemIndex < page.items.length; itemIndex++) {
+    const item = page.items[itemIndex];
     appendReadingMantra(section, item, root);
+    if (metadataAfterKhanda && itemIndex === firstMantraIndex - 1) {
+      appendSuktaMetadata();
+    }
 
     const parishishtaGroups = parishishtaByAnchor.get(item.ref) || new Map();
     for (const [label, supplementaryItems] of parishishtaGroups) {
