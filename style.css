@@ -3060,6 +3060,21 @@ html.serious-reading-mode #results .mantra.parishishta {
 }
 
 
+/* Daithal Sukta metadata is a Rigveda Samhita reader feature only. */
+.reader-sukta-metadata {
+  display: none;
+  margin: 7px 12px 12px;
+  padding: 3px 8px 7px;
+  color: var(--reader-text, inherit);
+  font-family: var(--sanskrit-font), serif;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  text-align: center;
+}
+body.show-reader-sukta-metadata .reader-sukta-metadata {
+  display: block;
+}
+
 /* Simple invocation centered above each sukta in Suktani collections. */
 .sukta-shri {
   margin: 18px 12px 12px;
