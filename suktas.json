@@ -1286,6 +1286,13 @@
         "mantras": [
           1
         ]
+      },
+      {
+        "mandala": 8,
+        "sukta": 17,
+        "mantras": [
+          14
+        ]
       }
     ],
     "slug": "vastusuktam"
