@@ -2221,7 +2221,7 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   }
   const suktaKey = item => item.is_parishisht
     ? null
-    : `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
+    : `${item.mandala}.${item.sukta}`;
   const addShriHeading = () => {
     const shri = document.createElement("div");
     shri.className = "sukta-shri";
