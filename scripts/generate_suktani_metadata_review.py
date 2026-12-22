@@ -16,6 +16,8 @@ import argparse
 import json
 import re
 from pathlib import Path
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 SUKTAS_FILE = ROOT / "suktas.json"
@@ -140,11 +142,142 @@ def resolve_section(section, metadata):
     }
 
 
+
+def ollama_chat(base_url, model, messages, timeout):
+    """Call a locally running Ollama chat endpoint and require JSON output."""
+    url = base_url.rstrip("/") + "/api/chat"
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": 0.2},
+    }
+    request = Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except URLError as exc:
+        raise RuntimeError(
+            f"Could not reach Ollama at {url}. Start Ollama and pull the model first. "
+            f"Details: {exc}"
+        ) from exc
+    content = result.get("message", {}).get("content", "")
+    if not content:
+        raise RuntimeError("Ollama returned an empty message.")
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(
+            "Ollama did not return valid JSON. Try again or use another model."
+        ) from exc
+
+
+def compose_and_review_with_ollama(sukta, base_url, model, timeout):
+    """Draft Sanskrit, then run a separate local-model critique pass."""
+    source = {
+        "suktani_id": sukta.get("id"),
+        "suktani_name": sukta.get("name"),
+        "sections_in_original_order": sukta.get("sections", []),
+        "selected_richa_count": sukta.get("selected_richa_count", 0),
+        "missing_metadata": sukta.get("missing_metadata", []),
+        "metadata_groups": [
+            {
+                "section_index": index + 1,
+                "source_section": section.get("source"),
+                "status": section.get("status"),
+                "groups": section.get("groups", []),
+                "missing": section.get("missing", []),
+            }
+            for index, section in enumerate(sukta.get("sections", []))
+        ],
+    }
+    system = (
+        "You are assisting with a scholarly Sanskrit editorial task. "
+        "Work in classical Sanskrit and Devanagari. Treat the supplied Daithal "
+        "Rishi, Devata and Chhanda strings as immutable source data. Never add, "
+        "remove, reinterpret, transliterate, or silently correct them. Do not "
+        "invent missing metadata. Compose only from the supplied groups and "
+        "preserve their order and distinctions. If a grammatical form, genitive, "
+        "compound, sandhi, or metre name is uncertain, say so explicitly rather "
+        "than guessing. This is a draft for a human Sanskrit reviewer, not an "
+        "authoritative Vedic statement. Return only JSON."
+    )
+    draft = ollama_chat(
+        base_url, model,
+        [
+            {"role": "system", "content": system},
+            {"role": "user", "content": (
+                "Create a concise Anukramani-style Sanskrit introduction for "
+                "this Suktani, based only on this JSON source:\n"
+                + json.dumps(source, ensure_ascii=False, indent=2)
+                + "\nReturn JSON with keys: draft_devanagari (string), "
+                "literal_basis (string), grammatical_choices (array of strings), "
+                "uncertainties (array of strings), source_data_warnings (array of strings). "
+                "If metadata is missing, do not compose as though it were complete."
+            )},
+        ],
+        timeout,
+    )
+    critique = ollama_chat(
+        base_url, model,
+        [
+            {"role": "system", "content": (
+                "You are a cautious Sanskrit proofreader reviewing a machine-generated "
+                "draft for a Vedic Anukramani. Do not rewrite source metadata. Check "
+                "agreement, case endings, compounds, sandhi, metre terminology, "
+                "whether all supplied groups are represented, and whether anything "
+                "was invented. You are not an authority on Vedic recension-specific "
+                "conventions. Be conservative and return only JSON."
+            )},
+            {"role": "user", "content": (
+                "Review the draft against the immutable source and report concerns. "
+                "Do not certify correctness merely because the draft sounds plausible.\n"
+                + json.dumps({"source": source, "draft": draft}, ensure_ascii=False, indent=2)
+                + "\nReturn JSON with keys: verdict (one of "
+                "'needs-human-review', 'major-concerns', 'no-obvious-issues'), "
+                "issues (array of strings), omitted_source_groups (array of strings), "
+                "possible_inventions (array of strings), reviewer_note (string)."
+            )},
+        ],
+        timeout,
+    )
+    return {
+        "provider": "ollama-local",
+        "model": model,
+        "draft": draft,
+        "model_self_review": critique,
+        "human_approval_required": True,
+        "source_metadata_modified": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suktas", type=Path, default=SUKTAS_FILE)
     parser.add_argument("--metadata", type=Path, default=METADATA_FILE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--ollama", action="store_true",
+        help="Use a locally running Ollama model to draft and self-review Sanskrit."
+    )
+    parser.add_argument(
+        "--model", default="gemma4:26b",
+        help="Ollama model tag (default: gemma4:26b)."
+    )
+    parser.add_argument(
+        "--ollama-url", default="http://localhost:11434",
+        help="Local Ollama server URL."
+    )
+    parser.add_argument(
+        "--ollama-timeout", type=int, default=900,
+        help="Timeout in seconds for each local model request."
+    )
     args = parser.parse_args()
 
     suktas = load_json(args.suktas)
@@ -182,6 +315,13 @@ def main():
                 "and flag any grammatical choice requiring human review."
             ),
         })
+
+    if args.ollama:
+        for sukta in report["suktas"]:
+            print(f"Ollama drafting and reviewing: {sukta.get('name') or sukta.get('id')}")
+            sukta["ollama_review"] = compose_and_review_with_ollama(
+                sukta, args.ollama_url, args.model, args.ollama_timeout
+            )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
