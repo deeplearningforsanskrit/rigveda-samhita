@@ -22,6 +22,7 @@ const ASSETS_TO_CACHE = [
   './contribute/firebase-config.js',
   './suktas.json',
   './chhanda-rishi-devata.json',
+  './richa-metadata.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
