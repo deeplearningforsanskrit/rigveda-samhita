@@ -3075,6 +3075,46 @@ body.show-reader-sukta-metadata .reader-sukta-metadata {
   display: block;
 }
 
+/* Daithal's exact per-Richa metadata, shown only for opted-in Suktani collections. */
+.suktani-richa-metadata {
+  margin: 8px 10px 20px;
+  color: var(--reader-text, inherit);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.suktani-richa-metadata-title {
+  margin: 0 0 7px;
+  font-family: var(--sanskrit-font), serif;
+  text-align: center;
+}
+.suktani-richa-metadata-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.suktani-richa-metadata table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sanskrit-font), serif;
+}
+.suktani-richa-metadata th,
+.suktani-richa-metadata td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--reader-control-border, currentColor);
+  text-align: left;
+  vertical-align: top;
+}
+.suktani-richa-metadata th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.suktani-richa-metadata td:first-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.suktani-richa-metadata td:nth-child(2) {
+  white-space: nowrap;
+}
+
 /* Simple invocation centered above each sukta in Suktani collections. */
 .sukta-shri {
   margin: 18px 12px 12px;
