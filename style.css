@@ -3084,3 +3084,18 @@ body.show-reader-sukta-metadata .reader-sukta-metadata {
   line-height: 1.8;
   text-align: center;
 }
+
+
+/* Compact per-Richa metadata for Suktani collections. */
+.suktani-richa-metadata {
+  margin: 8px 12px 16px;
+  padding: 5px 8px 9px;
+  color: var(--reader-text, inherit);
+  font-family: var(--sanskrit-font), serif;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  text-align: center;
+  border-bottom: 1px solid var(--reader-control-border, currentColor);
+}
+.suktani-richa-metadata-line { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 0.45em; }
+.suktani-richa-metadata-label { font-weight: 600; }
