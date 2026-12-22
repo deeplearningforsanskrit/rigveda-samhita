@@ -2314,7 +2314,7 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
       ["devata", "देवता"],
       ["chhanda", "छन्दः"]
     ];
-    const toDevanagari = value => String(value).replace(/\\d/g, digit => "०१२३४५६७८९"[Number(digit)]);
+    const toDevanagari = value => String(value).replace(/\d/g, digit => "०१२३४५६७८९"[Number(digit)]);
     const groupsForField = field => {
       const groups = [];
       const seen = new Set();
@@ -2339,14 +2339,17 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
     const metadataLines = fields.map(([field, label]) => {
       const groups = groupsForField(field);
       if (!groups.length) return null;
-      const allSame = groups.length === 1;
+      const distinctValues = new Set(groups.map(group => group.value));
+      const allSame = distinctValues.size === 1;
+      const multipleSuktas = new Set(groups.map(group => `${group.mandala}.${group.sukta}`)).size > 1;
       const valueText = allSame
         ? groups[0].value
         : groups.map(group => {
+            const prefix = multipleSuktas ? `${toDevanagari(group.mandala)}.${toDevanagari(group.sukta)}.` : "";
             const range = group.first === group.last
               ? toDevanagari(group.first)
               : `${toDevanagari(group.first)}–${toDevanagari(group.last)}`;
-            return `${range} — ${group.value}`;
+            return `${prefix}${range} — ${group.value}`;
           }).join("; ");
       return { label, valueText };
     }).filter(Boolean);
