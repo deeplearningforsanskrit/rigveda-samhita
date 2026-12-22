@@ -152,7 +152,7 @@ class MantraParser(HTMLParser):
             "rishi": fields[0],
             "devata": fields[1],
             "chhanda": fields[2],
-            "source": SOURCE_PAGE,
+            # "source": SOURCE_PAGE,
         })
 
 
