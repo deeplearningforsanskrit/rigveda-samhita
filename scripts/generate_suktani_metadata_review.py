@@ -75,6 +75,7 @@ def group_adjacent(records):
                 and previous["_last_ardha"] is None
             ):
                 previous["mantras"].append(item["ref"])
+                previous["to"] = item["ref"]
                 previous["_last_number"] = item["mantra_number"]
                 previous["_last_ardha"] = item["ardha"]
                 continue
