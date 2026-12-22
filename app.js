@@ -2,7 +2,6 @@ let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
 let SUKTA_CHHANDA_METADATA = {};
-let RICHA_METADATA = {};
 let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
@@ -2233,47 +2232,19 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   // Rigveda Suktas. The invocation belongs to the collection, so render it
   // once here rather than repeating it at each underlying Sukta boundary.
   addShriHeading();
-  if (collection.showRichaMetadata === true && Object.keys(RICHA_METADATA).length) {
-    const metadataItems = entries.filter(item => !item.is_parishisht && item.mandala != null && item.sukta != null && item.mantra != null);
-    const metadataSection = document.createElement("section");
-    metadataSection.className = "suktani-richa-metadata";
-    metadataSection.setAttribute("aria-label", "Richa-wise Chhanda, Rishi and Devata");
-    const metadataHeading = document.createElement("div");
-    metadataHeading.className = "suktani-richa-metadata-title";
-    metadataHeading.textContent = "ऋचा-अनुसार छन्दः, ऋषिः, देवता";
-    metadataSection.appendChild(metadataHeading);
-    const tableWrap = document.createElement("div");
-    tableWrap.className = "suktani-richa-metadata-scroll";
-    const table = document.createElement("table");
-    const head = document.createElement("thead");
-    const headerRow = document.createElement("tr");
-    ["ऋचा", "छन्दः", "ऋषिः", "देवता"].forEach(label => {
-      const cell = document.createElement("th");
-      cell.scope = "col";
-      cell.textContent = label;
-      headerRow.appendChild(cell);
-    });
-    head.appendChild(headerRow);
-    table.appendChild(head);
-    const body = document.createElement("tbody");
-    for (const item of metadataItems) {
-      const ref = `${item.mandala}.${item.sukta}.${item.mantra}`;
-      const metadata = RICHA_METADATA[ref] || {};
-      const row = document.createElement("tr");
-      [`${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}.${padInt(item.mantra, 2)}`,
-        metadata.chhanda || "—", metadata.rishi || "—", metadata.devata || "—"].forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-      });
-      body.appendChild(row);
-    }
-    table.appendChild(body);
-    tableWrap.appendChild(table);
-    metadataSection.appendChild(tableWrap);
-    if (metadataItems.length) root.appendChild(metadataSection);
-  }
-  if (collection.showSuktaMetadata === true) {
+  const isUnionOfCompleteRigvedaSuktas =
+    Array.isArray(collection.sections) &&
+    collection.sections.length > 0 &&
+    collection.sections.every(section =>
+      section &&
+      section.parishisht == null &&
+      Number.isInteger(Number(section.mandala)) &&
+      Number(section.mandala) > 0 &&
+      Number.isInteger(Number(section.sukta)) &&
+      Number(section.sukta) > 0 &&
+      (!Array.isArray(section.mantras) || section.mantras.length === 0)
+    );
+  if (collection.showSuktaMetadata === true || isUnionOfCompleteRigvedaSuktas) {
     // Manyu Sukta's metadata entries are presented together below the
     // collection invocation.
     const metadataKeys = [...new Set(entries
@@ -2310,16 +2281,6 @@ async function loadSuktaCollections() {
     } catch (metadataError) {
       console.warn("[Suktas] Could not load Chhanda-Rishi-Devata metadata:", metadataError);
       SUKTA_CHHANDA_METADATA = {};
-    }
-    try {
-      const richaMetadataResponse = await fetch("./richa-metadata.json", { cache: "no-store" });
-      if (richaMetadataResponse.ok) {
-        const metadata = await richaMetadataResponse.json();
-        RICHA_METADATA = metadata && typeof metadata === "object" ? metadata : {};
-      }
-    } catch (metadataError) {
-      console.warn("[Suktas] Could not load Daithal Richa metadata:", metadataError);
-      RICHA_METADATA = {};
     }
     const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
     SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
