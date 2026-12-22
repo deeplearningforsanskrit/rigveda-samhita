@@ -2242,7 +2242,7 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
       Number(section.mandala) > 0 &&
       Number.isInteger(Number(section.sukta)) &&
       Number(section.sukta) > 0 &&
-      (!Array.isArray(section.mantras) || section.mantras.length === 0)
+      (section.mantras == null || (Array.isArray(section.mantras) && section.mantras.length === 0))
     );
   if (collection.showSuktaMetadata === true || isUnionOfCompleteRigvedaSuktas) {
     // Complete-Sukta collections use their existing Samhita-level metadata.
