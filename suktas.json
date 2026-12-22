@@ -8,7 +8,8 @@
         "sukta": 41
       }
     ],
-    "slug": "pratahsuktam"
+    "slug": "pratahsuktam",
+    "showRichaMetadata": true
   },
   {
     "id": "ratri-sukta",
