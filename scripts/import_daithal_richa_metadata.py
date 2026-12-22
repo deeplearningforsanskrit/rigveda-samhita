@@ -41,9 +41,9 @@ SOURCE_PAGE = (
     "Rigveda/SamhitaPatha/Devanagari/Ashtaka/Format1"
 )
 PAGE_PREFIX = "Rigveda/SamhitaPatha/Devanagari/Ashtaka/Format1/"
-PAGE_RE = re.compile(r"RVS-Devanagari-F1-A\\d{2}-T[12]\\.html$")
-REF_RE = re.compile(r"\\{([^{}]*)\\}")
-CANONICAL_REF_RE = re.compile(r"^\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*\\.\\s*(\\d+)\\s*$")
+PAGE_RE = re.compile(r"RVS-Devanagari-F1-A\d{2}-T[12]\.html$")
+REF_RE = re.compile(r"\{([^{}]*)\}")
+CANONICAL_REF_RE = re.compile(r"^\s*(\d+)\s*\.\s*(\d+)\s*\.\s*(\d+)\s*$")
 
 
 def fetch_text(url: str) -> str:
