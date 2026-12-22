@@ -2315,41 +2315,53 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
       ["chhanda", "छन्दः"]
     ];
     const toDevanagari = value => String(value).replace(/\d/g, digit => "०१२३४५६७८९"[Number(digit)]);
+    // Number each distinct mantra by its position in this Suktani collection.
+    // These relative numbers, not the original Rigveda references, are shown
+    // when a metadata value changes. Group adjacent positions independently
+    // for Rishi, Devata and Chhanda, even across underlying Sukta boundaries.
+    const collectionMantras = [];
+    const seenMantras = new Set();
+    for (const item of entries) {
+      if (item.is_parishisht || !Number.isInteger(item.mandala) ||
+          !Number.isInteger(item.sukta) || !Number.isInteger(item.mantra)) continue;
+      const ref = `${item.mandala}.${item.sukta}.${item.mantra}`;
+      if (seenMantras.has(ref)) continue;
+      seenMantras.add(ref);
+      collectionMantras.push({
+        ref,
+        rishi: String(RICHA_METADATA[ref]?.rishi || "").trim(),
+        devata: String(RICHA_METADATA[ref]?.devata || "").trim(),
+        chhanda: String(RICHA_METADATA[ref]?.chhanda || "").trim()
+      });
+    }
     const groupsForField = field => {
       const groups = [];
-      const seen = new Set();
-      for (const item of entries) {
-        if (item.is_parishisht || !Number.isInteger(item.mandala) ||
-            !Number.isInteger(item.sukta) || !Number.isInteger(item.mantra)) continue;
-        const ref = `${item.mandala}.${item.sukta}.${item.mantra}`;
-        if (seen.has(ref)) continue;
-        seen.add(ref);
-        const value = String(RICHA_METADATA[ref]?.[field] || "").trim();
-        if (!value) continue;
+      collectionMantras.forEach((mantra, index) => {
+        const value = mantra[field];
+        if (!value) return;
+        const position = index + 1;
         const previous = groups[groups.length - 1];
-        if (previous && previous.value === value && item.mantra === previous.last + 1 &&
-            item.mandala === previous.mandala && item.sukta === previous.sukta) {
-          previous.last = item.mantra;
+        if (previous && previous.value === value && previous.last === position - 1) {
+          previous.last = position;
         } else {
-          groups.push({ value, first: item.mantra, last: item.mantra, mandala: item.mandala, sukta: item.sukta });
+          groups.push({ value, first: position, last: position });
         }
-      }
+      });
       return groups;
     };
     const metadataLines = fields.map(([field, label]) => {
       const groups = groupsForField(field);
       if (!groups.length) return null;
       const distinctValues = new Set(groups.map(group => group.value));
-      const allSame = distinctValues.size === 1;
-      const multipleSuktas = new Set(groups.map(group => `${group.mandala}.${group.sukta}`)).size > 1;
+      const allSame = distinctValues.size === 1 &&
+        collectionMantras.every(mantra => Boolean(mantra[field]));
       const valueText = allSame
         ? groups[0].value
         : groups.map(group => {
-            const prefix = multipleSuktas ? `${toDevanagari(group.mandala)}.${toDevanagari(group.sukta)}.` : "";
             const range = group.first === group.last
               ? toDevanagari(group.first)
               : `${toDevanagari(group.first)}–${toDevanagari(group.last)}`;
-            return `${prefix}${range} — ${group.value}`;
+            return `${range} — ${group.value}`;
           }).join("; ");
       return { label, valueText };
     }).filter(Boolean);
