@@ -9,6 +9,8 @@ Anukramani-style introductions in a separately reviewed step.
 Usage:
   python scripts/generate_suktani_metadata_review.py
   python scripts/generate_suktani_metadata_review.py --output /tmp/review.json
+  ollama pull gemma4:26b
+  python scripts/generate_suktani_metadata_review.py --ollama --model gemma4:26b
 """
 from __future__ import annotations
 
