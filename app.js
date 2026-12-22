@@ -2232,18 +2232,64 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   // Rigveda Suktas. The invocation belongs to the collection, so render it
   // once here rather than repeating it at each underlying Sukta boundary.
   addShriHeading();
-  const isUnionOfCompleteRigvedaSuktas =
-    Array.isArray(collection.sections) &&
-    collection.sections.length > 0 &&
-    collection.sections.every(section =>
-      section &&
-      section.parishisht == null &&
-      Number.isInteger(Number(section.mandala)) &&
-      Number(section.mandala) > 0 &&
-      Number.isInteger(Number(section.sukta)) &&
-      Number(section.sukta) > 0 &&
-      (section.mantras == null || (Array.isArray(section.mantras) && section.mantras.length === 0))
-    );
+  // A collection qualifies when its sections cover only complete Rigveda
+  // Suktas. A section without an explicit mantra list means the whole Sukta;
+  // explicit lists also qualify when, taken together for that Sukta, they
+  // cover every mantra. Ardha-Richa selections and Parishishta never qualify.
+  const isUnionOfCompleteRigvedaSuktas = (() => {
+    if (!Array.isArray(collection.sections) || !collection.sections.length) return false;
+    const suktaSelections = new Map();
+    for (const section of collection.sections) {
+      if (
+        !section ||
+        section.parishisht != null ||
+        !Number.isInteger(Number(section.mandala)) ||
+        Number(section.mandala) <= 0 ||
+        !Number.isInteger(Number(section.sukta)) ||
+        Number(section.sukta) <= 0
+      ) return false;
+
+      const key = `${Number(section.mandala)}.${Number(section.sukta)}`;
+      if (!suktaSelections.has(key)) {
+        suktaSelections.set(key, { wholeSukta: false, mantras: new Set(), hasArdha: false });
+      }
+      const selection = suktaSelections.get(key);
+      if (section.mantras == null || (Array.isArray(section.mantras) && section.mantras.length === 0)) {
+        selection.wholeSukta = true;
+        continue;
+      }
+      if (!Array.isArray(section.mantras)) return false;
+      for (const value of section.mantras) {
+        const match = String(value).match(/^(\d+)(?:\.(\d+))?$/);
+        if (!match) return false;
+        if (match[2]) {
+          selection.hasArdha = true;
+          continue;
+        }
+        selection.mantras.add(Number(match[1]));
+      }
+    }
+
+    for (const [key, selection] of suktaSelections) {
+      if (selection.wholeSukta) continue;
+      if (selection.hasArdha) return false;
+      const [mandala, sukta] = key.split(".").map(Number);
+      const completeMantraNumbers = new Set(ENTRIES
+        .filter(item =>
+          !item.is_parishisht &&
+          item.mandala === mandala &&
+          item.sukta === sukta &&
+          Number.isInteger(item.mantra)
+        )
+        .map(item => item.mantra));
+      if (
+        !completeMantraNumbers.size ||
+        completeMantraNumbers.size !== selection.mantras.size ||
+        [...completeMantraNumbers].some(number => !selection.mantras.has(number))
+      ) return false;
+    }
+    return true;
+  })();
   if (collection.showSuktaMetadata === true || isUnionOfCompleteRigvedaSuktas) {
     // Complete-Sukta collections use their existing Samhita-level metadata.
     // Explicitly curated mantra selections can opt in separately (e.g. Manyu).
