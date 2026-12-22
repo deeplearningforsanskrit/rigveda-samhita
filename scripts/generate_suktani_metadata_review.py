@@ -139,6 +139,18 @@ def resolve_section(section, metadata):
         "source": dict(section),
         "status": "resolved" if not missing else "incomplete-metadata",
         "selected_count": len(resolved),
+        "mantra_metadata": [
+            {
+                "ref": item["ref"],
+                "rishi": (item["metadata"] or {}).get("rishi", ""),
+                "devata": (item["metadata"] or {}).get("devata", ""),
+                "chhanda": (item["metadata"] or {}).get("chhanda", ""),
+                "metadata_complete": bool(
+                    item["metadata"] and all(item["metadata"].values())
+                ),
+            }
+            for item in resolved
+        ],
         "groups": group_adjacent(resolved),
         "missing": missing,
     }
@@ -193,6 +205,7 @@ def compose_and_review_with_ollama(sukta, base_url, model, timeout):
                 "section_index": index + 1,
                 "source_section": section.get("source"),
                 "status": section.get("status"),
+                "mantra_metadata": section.get("mantra_metadata", []),
                 "groups": section.get("groups", []),
                 "missing": section.get("missing", []),
             }
@@ -201,7 +214,8 @@ def compose_and_review_with_ollama(sukta, base_url, model, timeout):
     }
     system = (
         "You are assisting with a scholarly Sanskrit editorial task. "
-        "Work in classical Sanskrit and Devanagari. Treat the supplied Daithal "
+        "Read and write Devanagari correctly; do not transliterate Sanskrit into "
+        "Roman script. Work in classical Sanskrit and Devanagari. Treat the supplied Daithal "
         "Rishi, Devata and Chhanda strings as immutable source data. Never add, "
         "remove, reinterpret, transliterate, or silently correct them. Do not "
         "invent missing metadata. Compose only from the supplied groups and "
@@ -215,13 +229,21 @@ def compose_and_review_with_ollama(sukta, base_url, model, timeout):
         [
             {"role": "system", "content": system},
             {"role": "user", "content": (
-                "Create a concise Anukramani-style Sanskrit introduction for "
-                "this Suktani, based only on this JSON source:\n"
+                "First preserve and present the complete per-mantra metadata list "
+                "(Richa reference, Chhanda, Rishi, Devata) exactly as supplied. "
+                "Then attempt a concise Anukramani-style Sanskrit introduction in "
+                "Devanagari, based only on this JSON source:\n"
                 + json.dumps(source, ensure_ascii=False, indent=2)
-                + "\nReturn JSON with keys: draft_devanagari (string), "
-                "literal_basis (string), grammatical_choices (array of strings), "
-                "uncertainties (array of strings), source_data_warnings (array of strings). "
-                "If metadata is missing, do not compose as though it were complete."
+                + "\nReturn JSON with keys: devanagari_script_check (string), "
+                "per_mantra_metadata (array; repeat each supplied ref and its exact "
+                "rishi/devata/chhanda values without edits), draft_devanagari (string "
+                "or empty string if you cannot compose reliably), composition_status "
+                "(one of 'drafted-needs-review', 'metadata-list-only'), literal_basis "
+                "(string), grammatical_choices (array of strings), uncertainties "
+                "(array of strings), source_data_warnings (array of strings). "
+                "If metadata is missing or you cannot compose a defensible Sanskrit "
+                "sentence, leave draft_devanagari empty and use metadata-list-only. "
+                "Never replace the per-mantra metadata list with the prose draft."
             )},
         ],
         timeout,
@@ -256,6 +278,7 @@ def compose_and_review_with_ollama(sukta, base_url, model, timeout):
         "model_self_review": critique,
         "human_approval_required": True,
         "source_metadata_modified": False,
+        "fallback": "per-mantra Daithal metadata list remains available independently of the Sanskrit draft",
     }
 
 
