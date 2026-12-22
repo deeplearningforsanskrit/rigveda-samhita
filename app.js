@@ -2290,8 +2290,8 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
     }
     return true;
   })();
-  if (isUnionOfCompleteRigvedaSuktas) {
-    // Only a union of complete Rigveda Suktas may use Samhita-level metadata.
+  if (collection.showSuktaMetadata === true || isUnionOfCompleteRigvedaSuktas) {
+    // Complete-Sukta unions use Samhita-level metadata; preserve explicit legacy opt-ins (e.g. Manyu).
     const metadataKeys = [...new Set(entries
       .filter(item => !item.is_parishisht)
       .map(suktaKey)
