@@ -2245,8 +2245,8 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
       (!Array.isArray(section.mantras) || section.mantras.length === 0)
     );
   if (collection.showSuktaMetadata === true || isUnionOfCompleteRigvedaSuktas) {
-    // Manyu Sukta's metadata entries are presented together below the
-    // collection invocation.
+    // Complete-Sukta collections use their existing Samhita-level metadata.
+    // Explicitly curated mantra selections can opt in separately (e.g. Manyu).
     const metadataKeys = [...new Set(entries
       .filter(item => !item.is_parishisht)
       .map(suktaKey)
