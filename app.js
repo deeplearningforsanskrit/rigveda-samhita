@@ -2,6 +2,7 @@ let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
 let SUKTA_CHHANDA_METADATA = {};
+let RICHA_METADATA = {};
 let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
@@ -2291,8 +2292,7 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
     return true;
   })();
   if (isUnionOfCompleteRigvedaSuktas) {
-    // Only collections made entirely of complete Rigveda Suktas use
-    // Samhita-level metadata; no collection-level opt-in bypasses this rule.
+    // Complete-Sukta collections use the existing Samhita-level metadata.
     const metadataKeys = [...new Set(entries
       .filter(item => !item.is_parishisht)
       .map(suktaKey)
@@ -2303,6 +2303,67 @@ function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
       const metadataElement = document.createElement("div");
       metadataElement.className = "sukta-metadata";
       metadataElement.textContent = metadata.text;
+      root.appendChild(metadataElement);
+    }
+  } else {
+    // For other collections, compactly group Daithal's per-Richa metadata.
+    // Rishi, Devata and Chhanda are grouped independently so one may be
+    // common across the collection while another varies by Richa.
+    const fields = [
+      ["rishi", "ऋषिः"],
+      ["devata", "देवता"],
+      ["chhanda", "छन्दः"]
+    ];
+    const toDevanagari = value => String(value).replace(/\\d/g, digit => "०१२३४५६७८९"[Number(digit)]);
+    const groupsForField = field => {
+      const groups = [];
+      const seen = new Set();
+      for (const item of entries) {
+        if (item.is_parishisht || !Number.isInteger(item.mandala) ||
+            !Number.isInteger(item.sukta) || !Number.isInteger(item.mantra)) continue;
+        const ref = `${item.mandala}.${item.sukta}.${item.mantra}`;
+        if (seen.has(ref)) continue;
+        seen.add(ref);
+        const value = String(RICHA_METADATA[ref]?.[field] || "").trim();
+        if (!value) continue;
+        const previous = groups[groups.length - 1];
+        if (previous && previous.value === value && item.mantra === previous.last + 1 &&
+            item.mandala === previous.mandala && item.sukta === previous.sukta) {
+          previous.last = item.mantra;
+        } else {
+          groups.push({ value, first: item.mantra, last: item.mantra, mandala: item.mandala, sukta: item.sukta });
+        }
+      }
+      return groups;
+    };
+    const metadataLines = fields.map(([field, label]) => {
+      const groups = groupsForField(field);
+      if (!groups.length) return null;
+      const allSame = groups.length === 1;
+      const valueText = allSame
+        ? groups[0].value
+        : groups.map(group => {
+            const range = group.first === group.last
+              ? toDevanagari(group.first)
+              : `${toDevanagari(group.first)}–${toDevanagari(group.last)}`;
+            return `${range} — ${group.value}`;
+          }).join("; ");
+      return { label, valueText };
+    }).filter(Boolean);
+    if (metadataLines.length) {
+      const metadataElement = document.createElement("div");
+      metadataElement.className = "suktani-richa-metadata";
+      for (const line of metadataLines) {
+        const row = document.createElement("div");
+        row.className = "suktani-richa-metadata-line";
+        const label = document.createElement("span");
+        label.className = "suktani-richa-metadata-label";
+        label.textContent = line.label;
+        const value = document.createElement("span");
+        value.textContent = line.valueText;
+        row.append(label, value);
+        metadataElement.appendChild(row);
+      }
       root.appendChild(metadataElement);
     }
   }
@@ -2327,6 +2388,16 @@ async function loadSuktaCollections() {
     } catch (metadataError) {
       console.warn("[Suktas] Could not load Chhanda-Rishi-Devata metadata:", metadataError);
       SUKTA_CHHANDA_METADATA = {};
+    }
+    try {
+      const richaMetadataResponse = await fetch("./richa-metadata.json", { cache: "no-store" });
+      if (richaMetadataResponse.ok) {
+        const metadata = await richaMetadataResponse.json();
+        RICHA_METADATA = metadata && typeof metadata === "object" ? metadata : {};
+      }
+    } catch (metadataError) {
+      console.warn("[Suktas] Could not load Daithal Richa metadata:", metadataError);
+      RICHA_METADATA = {};
     }
     const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
     SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
