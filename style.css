@@ -3084,3 +3084,7 @@ body.show-reader-sukta-metadata .reader-sukta-metadata {
   line-height: 1.8;
   text-align: center;
 }
+
+/* Padapatha is a Settings checkbox, not a reader-toolbar button. */
+#togglePadaBtn { appearance: auto; -webkit-appearance: auto; width: 18px; height: 18px; min-width: 18px; min-height: 18px; margin: 0; padding: 0; border: 0; border-radius: 3px; background: transparent; color: inherit; box-shadow: none; cursor: pointer; accent-color: #94a3b8; justify-self: start; }
+#togglePadaBtn:hover, #togglePadaBtn.active { background: transparent; border-color: transparent; }
