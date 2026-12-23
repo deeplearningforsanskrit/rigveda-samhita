@@ -1267,22 +1267,6 @@ if (shareBtn) {
   const search = document.getElementById("search");
 
   // Keep the navigation control in the search row on narrow screens.
-  const responsiveNavigationToggle = document.getElementById("navigationToggle");
-  const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
-  const moreTogglePlaceholder = document.getElementById("moreActionsTogglePlaceholder");
-  const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
-  const syncMobileHeaderLayout = () => {
-    if (mobileHeaderLayout.matches) {
-      if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
-        moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
-      }
-    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
-      navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
-    }
-  };
-  syncMobileHeaderLayout();
-  mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
-
   const moreActionsToggle = document.getElementById("moreActionsToggle");
   const moreActionsMenu = document.getElementById("moreActionsMenu");
   if (moreActionsToggle && moreActionsMenu) {
