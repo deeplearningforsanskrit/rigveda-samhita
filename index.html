@@ -16,8 +16,35 @@
   <script data-goatcounter="https://rigveda-samhita.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 
+  <style>
+    body.access-locked > :not(#accessGate) { display: none !important; }
+    #accessGate { min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 24px; background: #f4efe4; color: #29231d; font-family: system-ui, sans-serif; }
+    #accessGate[hidden] { display: none !important; }
+    /* Author styles can override the browser's default [hidden] rendering. */
+    #accessGate button[hidden],
+    #accessGate p[hidden] { display: none !important; }
+    #accessGate .access-card { width: min(100%, 440px); box-sizing: border-box; padding: 28px; border: 1px solid #d8cbb5; border-radius: 16px; background: #fffdf8; box-shadow: 0 12px 36px #33221112; }
+    #accessGate h1 { margin: 0 0 8px; font-size: 1.55rem; }
+    #accessGate p { line-height: 1.6; }
+    #accessGate button { width: 100%; border: 0; border-radius: 8px; padding: 12px 16px; margin-top: 10px; cursor: pointer; font-size: 1rem; }
+    #accessGate button:disabled { opacity: .6; cursor: wait; }
+    #accessGate .access-primary { background: #7b241c; color: white; }
+    #accessGate .access-secondary { background: #eee7dc; color: #29231d; }
+    #accessGate .access-muted { color: #665d51; font-size: .9rem; overflow-wrap: anywhere; }
+    #accessGate .access-error { color: #a11; }
+  </style>
 </head>
-<body>
+<body class="access-locked">
+  <section id="accessGate" aria-live="polite">
+    <div class="access-card">
+      <h1>ऋग्वेद संहिता</h1>
+      <p id="accessMessage">प्रवेश व्यवस्था तपासत आहोत…</p>
+      <p class="access-muted">Google खात्याने प्रवेश केल्यास, तुमचे नाव आणि ईमेल पत्ता Firebase Authentication कडे पाठवला जाईल. याचा उपयोग तुमची ओळख निश्चित करण्यासाठी केला जाईल. वाचनासाठी स्वतंत्र मंजुरीची आवश्यकता नाही. तुमचा Google पासवर्ड या संकेतस्थळाला मिळत नाही.</p>
+      <p id="accessIdentity" class="access-muted" hidden></p>
+      <button id="accessSignIn" class="access-primary" type="button" hidden>Google खात्याने प्रवेश करा</button>
+      <button id="accessSignOut" class="access-secondary" type="button" hidden>दुसऱ्या Google खात्याने प्रयत्न करा</button>
+    </div>
+  </section>
 <div class="topbar-head sticky-topbar-head">
     <button id="settingsToggle" class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="readerSettingsPanel" title="Settings">⚙</button>
   <div class="topbar-title-group">
@@ -85,6 +112,14 @@
       <label for="showLinkedSuktaniToggle" id="showLinkedSuktaniLabel">संबंधित सूक्तानि दाखवा</label>
       <input id="showLinkedSuktaniToggle" type="checkbox" />
     </div>
+    <div class="settings-scroll-row">
+      <label for="showSuktaMetadataToggle" id="showSuktaMetadataLabel">सूक्त ऋषि, देवता व छन्द दाखवा</label>
+      <input id="showSuktaMetadataToggle" type="checkbox" />
+    </div>
+    <div class="settings-scroll-row">
+      <label for="togglePadaBtn" id="padaPathaLabel">पदपाठ दाखवा</label>
+      <input id="togglePadaBtn" type="checkbox" />
+    </div>
     <div class="settings-storage-row" aria-live="polite">
       <span id="storageUsageLabel">संचय वापर:</span>
       <output id="storageUsageValue">—</output>
@@ -111,22 +146,14 @@
       />
       <button id="filterBtn" type="button">शोध निकष</button>
       <button id="navigationToggle" class="navigation-toggle compact-action-toggle" type="button" aria-label="Go" aria-expanded="false" aria-controls="jumpNavigationPanel"><span id="navigationToggleLabel">जा</span><span class="navigation-toggle-chevron" aria-hidden="true">▾</span></button>
-      <span id="moreActionsTogglePlaceholder" aria-hidden="true"></span>
       <button id="searchCloseBtn" class="search-close-btn" type="button" aria-label="Close search">×</button>
     </div>
 
 <div class="nav-toolbar">
   <div class="nav-buttons">
     <button id="prevTop" class="nav-btn">← मागे</button>
-    <div class="more-actions-wrap">
-      <button id="moreActionsToggle" class="nav-btn more-actions-toggle" type="button" aria-expanded="false" aria-controls="moreActionsMenu">अधिक ▾</button>
-      <div id="moreActionsMenu" class="more-actions-menu hidden">
-        <button id="shareBtn" type="button">दुवा पाठवा</button>
-        <button id="copyAllBtn" type="button">क्लिपबोर्डवर नक्कल करा</button>
-      </div>
-    </div>
+    <button id="shareBtn" class="nav-btn" type="button">दुवा पाठवा</button>
     <button id="headerInstallButton" class="nav-btn install-nav-btn" type="button">⬇ ॲप</button>
-    <button id="togglePadaBtn" class="nav-btn">पदपाठ: बंद</button>
     <button id="suktasToggle" class="nav-btn suktas-nav-btn" type="button" disabled>सूक्तानि</button>
     <button id="nextTop" class="nav-btn">पुढे →</button>
   </div>
@@ -141,7 +168,6 @@
 <div class="options-toolbar">
 
   <div class="jump-navigation-section">
-    <span id="navigationTogglePlaceholder" aria-hidden="true"></span>
     <div id="jumpNavigationPanel" class="jump-navigation-panel hidden">
   <button id="navigationPanelClose" class="navigation-panel-close" type="button" aria-label="Close navigation" title="Close navigation">×</button>
   <div class="jump-controls" role="group" aria-label="Mantra navigation">
@@ -186,6 +212,7 @@
       <span>Developed by <a href="https://abhi-glitchhg.github.io/" target="_blank" rel="noopener noreferrer"> अभिजित श्रीराम देव</a></span>
       <a href="https://deeplearningforsanskrit.github.io/" target="_blank" rel="noopener noreferrer">Project Website</a>
       <a href="sources.html">Sources</a>
+      <a href="contribute/">योगदान द्या</a>
     </div>
 
   <div id="filterModal" class="modal hidden">
@@ -238,8 +265,7 @@
     </div>
   </main>
 
-  <script src="app.js"></script>
-  <script src="first-tour.js"></script>
+  <script type="module" src="reader-access.js"></script>
 
 
 
@@ -273,42 +299,8 @@
 
     const SESSION_DISMISS_KEY = 'rigveda-pwa-install-dismissed-this-session';
     let deferredInstallPrompt = null;
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    let isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (isIOS) document.documentElement.classList.add('ios-install');
-
-    const installCopy = {
-      mr: {
-        button: '⌂ मुख्यपृष्ठावर जोडा',
-        description: 'Safari मधून ऋग्वेद अँप म्हणून जोडा.',
-        help: 'Safari मध्ये Share (चौकोनातून वर जाणारा बाण) दाबा, नंतर “मुख्यपृष्ठावर जोडा” निवडा.'
-      },
-      en: {
-        button: 'Add to Home Screen',
-        description: 'Add Rigveda to your Home Screen from Safari.',
-        help: 'In Safari, tap Share (the square with the up arrow), then choose “Add to Home Screen”.'
-      },
-      te: {
-        button: 'హోమ్ స్క్రీన్‌కు జోడించండి',
-        description: 'Safari ద్వారా ఋగ్వేదాన్ని హోమ్ స్క్రీన్‌కు జోడించండి.',
-        help: 'Safariలో Share నొక్కి, “Add to Home Screen” ఎంచుకోండి.'
-      },
-      kn: {
-        button: 'ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ',
-        description: 'Safari ಮೂಲಕ ಋಗ್ವೇದವನ್ನು ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ.',
-        help: 'Safariಯಲ್ಲಿ Share ಒತ್ತಿ, “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ.'
-      }
-    };
-    window.updatePwaInstallLanguage = () => {
-      const language = localStorage.getItem('rigvedaUiLanguage') || 'mr';
-      const copy = installCopy[language] || installCopy.mr;
-      if (!isIOS) return;
-      [installButton, settingsInstallButton, headerInstallButton].forEach(button => {
-        if (button) button.textContent = copy.button;
-      });
-      descriptionEl.textContent = copy.description;
-    };
-    window.updatePwaInstallLanguage();
     // Shared PWA-installed check: use the same detection for every install entry point.
     const isPwaInstalled = () => window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
@@ -355,13 +347,11 @@
 
       helpEl.hidden = false;
       if (isIOS) {
-        const language = localStorage.getItem('rigvedaUiLanguage') || 'mr';
-        const copy = installCopy[language] || installCopy.mr;
-        helpEl.textContent = copy.help;
+        helpEl.textContent = 'In Safari, tap Share, then choose “Add to Home Screen”.';
       } else {
         helpEl.textContent = 'Open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.';
       }
-      if (!isIOS) descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
+      descriptionEl.textContent = 'Follow these steps to add Rigveda Samhita to your device.';
       promptEl.hidden = false;
     };
 

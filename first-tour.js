@@ -20,9 +20,9 @@
         ["सूक्तानि पाहा", "सूक्तानि उघडण्यासाठी ते बटण दाबा. बटण अद्याप सक्रिय नसेल, तर सूक्तांची माहिती लोड होईपर्यंत थांबा."],
         ["सूक्त निवडा", "सूक्तानि यादीतून कोणतेही सूक्त निवडा; त्यातील मंत्र उघडतील."],
         ["संकलित सूक्त वाचा", "या संग्रहात निवडलेले मंत्र एकत्र दाखवले जातात. ते संहितेतील वेगवेगळ्या ठिकाणचे असू शकतात. यादीत किंवा संहितेत परत जाण्याचे बटण वापरा."],
-        ["पदपाठ पहा", "उपलब्ध असल्यास पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
+        ["पदपाठ पहा", "सेटिंग्जमधून पदपाठ सुरू किंवा बंद करून मंत्राचे पदानुसार रूप पाहा."],
         ["स्वयंस्क्रोल", "वाचन करताना मंत्र आपोआप पुढे नेण्यासाठी स्वयंस्क्रोल वापरा. गती सेटिंग्जमधून बदलता येते."],
-        ["दुवा पाठवा आणि नक्कल करा", "अधिक या मेनूमधून सध्याचा दुवा पाठवा किंवा मंत्रांचा मजकूर क्लिपबोर्डवर नक्कल करा."]
+        ["दुवा पाठवा", "हे बटण वापरून सध्याच्या सूक्ताचा दुवा पाठवा."]
       ],
       skip: "दौरा वगळा", start: "दौरा सुरू करा", next: "पुढे", back: "मागे", finish: "वाचन सुरू करा",
       step: "पायरी", replay: "ॲपचा परिचय पुन्हा पहा", close: "बंद करा"
@@ -40,9 +40,9 @@
         ["Explore Suktani", "Tap Suktani to open the curated collections. If the button is not enabled yet, wait for the collection data to finish loading."],
         ["Choose a collection", "Select any collection from the Suktani list to open its mantras."],
         ["Read a curated collection", "The collection brings together its selected mantras. They may come from different places in the Samhita; use the button to return to the Suktani list or the Samhita."],
-        ["View Padapatha", "Where available, switch Padapatha on or off to read the word-by-word form of a mantra."],
+        ["View Padapatha", "Switch Padapatha on or off in Settings to read the word-by-word form of a mantra."],
         ["Auto-scroll", "Use auto-scroll to move through the mantras while reading. Adjust its speed in Settings."],
-        ["Share and copy", "Open More to share a link to the current location or copy mantra text to your clipboard."]
+        ["Share link", "Use this button to share a link to the current Sukta."]
       ],
       skip: "Skip tour", start: "Start tour", next: "Next", back: "Back", finish: "Start reading",
       step: "Step", replay: "Replay app introduction", close: "Close"
@@ -62,7 +62,7 @@
         ["సంకలిత సూక్తాన్ని చదవండి", "ఈ సంకలనం ఎంపిక చేసిన మంత్రాలను ఒకచోట చూపిస్తుంది. అవి సంహితలోని వేర్వేరు స్థానాల నుంచి వచ్చి ఉండవచ్చు. జాబితాకు లేదా సంహితకు తిరిగి వెళ్లే బటన్‌ను ఉపయోగించండి."],
         ["పదపాఠం చూడండి", "అందుబాటులో ఉన్నప్పుడు పదపాఠాన్ని ఆన్ లేదా ఆఫ్ చేసి మంత్రాన్ని పదాల వారీగా చదవండి."],
         ["ఆటో-స్క్రోల్", "చదువుతున్నప్పుడు మంత్రాలను స్వయంచాలకంగా ముందుకు తీసుకెళ్లడానికి ఆటో-స్క్రోల్ ఉపయోగించండి. వేగాన్ని సెట్టింగ్స్‌లో మార్చవచ్చు."],
-        ["పంచుకోండి మరియు కాపీ చేయండి", "More మెనూను తెరిచి ప్రస్తుత స్థానం లింక్‌ను పంచుకోండి లేదా మంత్ర పాఠ్యాన్ని కాపీ చేయండి."]
+        ["లింక్‌ను పంచుకోండి", "ప్రస్తుత సూక్తానికి లింక్‌ను పంచుకోవడానికి ఈ బటన్‌ను ఉపయోగించండి."]
       ],
       skip: "దాటవేయి", start: "ప్రారంభించు", next: "తదుపరి", back: "వెనుకకు", finish: "చదవడం ప్రారంభించండి",
       step: "దశ", replay: "అనువర్తన పరిచయాన్ని మళ్లీ చూడండి", close: "మూసివేయి"
@@ -82,7 +82,7 @@
         ["ಸಂಕಲಿತ ಸೂಕ್ತಾನಿಯನ್ನು ಓದಿ", "ಈ ಸಂಗ್ರಹವು ಆಯ್ದ ಮಂತ್ರಗಳನ್ನು ಒಟ್ಟಿಗೆ ತೋರಿಸುತ್ತದೆ. ಅವು ಸಂಹಿತೆಯ ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳಿಂದ ಬಂದಿರಬಹುದು. ಪಟ್ಟಿಗೆ ಅಥವಾ ಸಂಹಿತೆಗೆ ಮರಳುವ ಬಟನ್ ಬಳಸಿ."],
         ["ಪದಪಾಠ ನೋಡಿ", "ಲಭ್ಯವಿರುವಲ್ಲಿ ಪದಪಾಠವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಿ ಮಂತ್ರದ ಪದವಿಭಾಗದ ರೂಪವನ್ನು ಓದಿ."],
         ["ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್", "ಓದುವಾಗ ಮಂತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದಕ್ಕೆ ಸಾಗಿಸಲು ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಬಳಸಿ. ವೇಗವನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."],
-        ["ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಕಲಿಸಿ", "More ಮೆನು ತೆರೆಯಿರಿ; ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ಮಂತ್ರದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ."]
+        ["ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ", "ಪ್ರಸ್ತುತ ಸೂಕ್ತದ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಲು ಈ ಬಟನ್ ಬಳಸಿ."]
       ],
       skip: "ಬಿಟ್ಟುಬಿಡಿ", start: "ಪ್ರಾರಂಭಿಸಿ", next: "ಮುಂದೆ", back: "ಹಿಂದೆ", finish: "ಓದಲು ಪ್ರಾರಂಭಿಸಿ",
       step: "ಹಂತ", replay: "ಅಪ್ಲಿಕೇಶನ್ ಪರಿಚಯವನ್ನು ಮತ್ತೆ ನೋಡಿ", close: "ಮುಚ್ಚಿ"
@@ -230,8 +230,8 @@
 
     const targets = [".script-selector", ".sticky-topbar-head", "#search", "#search", "#navigationToggle",
       ["#prevTop", "#nextTop"], "#suktasToggle",
-      ".sukta-collection-item", ".collection-reader-title", "#togglePadaBtn",
-      "#floatingAutoScrollToggle", "#moreActionsToggle"];
+      ".sukta-collection-item", ".collection-reader-title", "#padaPathaLabel",
+      "#floatingAutoScrollToggle", "#shareBtn"];
     if (step === 1) {
       $("#topbar")?.classList.add("collapsed");
       nextButton.hidden = true;
@@ -239,7 +239,7 @@
       nextButton.hidden = false;
     }
 
-    if (step === 0) {
+    if (step === 0 || step === 9) {
       const panel = $("#readerSettingsPanel");
       if (panel?.classList.contains("hidden")) {
         openedSettingsForTour = true;
@@ -250,11 +250,6 @@
       $("#readerSettingsPanel")?.classList.add("hidden");
       $("#settingsToggle")?.setAttribute("aria-expanded", "false");
       openedSettingsForTour = false;
-    }
-    if (step === 11) {
-      $("#moreActionsMenu")?.classList.remove("hidden");
-    } else {
-      $("#moreActionsMenu")?.classList.add("hidden");
     }
 
     // Reader controls must be visible before the tour highlights them.
@@ -319,7 +314,6 @@
     clearTarget();
     $("#firstTourOverlay").hidden = true;
     document.body.classList.remove("first-tour-active");
-    $("#moreActionsMenu")?.classList.add("hidden");
     if (openedSettingsForTour) {
       $("#readerSettingsPanel")?.classList.add("hidden");
       $("#settingsToggle")?.setAttribute("aria-expanded", "false");

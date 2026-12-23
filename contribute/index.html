@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>योगदान द्या | ऋग्वेद संहिता</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="./contribute.css">
+</head>
+<body>
+  <main class="page-shell">
+    <a class="back-link" href="../index.html">← ऋग्वेद संहिता</a>
+    <header class="page-header">
+      <p class="eyebrow">RIGVEDA SAMHITA</p>
+      <h1>योगदान द्या</h1>
+      <p class="subtitle">सूक्ते सुचवा आणि उपलब्ध सूक्तांसाठी योगदान द्या.</p>
+    </header>
+
+    <section id="loginPanel" class="panel auth-panel" aria-labelledby="loginTitle">
+      <div class="panel-icon" aria-hidden="true">ॐ</div>
+      <h2 id="loginTitle">Google खात्याने प्रवेश करा</h2>
+      <p>सूक्ते सुचवण्यासाठी, योगदान देण्यासाठी आणि इतरांचे योगदान पाहण्यासाठी प्रवेश करा.</p>
+      <button id="googleSignIn" class="google-button" type="button"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
+      <p id="authStatus" class="status" role="status" aria-live="polite">प्रवेश व्यवस्था तयार होत आहे…</p>
+    </section>
+
+    <section id="accountPanel" class="panel account-panel" hidden aria-labelledby="welcomeTitle">
+      <div class="account-heading">
+        <div><p class="eyebrow">CONTRIBUTOR ACCOUNT</p><h2 id="welcomeTitle">स्वागत आहे</h2></div>
+        <button id="signOut" class="text-button" type="button">Sign out</button>
+      </div>
+      <div class="profile">
+        <img id="userPhoto" class="avatar" alt="" hidden>
+        <div><strong id="userName"></strong><span id="userEmail" class="muted"></span></div>
+      </div>
+      <p id="accountStatus" class="status" role="status" aria-live="polite"></p>
+      <button id="requestAccess" class="primary-button" type="button" hidden>प्रवेशासाठी विनंती करा</button>
+      <p id="requestAccessStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="portal" hidden>
+      <section class="content-section">
+        <div class="section-heading"><div><p class="eyebrow">योगदान</p><h2>सूक्त योगदान सूची</h2></div><button id="refreshButton" class="text-button" type="button">Refresh</button></div>
+        <p class="muted-copy">प्रत्येक सूक्ताची सद्यस्थिती येथे दिसेल. सादर केलेला मजकूर इतर योगदानकर्त्यांनाही पाहता येईल.</p>
+        <div id="suktaList" class="entry-list"><p class="empty-state">सूची लोड होत आहे…</p></div>
+      </section>
+
+      <section class="panel suggestion-panel">
+        <div class="section-heading"><div><p class="eyebrow">नवीन सूचना</p><h2>नवीन सूक्त सुचवा</h2></div><span class="pill open-pill">थेट उपलब्ध</span></div>
+        <p class="muted-copy">उदा. मन्युसूक्त, श्रीसूक्त, मेधासूक्त. सूक्त सुचवल्यानंतर ते लगेच योगदान सूचीमध्ये उपलब्ध होईल.</p>
+        <form id="suggestionForm" class="stack">
+          <label for="suggestionName">सूक्ताचे नाव <span class="required">*</span></label>
+          <input id="suggestionName" maxlength="120" required placeholder="उदा. मन्युसूक्त">
+          <label for="suggestionDescription">वर्णन (ऐच्छिक)</label>
+          <textarea id="suggestionDescription" rows="2" maxlength="1000" placeholder="सूक्ताबद्दल थोडक्यात माहिती"></textarea>
+          <label for="suggestionReference">संदर्भ / स्रोत (ऐच्छिक)</label>
+          <input id="suggestionReference" maxlength="500" placeholder="ग्रंथ, शाखा किंवा संदर्भ">
+          <button class="primary-button" type="submit">सूक्त सूचीमध्ये जोडा</button>
+          <p id="suggestionStatus" class="status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="adminPanel" class="panel admin-panel" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Admin पॅनेल</h2></div><span class="pill admin-pill">Admin</span></div>
+        <div><h3>सादर केलेल्या योगदानांची तपासणी</h3><div id="submissionQueue" class="entry-list compact"></div></div>
+      </section>
+    </div>
+
+    <dialog id="submissionDialog" class="dialog">
+      <form id="submissionForm" class="stack">
+        <div class="section-heading"><div><p class="eyebrow">CONTRIBUTE</p><h2 id="submissionTitle">सूक्तासाठी योगदान</h2></div><button id="closeSubmission" class="text-button" type="button">Close</button></div>
+        <p class="muted-copy">ऋग्वेद संकेतस्थळावर उपलब्ध असलेल्या मंत्रांसाठी त्यांचे ID द्या. एखादा मंत्र संकेतस्थळावर सापडत नसल्यास, त्याचा मूळ मंत्रमजकूर आणि उपलब्ध असल्यास स्वर व संदर्भ खालील प्रतिसादात द्या. सादर केलेली माहिती इतर योगदानकर्त्यांनाही पाहता येईल.</p>
+        <input id="submissionSuktaId" type="hidden">
+        <label for="mantraRefs">या सूक्तात समाविष्ट करावयाचे मंत्र क्रमांक <span class="required">*</span></label>
+        <textarea id="mantraRefs" rows="8" required maxlength="12000" placeholder="प्रत्येक ओळीत एक मंत्र क्रमांक लिहा"></textarea>
+        <p class="muted-copy">प्रत्येक ओळीत मंत्र क्रमांक किंवा आवश्यक मजकूर लिहा. मंत्रांचा क्रम तुम्ही ठरवू शकता; ऋग्वेदातील मूळ क्रम पाळण्याची अट नाही. सलग मंत्रांसाठी range वापरू शकता. उदाहरणार्थ, 07.054.01 - 07.055.01. प्रत्येक स्वतंत्र मंत्र किंवा range नवीन ओळीत लिहा. मंत्रांच्या क्रमावर किंवा ID स्वरूपावर कोणतेही निर्बंध नाहीत.</p>
+        <label for="contentNotes">संकेतस्थळावर न सापडलेल्या मंत्रांचा मूळ मजकूर, स्वर किंवा संदर्भ (ऐच्छिक)</label>
+        <textarea id="contentNotes" rows="4" maxlength="12000" placeholder="संकेतस्थळावर न सापडलेल्या मंत्रांचा मूळ मजकूर येथे द्या. उपलब्ध असल्यास स्वर व संदर्भही जोडा."></textarea>
+        <button class="primary-button" type="submit">योगदान सादर करा</button>
+        <p id="submissionStatus" class="status" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="viewDialog" class="dialog">
+      <div class="section-heading"><div><p class="eyebrow">SUBMISSION DETAILS</p><h2 id="viewTitle">सादर केलेले योगदान</h2></div><button id="closeView" class="text-button" type="button">Close</button></div>
+      <div id="viewContent" class="submission-content"></div>
+    </dialog>
+    <footer>वन्दे गुरु परम्पराम्</footer>
+  </main>
+  <script type="module" src="./contribute.js"></script>
+</body>
+</html>

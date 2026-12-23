@@ -1,7 +1,7 @@
 // sw.js
 // The local fallback version name — only used when offline and no prior cache exists.
 // When online, the authoritative version is always fetched from version.json.
-const FALLBACK_CACHE_NAME = 'rigveda-शुक-1';
+const FALLBACK_CACHE_NAME = 'rigveda-ज्मा 5';
 
 // Precache only the default Devanagari dataset. Alternate scripts are fetched
 // on demand by app.js; the fetch handler below caches them after first use.
@@ -17,7 +17,11 @@ const ASSETS_TO_CACHE = [
   './app.js',
   './search-worker.js',
   './version.json',
+  './published-suktas.js',
+  './reader-access.js',
+  './contribute/firebase-config.js',
   './suktas.json',
+  './chhanda-rishi-devata.json',
   './fonts/TiroDevanagariSanskrit-devanagari.woff2',
   './fonts/TiroDevanagariSanskrit-latin-ext.woff2',
   './fonts/TiroDevanagariSanskrit-latin.woff2',
@@ -39,7 +43,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// ─── ACTIVATE ───────────────────────────────────────────────────────────────
+// ─── ACTIVATE ────────────────────────────────────────────────────────────────
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -102,30 +106,20 @@ const AUDIO_CACHE_NAME = 'rigveda-audio-v1';
 const AUDIO_BUCKET_ORIGIN = 'https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev';
 
 self.addEventListener('fetch', (event) => {
-  // Audio lives on the public Cloudflare R2 host. Cache it separately from
-  // versioned app assets so app updates never erase a user's downloaded audio.
   if (event.request.method === 'GET') {
     const audioURL = new URL(event.request.url);
-    if (audioURL.origin === AUDIO_BUCKET_ORIGIN &&
-        audioURL.pathname.startsWith('/jsdvv_recordings/audio/')) {
+    if (audioURL.origin === AUDIO_BUCKET_ORIGIN && audioURL.pathname.startsWith('/jsdvv_recordings/audio/')) {
       event.respondWith((async () => {
         const audioCache = await caches.open(AUDIO_CACHE_NAME);
         const cachedAudio = await audioCache.match(event.request, { ignoreVary: true });
         if (cachedAudio) return cachedAudio;
         const networkResponse = await fetch(event.request);
-        // A media element may request only a byte range (206 Partial Content).
-        // Never store that fragment as if it were the complete recording;
-        // full recordings are populated by the page's explicit prefetch.
-        const isRangeRequest = event.request.headers.has('range');
-        if (!isRangeRequest && (networkResponse.ok || networkResponse.type === 'opaque')) {
-          await audioCache.put(event.request, networkResponse.clone());
-        }
+        if (!event.request.headers.has('range') && (networkResponse.ok || networkResponse.type === 'opaque')) await audioCache.put(event.request, networkResponse.clone());
         return networkResponse;
       })());
       return;
     }
   }
-
   // Only handle same-origin GET requests. Keep the unlisted analytics dashboard
   // out of the app's offline cache so its private-use page is always fetched fresh.
   if (event.request.method !== 'GET') return;
@@ -153,7 +147,7 @@ self.addEventListener('fetch', (event) => {
 
       // Data files must be revalidated against the network so a manual cache
       // clear (or a fresh load) always gets the latest published JSON.
-      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/.test(requestURL.pathname);
+      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/.test(requestURL.pathname);
       if (isDataFile) {
         try {
           const networkResponse = await fetch(event.request, { cache: "no-store" });
@@ -186,7 +180,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'CLEAR_DATA_CACHE') {
     event.waitUntil((async () => {
-      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json)$/;
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/;
       for (const cacheName of await caches.keys()) {
         const cache = await caches.open(cacheName);
         for (const request of await cache.keys()) {

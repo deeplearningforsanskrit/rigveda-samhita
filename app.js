@@ -1,16 +1,37 @@
 let ENTRIES = [];
 let SUKTA_PAGES = [];
 let SUKTA_COLLECTIONS = [];
+let SUKTA_CHHANDA_METADATA = {};
+let COMMUNITY_PUBLISHED_SUKTAS = [];
 let CURRENT_COLLECTION_ID = null;
 let COLLECTION_LIST_OPEN = false;
 let CURRENT_PAGE_INDEX = 0;
 let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scrolling
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
-let SHOW_PADA_PATHA = false;
+let SHOW_PADA_PATHA = localStorage.getItem("rigvedaShowPadaPatha") === "true";
 
-// Public Cloudflare R2 bucket root for mantra recordings.
 const AUDIO_BASE_URL = "https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev/";
+const MANTRA_AUDIO_PATHS = {
+  "01.001.01": "jsdvv_recordings/audio/mandal01/sukta001/mantra001.mp3",
+  "01.001.02": "jsdvv_recordings/audio/mandal01/sukta001/mantra002.mp3",
+  "01.001.03": "jsdvv_recordings/audio/mandal01/sukta001/mantra003.mp3",
+  "01.001.04": "jsdvv_recordings/audio/mandal01/sukta001/mantra004.mp3",
+  "01.001.05": "jsdvv_recordings/audio/mandal01/sukta001/mantra005.mp3",
+  "01.001.06": "jsdvv_recordings/audio/mandal01/sukta001/mantra006.mp3",
+  "01.001.07": "jsdvv_recordings/audio/mandal01/sukta001/mantra007.mp3",
+  "01.001.08": "jsdvv_recordings/audio/mandal01/sukta001/mantra008.mp3",
+  "01.001.09": "jsdvv_recordings/audio/mandal01/sukta001/mantra009.mp3",
+  "01.002.01": "jsdvv_recordings/audio/mandal01/sukta002/mantra001.mp3",
+  "01.002.02": "jsdvv_recordings/audio/mandal01/sukta002/mantra002.mp3",
+  "01.002.03": "jsdvv_recordings/audio/mandal01/sukta002/mantra003.mp3",
+  "01.002.04": "jsdvv_recordings/audio/mandal01/sukta002/mantra004.mp3",
+  "01.002.05": "jsdvv_recordings/audio/mandal01/sukta002/mantra005.mp3",
+  "01.002.06": "jsdvv_recordings/audio/mandal01/sukta002/mantra006.mp3",
+  "01.002.07": "jsdvv_recordings/audio/mandal01/sukta002/mantra007.mp3",
+  "01.002.08": "jsdvv_recordings/audio/mandal01/sukta002/mantra008.mp3",
+  "01.002.09": "jsdvv_recordings/audio/mandal01/sukta002/mantra009.mp3"
+};
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
   ? SAVED_SCRIPT
@@ -21,47 +42,47 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 const UI_TRANSLATIONS = {
   mr: {
     settings: "सेटिंग्ज", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", audioPlaybackSpeed: "ध्वनीचा वेग:", seconds: "सेकंद", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "पांढरी", sepia: "पिवळी", continueReading: "वाचन पुढे सुरू ठेवा",
-    language: "भाषा:", more: "अधिक", previous: "← मागे", next: "पुढे →",
+    language: "भाषा:", previous: "← मागे", next: "पुढे →", padaPatha: "पदपाठ दाखवा",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
-    share: "दुवा पाठवा", go: "जा", padaOn: "पदपाठ: सुरू", padaOff: "पदपाठ: बंद",
+    share: "दुवा पाठवा", go: "जा", copy: "मजकूर नक्कल करा",
     searchPlaceholder: "मंत्र शोधा...", reportIssue: "त्रुटी कळवा", reportIssueMessage: "नमस्कार, ऋग्वेद संहिता संकेतस्थळाबाबत मला एक त्रुटी कळवायची आहे: ", script: "लिपी:", linkCopied: "दुवा नक्कल केला!",
     mandala: "मंडल", sukta: "सूक्त",
     autoScrollStart: "▶ स्वयंस्क्रोल सुरू करा", autoScrollPause: "Ⅱ थांबवा",
     autoScrollStartLabel: "स्वयंस्क्रोल सुरू करा", autoScrollPauseLabel: "स्वयंस्क्रोल थांबवा",
-    copy: "क्लिपबोर्डवर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा", collections: "सूक्तानि", backToCollections: "← सूक्त सूची", backToSamhita: "← ऋग्वेद संहिता", collectionUnavailable: "या सूक्तातील मंत्र सापडले नाहीत", collectionMembership: "सूक्तानि:", showLinkedSuktani: "संबंधित सूक्तानि दाखवा", seriousReadingMode: "गंभीर वाचन", storageUsage: "संचय वापर:", storageUnavailable: "संचय माहिती उपलब्ध नाही", clearAudioCache: "ध्वनी संचय पुसा", confirmClearAudioCache: "आधी साठवलेल्या सर्व मंत्रध्वनी फाइल्स पुसायच्या? त्या पुन्हा ऐकताना डाउनलोड होतील."
+    copy: "मजकूर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा", collections: "सूक्तानि", backToCollections: "← सूक्त सूची", backToSamhita: "← ऋग्वेद संहिता", collectionUnavailable: "या सूक्तातील मंत्र सापडले नाहीत", collectionMembership: "सूक्तानि:", showLinkedSuktani: "संबंधित सूक्तानि दाखवा", seriousReadingMode: "गंभीर वाचन", storageUsage: "संचय वापर:", storageUnavailable: "संचय माहिती उपलब्ध नाही", clearAudioCache: "ध्वनी संचय पुसा", confirmClearAudioCache: "आधी साठवलेल्या सर्व मंत्रध्वनी फाइल्स पुसायच्या? त्या पुन्हा ऐकताना डाउनलोड होतील.", showSuktaMetadata: "सूक्त ऋषि, देवता व छन्द दाखवा"
   },
   en: {
     settings: "Settings", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", installApp: "⬇ App", scrollInterval: "Time per richa:", audioPlaybackSpeed: "Audio playback speed:", seconds: "seconds", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "White", sepia: "Yellow", continueReading: "Continue reading",
-    language: "Language:", more: "More", previous: "← Previous", next: "Next →",
+    language: "Language:", previous: "← Previous", next: "Next →", padaPatha: "Show Padapatha",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
-    share: "Share link", go: "Go", padaOn: "Padapatha: On", padaOff: "Padapatha: Off",
+    share: "Share link", go: "Go", copy: "Copy text",
     searchPlaceholder: "Search mantras...", reportIssue: "Report Issue", reportIssueMessage: "Hello, I would like to report an issue with the Rigveda Samhita website: ", script: "Script:", linkCopied: "Link copied!",
     mandala: "Mandala", sukta: "Sukta",
     autoScrollStart: "▶ Auto-scroll", autoScrollPause: "Ⅱ Pause",
     autoScrollStartLabel: "Start mantra auto-scroll", autoScrollPauseLabel: "Pause mantra auto-scroll",
-    copy: "Copy to clipboard", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters", collections: "Suktas", backToCollections: "← All Suktas", backToSamhita: "← Rigveda Samhita", collectionUnavailable: "No mantras found for this sukta", collectionMembership: "Also in:", showLinkedSuktani: "Show linked Suktani", seriousReadingMode: "Serious reading mode", storageUsage: "Storage used:", storageUnavailable: "Storage information unavailable", clearAudioCache: "Clear audio cache", confirmClearAudioCache: "Clear all cached mantra audio files? They will be downloaded again when played."
+    copy: "Copy text", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters", collections: "Suktas", backToCollections: "← All Suktas", backToSamhita: "← Rigveda Samhita", collectionUnavailable: "No mantras found for this sukta", collectionMembership: "Also in:", showLinkedSuktani: "Show linked Suktani", seriousReadingMode: "Serious reading mode", storageUsage: "Storage used:", storageUnavailable: "Storage information unavailable", clearAudioCache: "Clear audio cache", confirmClearAudioCache: "Clear all cached mantra audio files? They will be downloaded again when played.", showSuktaMetadata: "Show Sukta Rishi, Devata and Chhanda"
   },
   te: {
     settings: "సెట్టింగ్‌లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", audioPlaybackSpeed: "ఆడియో వేగం:", seconds: "సెకన్లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "తెలుపు", sepia: "పసుపు", continueReading: "చదవడం కొనసాగించండి",
-    language: "భాష:", more: "మరిన్ని", previous: "← వెనుకకు", next: "తదుపరి →",
+    language: "భాష:", previous: "← వెనుకకు", next: "తదుపరి →", padaPatha: "పదపాఠాన్ని చూపించు",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
-    share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", padaOn: "పదపాఠం: ప్రారంభం", padaOff: "పదపాఠం: నిలిపివేత",
+    share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", copy: "పాఠ్యాన్ని కాపీ చేయండి",
     searchPlaceholder: "మంత్రాన్ని వెతకండి...", reportIssue: "లోపాన్ని నివేదించండి", reportIssueMessage: "నమస్కారం, ఋగ్వేద సంహిత వెబ్‌సైట్‌లోని ఒక సమస్యను తెలియజేయాలనుకుంటున్నాను: ", script: "లిపి:", linkCopied: "లింక్ కాపీ చేయబడింది!",
     mandala: "మండలం", sukta: "సూక్తం",
     autoScrollStart: "▶ ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPause: "Ⅱ ఆపండి",
     autoScrollStartLabel: "ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPauseLabel: "ఆటో స్క్రోల్ ఆపండి",
-    copy: "క్లిప్‌బోర్డ్‌కు కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి", collections: "సూక్తాలు", backToCollections: "← సూక్తాల జాబితా", backToSamhita: "← ఋగ్వేద సంహిత", collectionUnavailable: "ఈ సూక్తంలో మంత్రాలు కనబడలేదు", collectionMembership: "ఇతర సూక్తాలు:", showLinkedSuktani: "సంబంధిత సూక్తాలను చూపించు", seriousReadingMode: "గంభీర పఠన విధానం", storageUsage: "నిల్వ వినియోగం:", storageUnavailable: "నిల్వ సమాచారం అందుబాటులో లేదు", clearAudioCache: "ఆడియో కాష్‌ను తొలగించండి", confirmClearAudioCache: "కాష్‌లో ఉన్న అన్ని మంత్ర ఆడియో ఫైళ్లను తొలగించాలా? మళ్లీ వినేటప్పుడు అవి డౌన్‌లోడ్ అవుతాయి."
+    copy: "పాఠ్యాన్ని కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి", collections: "సూక్తాలు", backToCollections: "← సూక్తాల జాబితా", backToSamhita: "← ఋగ్వేద సంహిత", collectionUnavailable: "ఈ సూక్తంలో మంత్రాలు కనబడలేదు", collectionMembership: "ఇతర సూక్తాలు:", showLinkedSuktani: "సంబంధిత సూక్తాలను చూపించు", seriousReadingMode: "గంభీర పఠన విధానం", storageUsage: "నిల్వ వినియోగం:", storageUnavailable: "నిల్వ సమాచారం అందుబాటులో లేదు", clearAudioCache: "ఆడియో కాష్‌ను తొలగించండి", confirmClearAudioCache: "క్యాష్‌లో ఉన్న అన్ని మంత్ర ఆడియో ఫైళ్లను తొలగించాలా? మళ్లీ వినేటప్పుడు అవి డౌన్‌లోడ్ అవుతాయి.", showSuktaMetadata: "సూక్త ఋషి, దేవత, ఛందస్సు చూపించు"
   },
   kn: {
     settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", audioPlaybackSpeed: "ಆಡಿಯೊ ವೇಗ:", seconds: "ಸೆಕೆಂಡುಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಬಿಳಿ", sepia: "ಹಳದಿ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
-    language: "ಭಾಷೆ:", more: "ಇನ್ನಷ್ಟು", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →",
+    language: "ಭಾಷೆ:", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →", padaPatha: "ಪದಪಾಠ ತೋರಿಸಿ",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
-    share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", padaOn: "ಪದಪಾಠ: चालू", padaOff: "ಪದಪಾಠ: ಆಫ್",
+    share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", copy: "ಪಠ್ಯ ನಕಲಿಸಿ",
     searchPlaceholder: "ಮಂತ್ರವನ್ನು ಹುಡುಕಿ...", reportIssue: "ದೋಷ ವರದಿ ಮಾಡಿ", reportIssueMessage: "ನಮಸ್ಕಾರ, ಋಗ್ವೇದ ಸಂಹಿತಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿನ ಒಂದು ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ: ", script: "ಲಿಪಿ:", linkCopied: "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ!",
     mandala: "ಮಂಡಲ", sukta: "ಸೂಕ್ತ",
     autoScrollStart: "▶ ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPause: "Ⅱ ವಿರಾಮ",
     autoScrollStartLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPauseLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ವಿರಾಮಗೊಳಿಸಿ",
-    copy: "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ", collections: "ಸೂಕ್ತಗಳು", backToCollections: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", backToSamhita: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", collectionUnavailable: "ಈ ಸೂಕ್ತದಲ್ಲಿ ಮಂತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ", collectionMembership: "ಇತರ ಸೂಕ್ತಗಳು:", showLinkedSuktani: "ಸಂಬಂಧಿತ ಸೂಕ್ತಗಳನ್ನು ತೋರಿಸಿ", seriousReadingMode: "ಗಂಭೀರ ಓದುವಿಕೆ", storageUsage: "ಸಂಗ್ರಹ ಬಳಕೆ:", storageUnavailable: "ಸಂಗ್ರಹ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ", clearAudioCache: "ಆಡಿಯೊ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ", confirmClearAudioCache: "ಕ್ಯಾಶ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ ಮಂತ್ರ ಆಡಿಯೊ ಫೈಲ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಬೇಕೇ? ಮತ್ತೆ ಕೇಳುವಾಗ ಅವು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ."
+    copy: "ಪಠ್ಯ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ", collections: "ಸೂಕ್ತಗಳು", backToCollections: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", backToSamhita: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", collectionUnavailable: "ಈ ಸೂಕ್ತದಲ್ಲಿ ಮಂತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ", collectionMembership: "ಇತರ ಸೂಕ್ತಗಳು:", showLinkedSuktani: "ಸಂಬಂಧಿತ ಸೂಕ್ತಗಳನ್ನು ತೋರಿಸಿ", seriousReadingMode: "ಗಂಭೀರ ಓದುವಿಕೆ", storageUsage: "ಸಂಗ್ರಹ ಬಳಕೆ:", storageUnavailable: "ಸಂಗ್ರಹ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ", clearAudioCache: "ಆಡಿಯೊ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ", confirmClearAudioCache: "ಕ್ಯಾಶ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ ಮಂತ್ರ ಆಡಿಯೊ ಫೈಲ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಬೇಕೇ? ಮತ್ತೆ ಕೇಳುವಾಗ ಅವು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ.", showSuktaMetadata: "ಸೂಕ್ತ ಋಷಿ, ದೇವತೆ ಮತ್ತು ಛಂದಸ್ಸು ತೋರಿಸಿ"
   }
 };
 
@@ -215,22 +236,19 @@ function applyUiLanguage() {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
   };
-  setText("moreActionsToggle", t.more + " ▾");
+  setText("padaPathaLabel", t.padaPatha);
   setText("suktasToggle", t.collections);
-  const installLabel = document.documentElement.classList.contains("ios-install")
-    ? ({ mr: "⌂ मुख्यपृष्ठावर जोडा", en: "Add to Home Screen", te: "హోమ్ స్క్రీన్‌కు జోడించండి", kn: "ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ" }[CURRENT_UI_LANGUAGE] || t.installApp)
-    : t.installApp;
-  setText("headerInstallButton", installLabel);
-  setText("settingsInstallButton", installLabel);
-  if (typeof window.updatePwaInstallLanguage === "function") window.updatePwaInstallLanguage();
+  setText("headerInstallButton", t.installApp);
+  setText("settingsInstallButton", t.installApp);
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
   setText("clearCachedDataBtn", t.clearCachedData);
   setText("storageUsageLabel", t.storageUsage);
   setText("clearAudioCacheBtn", t.clearAudioCache);
-  setText("autoScrollIntervalLabel", t.scrollInterval);
   setText("audioPlaybackSpeedLabel", t.audioPlaybackSpeed);
+  setText("autoScrollIntervalLabel", t.scrollInterval);
   setText("showLinkedSuktaniLabel", t.showLinkedSuktani);
+  setText("showSuktaMetadataLabel", t.showSuktaMetadata);
   setText("seriousReadingModeLabel", t.seriousReadingMode);
   setText("readerFontSizeLabel", t.fontSize);
   setText("readerThemeLabel", t.theme);
@@ -255,7 +273,6 @@ function applyUiLanguage() {
   setText("scriptLabel", t.script);
   const selector = document.getElementById("uiLanguageSelect");
   if (selector && selector.value !== language) selector.value = language;
-  setText("copyAllBtn", t.copy);
   setText("floatingJumpLabel", t.floatingJump);
   const navigationToggle = document.getElementById("navigationToggle");
   if (navigationToggle) {
@@ -665,6 +682,7 @@ async function clearCachedData() {
 
 async function loadData(script = CURRENT_SCRIPT) {
   try {
+    await suktaCollectionsReady;
     CURRENT_SCRIPT = script;
 
     setStatus(`Loading ${getScriptName(script)}...`);
@@ -790,7 +808,7 @@ function flattenFlatRigvedaData(data) {
       anuvakaRef,
       text,
       padaPatha,
-      audio: typeof value?.audio === "string" ? value.audio.trim() : "",
+      audio: String(value?.audio ?? MANTRA_AUDIO_PATHS[rikNum || String(ref)] ?? "").trim(),
 
       mandala: rikParsed.mandala,
       sukta: rikParsed.sukta,
@@ -1264,7 +1282,6 @@ function bindEvents() {
   }
   const audioPlaybackSpeed = document.getElementById("audioPlaybackSpeed");
   if (audioPlaybackSpeed) {
-    // The selected speed is a reader preference and carries across the audio queue.
     const savedSpeed = Number(localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1");
     audioPlaybackSpeed.value = String(Math.min(3, Math.max(0.75, savedSpeed)));
     updateReaderControlLabels();
@@ -1272,10 +1289,7 @@ function bindEvents() {
       const speed = Number(audioPlaybackSpeed.value);
       updateReaderControlLabels();
       localStorage.setItem("rigvedaAudioPlaybackSpeed", String(speed));
-      if (mantraAudioPlayer) {
-        mantraAudioPlayer.defaultPlaybackRate = speed;
-        mantraAudioPlayer.playbackRate = speed;
-      }
+      if (mantraAudioPlayer) { mantraAudioPlayer.defaultPlaybackRate = speed; mantraAudioPlayer.playbackRate = speed; }
     });
   }
   const readerFontSize = document.getElementById("readerFontSize");
@@ -1288,6 +1302,13 @@ function bindEvents() {
 
   const showLinkedSuktaniToggle = document.getElementById("showLinkedSuktaniToggle");
   if (showLinkedSuktaniToggle) {
+    // One-time migration: enable linked Suktani for existing installations,
+    // then preserve each user's choice on subsequent visits.
+    const linkedSuktaniDefaultVersion = "rigveda-ग्मा 9";
+    if (localStorage.getItem("rigvedaLinkedSuktaniDefaultVersion") !== linkedSuktaniDefaultVersion) {
+      localStorage.setItem("rigvedaShowLinkedSuktani", "true");
+      localStorage.setItem("rigvedaLinkedSuktaniDefaultVersion", linkedSuktaniDefaultVersion);
+    }
     const showLinkedSuktani = localStorage.getItem("rigvedaShowLinkedSuktani") === "true";
     showLinkedSuktaniToggle.checked = showLinkedSuktani;
     document.body.classList.toggle("show-linked-suktani", showLinkedSuktani);
@@ -1295,6 +1316,19 @@ function bindEvents() {
       const enabled = showLinkedSuktaniToggle.checked;
       localStorage.setItem("rigvedaShowLinkedSuktani", String(enabled));
       document.body.classList.toggle("show-linked-suktani", enabled);
+    });
+  }
+
+  const showSuktaMetadataToggle = document.getElementById("showSuktaMetadataToggle");
+  if (showSuktaMetadataToggle) {
+    const storedPreference = localStorage.getItem("rigvedaShowSuktaMetadata");
+    const showSuktaMetadata = storedPreference === null ? true : storedPreference === "true";
+    showSuktaMetadataToggle.checked = showSuktaMetadata;
+    document.body.classList.toggle("show-reader-sukta-metadata", showSuktaMetadata);
+    showSuktaMetadataToggle.addEventListener("change", () => {
+      const enabled = showSuktaMetadataToggle.checked;
+      localStorage.setItem("rigvedaShowSuktaMetadata", String(enabled));
+      document.body.classList.toggle("show-reader-sukta-metadata", enabled);
     });
   }
 
@@ -1345,44 +1379,6 @@ if (shareBtn) {
   const search = document.getElementById("search");
 
   // Keep the navigation control in the search row on narrow screens.
-  const responsiveNavigationToggle = document.getElementById("navigationToggle");
-  const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
-  const moreTogglePlaceholder = document.getElementById("moreActionsTogglePlaceholder");
-  const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
-  const syncMobileHeaderLayout = () => {
-    if (mobileHeaderLayout.matches) {
-      if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
-        moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
-      }
-    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
-      navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
-    }
-  };
-  syncMobileHeaderLayout();
-  mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
-
-  const moreActionsToggle = document.getElementById("moreActionsToggle");
-  const moreActionsMenu = document.getElementById("moreActionsMenu");
-  if (moreActionsToggle && moreActionsMenu) {
-    const moreActionsOverlay = createFloatingOverlayController({
-      trigger: moreActionsToggle,
-      panel: moreActionsMenu
-    });
-    const closeMoreActions = () => {
-      moreActionsOverlay.close();
-      moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + " ▾";
-    };
-    moreActionsToggle.addEventListener("click", event => {
-      event.stopPropagation();
-      moreActionsOverlay.toggle();
-      const expanded = moreActionsToggle.getAttribute("aria-expanded") === "true";
-      moreActionsToggle.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE]?.more || "More") + (expanded ? " ▴" : " ▾");
-    });
-    moreActionsMenu.querySelectorAll("button").forEach(button => {
-      button.addEventListener("click", closeMoreActions);
-    });
-  }
-
   const searchCloseBtn = document.getElementById("searchCloseBtn");
   if (search) {
     search.addEventListener("focus", () => document.body.classList.add("search-active"));
@@ -1434,8 +1430,10 @@ if (shareBtn) {
 
   const togglePadaBtn = document.getElementById("togglePadaBtn");
   if (togglePadaBtn) {
-    togglePadaBtn.addEventListener("click", () => {
-      SHOW_PADA_PATHA = !SHOW_PADA_PATHA;
+    togglePadaBtn.checked = SHOW_PADA_PATHA;
+    togglePadaBtn.addEventListener("change", () => {
+      SHOW_PADA_PATHA = togglePadaBtn.checked;
+      localStorage.setItem("rigvedaShowPadaPatha", String(SHOW_PADA_PATHA));
       updatePadaToggleButton();
 
       // Keep the current Suktani route when toggling Padapatha. These
@@ -1582,19 +1580,11 @@ if (shareBtn) {
     });
   }
 
-  const copyAllBtn = document.getElementById("copyAllBtn");
-  if (copyAllBtn) {
-    copyAllBtn.addEventListener("click", copyAllVisible);
-  }
 }
 
 function updatePadaToggleButton() {
-  const btn = document.getElementById("togglePadaBtn");
-  if (!btn) return;
-
-  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
-  btn.textContent = SHOW_PADA_PATHA ? t.padaOn : t.padaOff;
-  btn.classList.toggle("active", SHOW_PADA_PATHA);
+  const toggle = document.getElementById("togglePadaBtn");
+  if (toggle) toggle.checked = SHOW_PADA_PATHA;
 }
 
 function updateJumpModeUI() {
@@ -1778,13 +1768,12 @@ function getSuktaCollectionsForEntry(item) {
   );
 }
 
-function openSuktaCollection(collection) {
+function openSuktaCollection(collection, targetRef = null) {
   if (!collection?.slug) return;
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  updateSuktaniUrl(collection.slug);
-  renderSuktaCollectionReader(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  updateSuktaniUrl(collection.slug, false, targetRef);
+  renderSuktaCollectionReader(false, targetRef);
 }
 
 function appendSuktaCollectionLinks(card, item) {
@@ -1802,12 +1791,12 @@ function appendSuktaCollectionLinks(card, item) {
   for (const collection of collections) {
     if (!collection.slug) continue;
     const link = document.createElement("a");
-    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}`;
-    link.textContent = collection.name;
+    link.href = `${getSuktaniBasePath()}/suktani/${encodeURIComponent(collection.slug)}${item.ref ? `#ref=${encodeURIComponent(item.ref)}` : ""}`;
+    link.textContent = getCollectionDisplayName(collection);
     link.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      openSuktaCollection(collection);
+      openSuktaCollection(collection, item.ref);
     });
     row.appendChild(link);
   }
@@ -2001,17 +1990,10 @@ function buildMantraCard(item) {
 
   if (typeof item.audio === "string" && item.audio.trim()) {
     const audioButton = document.createElement("button");
-    audioButton.type = "button";
-    audioButton.className = "mantra-audio-button";
-    audioButton.dataset.audioRef = item.ref;
-    audioButton.textContent = "▶";
-    audioButton.setAttribute("aria-label", "Play mantra audio");
-    audioButton.title = "Play mantra audio";
-    audioButton.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      handleMantraAudioClick(item, audioButton);
-    });
+    audioButton.type = "button"; audioButton.className = "mantra-audio-button";
+    audioButton.dataset.audioRef = item.ref; audioButton.textContent = "▶";
+    audioButton.setAttribute("aria-label", "Play mantra audio"); audioButton.title = "Play mantra audio";
+    audioButton.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); handleMantraAudioClick(item, audioButton); });
     card.insertBefore(audioButton, card.firstChild);
   }
 
@@ -2083,9 +2065,23 @@ function appendSuktaSection(pageIndex, withDivider) {
   if (withDivider) {
     const divider = document.createElement("div");
     divider.className = "sukta-divider";
-    divider.textContent = `Mandala ${page.mandala} · Sukta ${String(page.sukta).padStart(3, "0")}`;
     section.appendChild(divider);
   }
+
+  const metadataKey = `${page.mandala}.${page.sukta}`;
+  const suktaMetadata = SUKTA_CHHANDA_METADATA[metadataKey];
+  const appendSuktaMetadata = () => {
+    if (!suktaMetadata?.text) return;
+    const metadataElement = document.createElement("div");
+    metadataElement.className = "reader-sukta-metadata";
+    metadataElement.textContent = suktaMetadata.text;
+    section.appendChild(metadataElement);
+  };
+  // In the Ashtaka/Adhyaya arrangement, a Khanda heading may precede
+  // the first mantra. Keep the Sukta metadata below that heading.
+  const firstMantraIndex = page.items.findIndex(item => !item.is_khanda);
+  const metadataAfterKhanda = firstMantraIndex > 0;
+  if (!metadataAfterKhanda) appendSuktaMetadata();
 
   const parishishtaByAnchor = new Map();
   for (const supplementary of ENTRIES) {
@@ -2098,8 +2094,12 @@ function appendSuktaSection(pageIndex, withDivider) {
     groups.get(label).push(supplementary);
   }
 
-  for (const item of page.items) {
+  for (let itemIndex = 0; itemIndex < page.items.length; itemIndex++) {
+    const item = page.items[itemIndex];
     appendReadingMantra(section, item, root);
+    if (metadataAfterKhanda && itemIndex === firstMantraIndex - 1) {
+      appendSuktaMetadata();
+    }
 
     const parishishtaGroups = parishishtaByAnchor.get(item.ref) || new Map();
     for (const [label, supplementaryItems] of parishishtaGroups) {
@@ -2194,11 +2194,32 @@ function getSuktaniBasePath() {
   return base || "";
 }
 
-function updateSuktaniUrl(slug = null, replace = false) {
+function updateSuktaniUrl(slug = null, replace = false, targetRef = null) {
   const base = getSuktaniBasePath();
   const target = slug ? `${base}/suktani/${slug}` : `${base}/suktani/`;
+  const hash = targetRef ? `#ref=${encodeURIComponent(targetRef)}` : "";
   const method = replace ? "replaceState" : "pushState";
-  window.history[method]({}, "", target);
+  window.history[method]({}, "", `${target}${hash}`);
+}
+
+function readSuktaniTargetRef() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  return params.get("ref");
+}
+
+function scrollToCollectionMantra(targetRef) {
+  if (!targetRef) return;
+  // Wait until the collection cards have been painted before measuring them.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const card = Array.from(document.querySelectorAll("#results .mantra[data-ref]"))
+      .find(element => element.dataset.ref === targetRef);
+    if (!card) return;
+    const stickyHeader = document.querySelector(".sticky-topbar-head");
+    const probe = (stickyHeader ? stickyHeader.getBoundingClientRect().bottom : 0) + 24;
+    window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - probe, behavior: "smooth" });
+    card.classList.add("highlight");
+    window.setTimeout(() => card.classList.remove("highlight"), 2400);
+  }));
 }
 
 function readSuktaniRoute() {
@@ -2215,7 +2236,8 @@ function readSuktaniRoute() {
 function restoreSuktaniRouteFromLocation() {
   const route = readSuktaniRoute();
   if (!route.isSuktani || !ENTRIES.length || !SUKTA_COLLECTIONS.length) return false;
-  if (route.fromFallback) updateSuktaniUrl(route.slug, true);
+  const targetRef = readSuktaniTargetRef();
+  if (route.fromFallback) updateSuktaniUrl(route.slug, true, targetRef);
   if (!route.slug) {
     renderSuktaCollectionList(false);
     return true;
@@ -2228,7 +2250,7 @@ function restoreSuktaniRouteFromLocation() {
   }
   CURRENT_COLLECTION_ID = collection.id;
   COLLECTION_LIST_OPEN = false;
-  renderSuktaCollectionReader(false);
+  renderSuktaCollectionReader(false, targetRef);
   return true;
 }
 
@@ -2284,7 +2306,7 @@ function renderSuktaCollectionList(updateHistory = true) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "sukta-collection-item";
-    button.textContent = collection.name;
+    button.textContent = getCollectionDisplayName(collection);
     button.addEventListener("click", () => {
       CURRENT_COLLECTION_ID = collection.id;
       COLLECTION_LIST_OPEN = false;
@@ -2313,27 +2335,64 @@ function resolveSuktaCollectionEntries(collection) {
       continue;
     }
 
+    const requestedMantras = Array.isArray(section.mantras) && section.mantras.length
+      ? section.mantras.map(value => {
+          const match = String(value).match(/^(\d+)(?:\.(\d+))?$/);
+          return match
+            ? { mantra: Number(match[1]), portion: match[2] ? Number(match[2]) : null }
+            : null;
+        }).filter(Boolean)
+      : null;
+
     let matches = ENTRIES.filter(item =>
       !item.is_parishisht &&
       item.mandala === Number(section.mandala) &&
       item.sukta === Number(section.sukta)
     );
-    if (Array.isArray(section.mantras) && section.mantras.length) {
-      const allowed = new Set(section.mantras.map(Number));
-      matches = matches.filter(item => allowed.has(item.mantra));
+    if (requestedMantras) {
+      matches = matches.filter(item =>
+        requestedMantras.some(request => request.mantra === item.mantra)
+      );
     }
     matches.sort((a, b) => (a.mantra ?? Infinity) - (b.mantra ?? Infinity));
+
     for (const item of matches) {
-      if (!seen.has(item.ref)) {
-        seen.add(item.ref);
-        selected.push(item);
+      const requests = requestedMantras
+        ? requestedMantras.filter(request => request.mantra === item.mantra)
+        : [{ mantra: item.mantra, portion: null }];
+
+      for (const request of requests) {
+        const portionKey = request.portion == null ? "full" : String(request.portion);
+        const selectionKey = `${item.ref}:${portionKey}`;
+        if (seen.has(selectionKey)) continue;
+        seen.add(selectionKey);
+
+        if (request.portion == null) {
+          selected.push(item);
+          continue;
+        }
+
+        // A suffix such as "5.1" selects one numbered portion of mantra 5.
+        // Single danda marks separate portions; the double danda closes the mantra.
+        const portions = String(item.text || "").split(/(?<!।)।(?!।)/);
+        const portion = portions[request.portion - 1];
+        if (request.portion < 1 || !portion) continue;
+        const text = request.portion < portions.length
+          ? portion.trimEnd() + " ।"
+          : portion.trim();
+        selected.push({
+          ...item,
+          text,
+          padaPatha: "",
+          collectionArdhaRucha: request.portion
+        });
       }
     }
   }
   return selected;
 }
 
-function renderSuktaCollectionReader(updateHistory = true) {
+function renderSuktaCollectionReader(updateHistory = true, targetRef = null) {
   const root = document.getElementById("results");
   const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
   if (!root || !collection) {
@@ -2346,7 +2405,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   document.body.classList.add("collections-view", "suktani-reader-view");
   document.body.classList.remove("suktani-list-view");
   disablePagerButtons();
-  updatePageInfo(collection.name);
+  updatePageInfo(getCollectionDisplayName(collection));
   root.innerHTML = "";
   const navigation = document.createElement("div");
   navigation.className = "collection-navigation";
@@ -2360,7 +2419,7 @@ function renderSuktaCollectionReader(updateHistory = true) {
   root.appendChild(navigation);
   const heading = document.createElement("h2");
   heading.className = "collection-reader-title";
-  heading.textContent = collection.name;
+  heading.textContent = getCollectionDisplayName(collection);
   root.appendChild(heading);
   const entries = resolveSuktaCollectionEntries(collection);
   if (!entries.length) {
@@ -2370,7 +2429,39 @@ function renderSuktaCollectionReader(updateHistory = true) {
     root.appendChild(empty);
     return;
   }
-  for (const item of entries) appendReadingMantra(root, item, root);
+  const suktaKey = item => item.is_parishisht
+    ? null
+    : `${padInt(item.mandala, 2)}.${padInt(item.sukta, 3)}`;
+  const addShriHeading = () => {
+    const shri = document.createElement("div");
+    shri.className = "sukta-shri";
+    shri.textContent = "॥ श्री ॥";
+    root.appendChild(shri);
+  };
+  // A Suktani collection can contain mantras from several distinct
+  // Rigveda Suktas. The invocation belongs to the collection, so render it
+  // once here rather than repeating it at each underlying Sukta boundary.
+  addShriHeading();
+  if (collection.showSuktaMetadata === true) {
+    // Manyu Sukta's metadata entries are presented together below the
+    // collection invocation.
+    const metadataKeys = [...new Set(entries
+      .filter(item => !item.is_parishisht)
+      .map(suktaKey)
+      .filter(Boolean))];
+    for (const metadataKey of metadataKeys) {
+      const metadata = SUKTA_CHHANDA_METADATA[metadataKey];
+      if (!metadata?.text) continue;
+      const metadataElement = document.createElement("div");
+      metadataElement.className = "sukta-metadata";
+      metadataElement.textContent = metadata.text;
+      root.appendChild(metadataElement);
+    }
+  }
+  for (const item of entries) {
+    appendReadingMantra(root, item, root);
+  }
+  scrollToCollectionMantra(targetRef);
 }
 
 async function loadSuktaCollections() {
@@ -2378,7 +2469,19 @@ async function loadSuktaCollections() {
     const response = await fetch("./suktas.json", { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
-    SUKTA_COLLECTIONS = Array.isArray(data) ? data : [];
+    SUKTA_COLLECTIONS = Array.isArray(data) ? [...data] : [];
+    try {
+      const metadataResponse = await fetch("./chhanda-rishi-devata.json", { cache: "no-store" });
+      if (metadataResponse.ok) {
+        const metadata = await metadataResponse.json();
+        SUKTA_CHHANDA_METADATA = metadata && typeof metadata === "object" ? metadata : {};
+      }
+    } catch (metadataError) {
+      console.warn("[Suktas] Could not load Chhanda-Rishi-Devata metadata:", metadataError);
+      SUKTA_CHHANDA_METADATA = {};
+    }
+    const builtInIds = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
+    SUKTA_COLLECTIONS.push(...COMMUNITY_PUBLISHED_SUKTAS.filter((item) => !builtInIds.has(item.id)));
     const toggle = document.getElementById("suktasToggle");
     if (toggle) toggle.disabled = SUKTA_COLLECTIONS.length === 0 || ENTRIES.length === 0;
     restoreSuktaniRouteFromLocation();
@@ -2681,7 +2784,8 @@ function formatMantraReference(item) {
   }
 
   const mantraArrangementReference = `${arrangementReference}, ${t.varga} ${number(item.varga)}`;
-  return `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  const reference = `${samhitaReference} | ${mantraArrangementReference}, ${t.mantra} ${number(item.ashtakaRicha)}`;
+  return item.collectionArdhaRucha != null ? `${reference} · अंश ${number(item.collectionArdhaRucha)}` : reference;
 }
 
 function updatePageInfo(overrideText = null) {
@@ -2781,20 +2885,6 @@ function getAllVisibleText() {
   }
 
   return lines.join("\n");
-}
-
-async function copyAllVisible() {
-  const btn = document.getElementById("copyAllBtn");
-  const text = getAllVisibleText();
-  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
-  if (!text.trim()) {
-    if (btn) { btn.textContent = t.copyEmpty; setTimeout(() => { btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en).copy; }, 1500); }
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    if (btn) { btn.textContent = text.split("\n").length + " " + t.copiedLines; setTimeout(() => { btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en).copy; }, 2000); }
-  } catch (err) { console.error("Failed to copy all:", err); }
 }
 
 // Telugu (U+0C00) and Kannada (U+0C80) blocks are laid out in parallel with
@@ -3217,8 +3307,125 @@ function getCurrentShareUrl() {
   return url.toString();
 }
 
+function transliterateShareName(text) {
+  if (CURRENT_SCRIPT === "devanagari") return text;
+
+  const scripts = {
+    kannada: {
+      vowels: {
+        "अ":"ಅ","आ":"ಆ","इ":"ಇ","ई":"ಈ","उ":"ಉ","ऊ":"ಊ","ऋ":"ಋ","ॠ":"ೠ",
+        "ऌ":"ಌ","ॡ":"ೡ","ए":"ಏ","ऐ":"ಐ","ओ":"ಓ","औ":"ಔ"
+      },
+      consonants: {
+        "क":"ಕ","ख":"ಖ","ग":"ಗ","घ":"ಘ","ङ":"ಙ","च":"ಚ","छ":"ಛ","ज":"ಜ","झ":"ಝ","ञ":"ಞ",
+        "ट":"ಟ","ठ":"ಠ","ड":"ಡ","ढ":"ಢ","ण":"ಣ","त":"ತ","थ":"ಥ","द":"ದ","ध":"ಧ","न":"ನ",
+        "प":"ಪ","फ":"ಫ","ब":"ಬ","भ":"ಭ","म":"ಮ","य":"ಯ","र":"ರ","ल":"ಲ","व":"ವ",
+        "श":"ಶ","ष":"ಷ","स":"ಸ","ह":"ಹ","ळ":"ಳ"
+      },
+      signs: {
+        "ा":"ಾ","ि":"ಿ","ी":"ೀ","ु":"ು","ू":"ೂ","ृ":"ೃ","ॄ":"ೄ","ॢ":"ೢ","ॣ":"ೣ",
+        "े":"ೇ","ै":"ೈ","ो":"ೋ","ौ":"ೌ"
+      },
+      virama: "್", anusvara: "ಂ", visarga: "ಃ", chandrabindu: "ಁ"
+    },
+    telugu: {
+      vowels: {
+        "अ":"అ","आ":"ఆ","इ":"ఇ","ई":"ఈ","उ":"ఉ","ऊ":"ఊ","ऋ":"ఋ","ॠ":"ౠ",
+        "ऌ":"ఌ","ॡ":"ౡ","ए":"ఏ","ऐ":"ఐ","ओ":"ఓ","औ":"ఔ"
+      },
+      consonants: {
+        "क":"క","ख":"ఖ","ग":"గ","घ":"ఘ","ङ":"ఙ","च":"చ","छ":"ఛ","ज":"జ","झ":"ఝ","ञ":"ఞ",
+        "ट":"ట","ठ":"ఠ","ड":"డ","ढ":"ఢ","ण":"ణ","त":"త","थ":"థ","द":"ద","ध":"ధ","न":"న",
+        "प":"ప","फ":"ఫ","ब":"బ","भ":"భ","म":"మ","य":"య","र":"ర","ल":"ల","व":"వ",
+        "श":"శ","ष":"ష","स":"స","ह":"హ","ळ":"ళ"
+      },
+      signs: {
+        "ा":"ా","ि":"ి","ी":"ీ","ु":"ు","ू":"ూ","ृ":"ృ","ॄ":"ౄ","ॢ":"ౢ","ॣ":"ౣ",
+        "े":"ే","ै":"ై","ो":"ో","ौ":"ౌ"
+      },
+      virama: "్", anusvara: "ం", visarga: "ః", chandrabindu: "ఁ"
+    }
+  };
+
+  const target = scripts[CURRENT_SCRIPT];
+  if (!target) return text;
+  let output = "";
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1] || "";
+
+    if (target.vowels[char]) {
+      output += target.vowels[char];
+    } else if (target.consonants[char]) {
+      output += target.consonants[char];
+      if (next === "्") {
+        output += target.virama;
+        i++;
+      } else if (target.signs[next]) {
+        output += target.signs[next];
+        i++;
+      }
+    } else if (target.signs[char]) {
+      output += target.signs[char];
+    } else if (char === "ं") {
+      output += target.anusvara;
+    } else if (char === "ः") {
+      output += target.visarga;
+    } else if (char === "ँ") {
+      output += target.chandrabindu;
+    } else if (char === "ऽ") {
+      output += CURRENT_SCRIPT === "kannada" ? "ಽ" : "ఽ";
+    } else {
+      output += char;
+    }
+  }
+
+  return output;
+}
+
+function getCollectionDisplayName(collection) {
+  return collection?.name ? transliterateShareName(collection.name) : "";
+}
+
+function getCurrentShareText() {
+  if (CURRENT_COLLECTION_ID) {
+    const collection = SUKTA_COLLECTIONS.find(item => item.id === CURRENT_COLLECTION_ID);
+    if (collection?.name) return transliterateShareName(collection.name);
+  }
+
+  const mantraCards = Array.from(
+    document.querySelectorAll("#results .mantra[data-ref]")
+  );
+  const visibleIndex = mantraCards.findIndex(
+    card => card.getBoundingClientRect().bottom > 0
+  );
+  let visibleMantra = visibleIndex >= 0 ? mantraCards[visibleIndex] : null;
+
+  // Khanda entries are structural headings, not Samhita mantras. If the
+  // current entry is a Khanda, take the text from the next actual mantra.
+  if (visibleMantra?.classList.contains("khanda")) {
+    visibleMantra = mantraCards
+      .slice(visibleIndex + 1)
+      .find(card =>
+        !card.classList.contains("khanda") &&
+        card.querySelector(".samhita-text")?.textContent?.trim()
+      ) || null;
+  }
+
+  const mantraText = visibleMantra?.querySelector(".samhita-text")?.textContent?.trim();
+  if (mantraText) {
+    // Remove Vedic svara marks, then use the first 15 Unicode characters.
+    const withoutSvara = mantraText.replace(/[\u0951\u0952\u1CD0-\u1CFF\uA8E0-\uA8FF]/gu, "");
+    return Array.from(withoutSvara).slice(0, 15).join("");
+  }
+
+  return "ऋग्वेद";
+}
+
 async function shareCurrentSukta() {
   const url = getCurrentShareUrl();
+  const shareText = getCurrentShareText();
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr;
 
   // On Android and other supported browsers this opens the native system
@@ -3226,8 +3433,8 @@ async function shareCurrentSukta() {
   if (typeof navigator.share === "function") {
     try {
       await navigator.share({
-        title: "ऋग्वेद",
-        text: t.share,
+        title: shareText,
+        text: shareText,
         url
       });
       return;
@@ -3239,10 +3446,9 @@ async function shareCurrentSukta() {
   }
 
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(`${shareText}\n${url}`);
     const btn = document.getElementById("shareBtn");
     if (btn) {
-      const old = btn.textContent;
       btn.textContent = t.linkCopied;
       setTimeout(() => {
         btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.mr).share;
@@ -3441,5 +3647,23 @@ function setupAutoScroll() {
 
 bindEvents();
 setupAutoScroll();
-loadSuktaCollections();
+const suktaCollectionsReady = loadSuktaCollections();
 loadData();
+
+
+// Community-approved Suktas are loaded from the public Firestore collection
+// and merged into the existing Suktani navigation. Their mantra references
+// resolve against the same local Rigveda dataset as the built-in collections.
+window.addEventListener("rigveda:published-suktas", (event) => {
+  COMMUNITY_PUBLISHED_SUKTAS = Array.isArray(event.detail) ? event.detail : [];
+  const existing = new Set(SUKTA_COLLECTIONS.map((item) => item.id));
+  const additions = COMMUNITY_PUBLISHED_SUKTAS.filter((item) =>
+    item && item.id && item.slug && Array.isArray(item.sections) && !existing.has(item.id)
+  );
+  if (!additions.length) return;
+  SUKTA_COLLECTIONS.push(...additions);
+  if (COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+  if (CURRENT_COLLECTION_ID && additions.some((item) => item.id === CURRENT_COLLECTION_ID)) {
+    renderSuktaCollectionReader(false);
+  }
+});
