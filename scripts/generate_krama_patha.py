@@ -4,48 +4,77 @@
 Usage:
   python scripts/generate_krama_patha.py rigveda.json --mandala 1 --sukta 1 --output krama-patha/mandala-01-sukta-001.json
 
-This creates a pair-sequence draft. It deliberately marks pairwise sandhi as
-pending instead of inventing sandhi forms from the full Samhita line.
+The output is a pair-sequence draft. Pairwise Samhita sandhi is marked pending;
+the source Samhita is retained for verification rather than guessing forms.
 """
-import argparse, json, re
+import argparse
+import json
 from pathlib import Path
 
+
 def pada_tokens(value):
-    return [x for x in re.split(r"\\s+", re.sub(r"[।॥]", " ", value or "").strip()) if x]
+    return [part for part in (value or "").replace("।", " ").replace("॥", " ").split() if part]
+
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("input", type=Path)
-    p.add_argument("--mandala", type=int, required=True)
-    p.add_argument("--sukta", type=int, required=True)
-    p.add_argument("--output", type=Path, required=True)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("input", type=Path)
+    parser.add_argument("--mandala", type=int, required=True)
+    parser.add_argument("--sukta", type=int, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
     source = json.loads(args.input.read_text(encoding="utf-8"))
     prefix = f"{args.mandala:02d}.{args.sukta:03d}."
-    selected = sorted((k,v) for k,v in source.items()
-                      if k.startswith(prefix) and re.fullmatch(r"\\d{2}\\.\\d{3}\\.\\d{2}", k)
-                      and v.get("pada_dev_acc"))
+    selected = sorted(
+        (key, value) for key, value in source.items()
+        if key.startswith(prefix)
+        and len(key.split(".")) == 3
+        and all(part.isdigit() for part in key.split("."))
+        and value.get("pada_dev_acc")
+    )
+
     result = {
-      "schema_version": 1, "mandala": args.mandala, "sukta": args.sukta,
-      "generation_note": "Adjacent Pada Patha pairs in Krama order. Pairwise Samhita sandhi is not yet resolved; source_samhita is retained for verification. Do not present this draft as fully sandhi-correct Krama Patha.",
-      "mantras": {}
+        "schema_version": 1,
+        "mandala": args.mandala,
+        "sukta": args.sukta,
+        "generation_note": (
+            "Adjacent Pada Patha pairs in Krama order. Pairwise Samhita sandhi "
+            "is not yet resolved; source_samhita is retained for verification. "
+            "Do not present this draft as fully sandhi-correct Krama Patha."
+        ),
+        "mantras": {},
     }
+
     for mantra_id, item in selected:
-      words = pada_tokens(item["pada_dev_acc"])
-      pairs = [{"sequence": i+1, "from_pada": i+1, "to_pada": i+2,
-                "first": words[i], "second": words[i+1],
-                "text": words[i] + " " + words[i+1],
-                "sandhi_status": "pending"}
-               for i in range(len(words)-1)]
-      result["mantras"][mantra_id] = {
-        "source_pada_patha": item["pada_dev_acc"],
-        "source_samhita": item.get("samh_dev_acc", ""),
-        "pairs": pairs
-      }
+        words = pada_tokens(item["pada_dev_acc"])
+        pairs = [
+            {
+                "sequence": index + 1,
+                "from_pada": index + 1,
+                "to_pada": index + 2,
+                "first": words[index],
+                "second": words[index + 1],
+                "text": words[index] + " " + words[index + 1],
+                "sandhi_status": "pending",
+            }
+            for index in range(len(words) - 1)
+        ]
+        result["mantras"][mantra_id] = {
+            "source_pada_patha": item["pada_dev_acc"],
+            "source_samhita": item.get("samh_dev_acc", ""),
+            "pairs": pairs,
+        }
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-    print(f"Generated {sum(len(x['pairs']) for x in result['mantras'].values())} adjacent pairs across {len(result['mantras'])} mantras.")
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    total = sum(len(item["pairs"]) for item in result["mantras"].values())
+    print(f"Generated {total} adjacent pairs across {len(result['mantras'])} mantras.")
     print(f"Wrote {args.output}")
+
 
 if __name__ == "__main__":
     main()
