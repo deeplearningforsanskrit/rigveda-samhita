@@ -244,7 +244,6 @@ function applyUiLanguage() {
   setText("scriptLabel", t.script);
   const selector = document.getElementById("uiLanguageSelect");
   if (selector && selector.value !== language) selector.value = language;
-  setText("copyAllBtn", t.copy);
   setText("floatingJumpLabel", t.floatingJump);
   const navigationToggle = document.getElementById("navigationToggle");
   if (navigationToggle) {
@@ -1503,10 +1502,6 @@ if (shareBtn) {
     });
   }
 
-  const copyAllBtn = document.getElementById("copyAllBtn");
-  if (copyAllBtn) {
-    copyAllBtn.addEventListener("click", copyAllVisible);
-  }
 }
 
 function updatePadaToggleButton() {
@@ -2646,20 +2641,6 @@ function getAllVisibleText() {
   }
 
   return lines.join("\n");
-}
-
-async function copyAllVisible() {
-  const btn = document.getElementById("copyAllBtn");
-  const text = getAllVisibleText();
-  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
-  if (!text.trim()) {
-    if (btn) { btn.textContent = t.copyEmpty; setTimeout(() => { btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en).copy; }, 1500); }
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    if (btn) { btn.textContent = text.split("\n").length + " " + t.copiedLines; setTimeout(() => { btn.textContent = (UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en).copy; }, 2000); }
-  } catch (err) { console.error("Failed to copy all:", err); }
 }
 
 // Telugu (U+0C00) and Kannada (U+0C80) blocks are laid out in parallel with
