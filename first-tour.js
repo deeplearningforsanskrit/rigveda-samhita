@@ -239,7 +239,7 @@
       nextButton.hidden = false;
     }
 
-    if (step === 0) {
+    if (step === 0 || step === 9) {
       const panel = $("#readerSettingsPanel");
       if (panel?.classList.contains("hidden")) {
         openedSettingsForTour = true;
