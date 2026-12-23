@@ -3102,6 +3102,7 @@ body.show-reader-sukta-metadata .reader-sukta-metadata {
   box-shadow: none;
   cursor: pointer;
   accent-color: #94a3b8;
+  justify-self: start;
 }
 #togglePadaBtn:hover,
 #togglePadaBtn.active {
