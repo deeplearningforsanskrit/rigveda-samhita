@@ -10,6 +10,28 @@ let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scr
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = localStorage.getItem("rigvedaShowPadaPatha") === "true";
+
+const AUDIO_BASE_URL = "https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev/";
+const MANTRA_AUDIO_PATHS = {
+  "01.001.01": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra001.ogg",
+  "01.001.02": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra002.ogg",
+  "01.001.03": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra003.ogg",
+  "01.001.04": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra004.ogg",
+  "01.001.05": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra005.ogg",
+  "01.001.06": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra006.ogg",
+  "01.001.07": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra007.ogg",
+  "01.001.08": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra008.ogg",
+  "01.001.09": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra009.ogg",
+  "01.002.01": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra001.ogg",
+  "01.002.02": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra002.ogg",
+  "01.002.03": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra003.ogg",
+  "01.002.04": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra004.ogg",
+  "01.002.05": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra005.ogg",
+  "01.002.06": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra006.ogg",
+  "01.002.07": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra007.ogg",
+  "01.002.08": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra008.ogg",
+  "01.002.09": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra009.ogg"
+};
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
   ? SAVED_SCRIPT
@@ -19,7 +41,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 
 const UI_TRANSLATIONS = {
   mr: {
-    settings: "सेटिंग्ज", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "पांढरी", sepia: "पिवळी", continueReading: "वाचन पुढे सुरू ठेवा",
+    settings: "सेटिंग्ज", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", audioPlaybackSpeed: "ध्वनीचा वेग:", seconds: "सेकंद", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "पांढरी", sepia: "पिवळी", continueReading: "वाचन पुढे सुरू ठेवा",
     language: "भाषा:", previous: "← मागे", next: "पुढे →", padaPatha: "पदपाठ दाखवा",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", copy: "मजकूर नक्कल करा",
@@ -27,10 +49,10 @@ const UI_TRANSLATIONS = {
     mandala: "मंडल", sukta: "सूक्त",
     autoScrollStart: "▶ स्वयंस्क्रोल सुरू करा", autoScrollPause: "Ⅱ थांबवा",
     autoScrollStartLabel: "स्वयंस्क्रोल सुरू करा", autoScrollPauseLabel: "स्वयंस्क्रोल थांबवा",
-    copy: "मजकूर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा", collections: "सूक्तानि", backToCollections: "← सूक्त सूची", backToSamhita: "← ऋग्वेद संहिता", collectionUnavailable: "या सूक्तातील मंत्र सापडले नाहीत", collectionMembership: "सूक्तानि:", showLinkedSuktani: "संबंधित सूक्तानि दाखवा", seriousReadingMode: "गंभीर वाचन", showSuktaMetadata: "सूक्त ऋषि, देवता व छन्द दाखवा"
+    copy: "मजकूर नक्कल करा", floatingJump: "जा", copyEmpty: "नक्कल करण्यासाठी मजकूर नाही", copiedLines: "ओळी क्लिपबोर्डवर नक्कल केल्या!", navigationExpand: "उघडा", navigationCollapse: "बंद करा", filter: "शोध निकष", filterTitle: "शोध निकष", all: "सर्व", ashtaka: "अष्टक", adhyaya: "अध्याय", mandalaLabel: "मंडल", suktaLabel: "सूक्त", mantra: "मंत्र", varga: "वर्ग", rikMode: "मंडल/सूक्त", ashtakaMode: "अष्टक/अध्याय/वर्ग", ashtakaTab: "अष्टक / अध्याय", clear: "निकष काढा", apply: "निकष लागू करा", collections: "सूक्तानि", backToCollections: "← सूक्त सूची", backToSamhita: "← ऋग्वेद संहिता", collectionUnavailable: "या सूक्तातील मंत्र सापडले नाहीत", collectionMembership: "सूक्तानि:", showLinkedSuktani: "संबंधित सूक्तानि दाखवा", seriousReadingMode: "गंभीर वाचन", storageUsage: "संचय वापर:", storageUnavailable: "संचय माहिती उपलब्ध नाही", clearAudioCache: "ध्वनी संचय पुसा", confirmClearAudioCache: "आधी साठवलेल्या सर्व मंत्रध्वनी फाइल्स पुसायच्या? त्या पुन्हा ऐकताना डाउनलोड होतील.", showSuktaMetadata: "सूक्त ऋषि, देवता व छन्द दाखवा"
   },
   en: {
-    settings: "Settings", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "White", sepia: "Yellow", continueReading: "Continue reading",
+    settings: "Settings", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", installApp: "⬇ App", scrollInterval: "Time per richa:", audioPlaybackSpeed: "Audio playback speed:", seconds: "seconds", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "White", sepia: "Yellow", continueReading: "Continue reading",
     language: "Language:", previous: "← Previous", next: "Next →", padaPatha: "Show Padapatha",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", copy: "Copy text",
@@ -38,10 +60,10 @@ const UI_TRANSLATIONS = {
     mandala: "Mandala", sukta: "Sukta",
     autoScrollStart: "▶ Auto-scroll", autoScrollPause: "Ⅱ Pause",
     autoScrollStartLabel: "Start mantra auto-scroll", autoScrollPauseLabel: "Pause mantra auto-scroll",
-    copy: "Copy text", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters", collections: "Suktas", backToCollections: "← All Suktas", backToSamhita: "← Rigveda Samhita", collectionUnavailable: "No mantras found for this sukta", collectionMembership: "Also in:", showLinkedSuktani: "Show linked Suktani", seriousReadingMode: "Serious reading mode", showSuktaMetadata: "Show Sukta Rishi, Devata and Chhanda"
+    copy: "Copy text", floatingJump: "Jump", copyEmpty: "Nothing to copy", copiedLines: "lines copied to clipboard!", navigationExpand: "Expand", navigationCollapse: "Collapse", filter: "Search filters", filterTitle: "Search filters", all: "All", ashtaka: "Ashtaka", adhyaya: "Adhyaya", mandalaLabel: "Mandala", suktaLabel: "Sukta", mantra: "Mantra", varga: "Varga", rikMode: "Mandala/Sukta", ashtakaMode: "Ashtaka/Adhyaya/Varga", ashtakaTab: "Ashtaka / Adhyaya", clear: "Clear filters", apply: "Apply filters", collections: "Suktas", backToCollections: "← All Suktas", backToSamhita: "← Rigveda Samhita", collectionUnavailable: "No mantras found for this sukta", collectionMembership: "Also in:", showLinkedSuktani: "Show linked Suktani", seriousReadingMode: "Serious reading mode", storageUsage: "Storage used:", storageUnavailable: "Storage information unavailable", clearAudioCache: "Clear audio cache", confirmClearAudioCache: "Clear all cached mantra audio files? They will be downloaded again when played.", showSuktaMetadata: "Show Sukta Rishi, Devata and Chhanda"
   },
   te: {
-    settings: "సెట్టింగ్‌లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "తెలుపు", sepia: "పసుపు", continueReading: "చదవడం కొనసాగించండి",
+    settings: "సెట్టింగ్‌లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", audioPlaybackSpeed: "ఆడియో వేగం:", seconds: "సెకన్లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "తెలుపు", sepia: "పసుపు", continueReading: "చదవడం కొనసాగించండి",
     language: "భాష:", previous: "← వెనుకకు", next: "తదుపరి →", padaPatha: "పదపాఠాన్ని చూపించు",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", copy: "పాఠ్యాన్ని కాపీ చేయండి",
@@ -49,10 +71,10 @@ const UI_TRANSLATIONS = {
     mandala: "మండలం", sukta: "సూక్తం",
     autoScrollStart: "▶ ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPause: "Ⅱ ఆపండి",
     autoScrollStartLabel: "ఆటో స్క్రోల్ ప్రారంభించండి", autoScrollPauseLabel: "ఆటో స్క్రోల్ ఆపండి",
-    copy: "పాఠ్యాన్ని కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి", collections: "సూక్తాలు", backToCollections: "← సూక్తాల జాబితా", backToSamhita: "← ఋగ్వేద సంహిత", collectionUnavailable: "ఈ సూక్తంలో మంత్రాలు కనబడలేదు", collectionMembership: "ఇతర సూక్తాలు:", showLinkedSuktani: "సంబంధిత సూక్తాలను చూపించు", seriousReadingMode: "గంభీర పఠన విధానం", showSuktaMetadata: "సూక్త ఋషి, దేవత, ఛందస్సు చూపించు"
+    copy: "పాఠ్యాన్ని కాపీ చేయండి", floatingJump: "వెళ్ళండి", copyEmpty: "కాపీ చేయడానికి ఏమీ లేదు", copiedLines: "పంక్తులు క్లిప్‌బోర్డ్‌కు కాపీ చేయబడ్డాయి!", navigationExpand: "తెరవండి", navigationCollapse: "మూసివేయండి", filter: "శోధన వడపోతలు", filterTitle: "శోధన వడపోతలు", all: "అన్నీ", ashtaka: "అష్టకం", adhyaya: "అధ్యాయం", mandalaLabel: "మండలం", suktaLabel: "సూక్తం", mantra: "మంత్రం", varga: "వర్గం", rikMode: "మండలం/సూక్తం", ashtakaMode: "అష్టకం/అధ్యాయం/వర్గం", ashtakaTab: "అష్టకం / అధ్యాయం", clear: "వడపోతలను తొలగించండి", apply: "వడపోతలను వర్తింపజేయండి", collections: "సూక్తాలు", backToCollections: "← సూక్తాల జాబితా", backToSamhita: "← ఋగ్వేద సంహిత", collectionUnavailable: "ఈ సూక్తంలో మంత్రాలు కనబడలేదు", collectionMembership: "ఇతర సూక్తాలు:", showLinkedSuktani: "సంబంధిత సూక్తాలను చూపించు", seriousReadingMode: "గంభీర పఠన విధానం", storageUsage: "నిల్వ వినియోగం:", storageUnavailable: "నిల్వ సమాచారం అందుబాటులో లేదు", clearAudioCache: "ఆడియో కాష్‌ను తొలగించండి", confirmClearAudioCache: "క్యాష్‌లో ఉన్న అన్ని మంత్ర ఆడియో ఫైళ్లను తొలగించాలా? మళ్లీ వినేటప్పుడు అవి డౌన్‌లోడ్ అవుతాయి.", showSuktaMetadata: "సూక్త ఋషి, దేవత, ఛందస్సు చూపించు"
   },
   kn: {
-    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಬಿಳಿ", sepia: "ಹಳದಿ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", audioPlaybackSpeed: "ಆಡಿಯೊ ವೇಗ:", seconds: "ಸೆಕೆಂಡುಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಬಿಳಿ", sepia: "ಹಳದಿ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
     language: "ಭಾಷೆ:", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →", padaPatha: "ಪದಪಾಠ ತೋರಿಸಿ",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", copy: "ಪಠ್ಯ ನಕಲಿಸಿ",
@@ -60,7 +82,7 @@ const UI_TRANSLATIONS = {
     mandala: "ಮಂಡಲ", sukta: "ಸೂಕ್ತ",
     autoScrollStart: "▶ ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPause: "Ⅱ ವಿರಾಮ",
     autoScrollStartLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ಪ್ರಾರಂಭಿಸಿ", autoScrollPauseLabel: "ಸ್ವಯಂ ಸ್ಕ್ರೋಲ್ ವಿರಾಮಗೊಳಿಸಿ",
-    copy: "ಪಠ್ಯ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ", collections: "ಸೂಕ್ತಗಳು", backToCollections: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", backToSamhita: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", collectionUnavailable: "ಈ ಸೂಕ್ತದಲ್ಲಿ ಮಂತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ", collectionMembership: "ಇತರ ಸೂಕ್ತಗಳು:", showLinkedSuktani: "ಸಂಬಂಧಿತ ಸೂಕ್ತಗಳನ್ನು ತೋರಿಸಿ", seriousReadingMode: "ಗಂಭೀರ ಓದುವಿಕೆ", showSuktaMetadata: "ಸೂಕ್ತ ಋಷಿ, ದೇವತೆ ಮತ್ತು ಛಂದಸ್ಸು ತೋರಿಸಿ"
+    copy: "ಪಠ್ಯ ನಕಲಿಸಿ", floatingJump: "ಹೋಗಿ", copyEmpty: "ನಕಲಿಸಲು ಏನೂ ಇಲ್ಲ", copiedLines: "ಸಾಲುಗಳನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!", navigationExpand: "ತೆರೆಯಿರಿ", navigationCollapse: "ಮುಚ್ಚಿರಿ", filter: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", filterTitle: "ಹುಡುಕಾಟ ಫಿಲ್ಟರ್‌ಗಳು", all: "ಎಲ್ಲಾ", ashtaka: "ಅಷ್ಟಕ", adhyaya: "ಅಧ್ಯಾಯ", mandalaLabel: "ಮಂಡಲ", suktaLabel: "ಸೂಕ್ತ", mantra: "ಮಂತ್ರ", varga: "ವರ್ಗ", rikMode: "ಮಂಡಲ/ಸೂಕ್ತ", ashtakaMode: "ಅಷ್ಟಕ/ಅಧ್ಯಾಯ/ವರ್ಗ", ashtakaTab: "ಅಷ್ಟಕ / ಅಧ್ಯಾಯ", clear: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ", apply: "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ", collections: "ಸೂಕ್ತಗಳು", backToCollections: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", backToSamhita: "← ಋಗ್ವೇದ ಸಂಹಿತೆ", collectionUnavailable: "ಈ ಸೂಕ್ತದಲ್ಲಿ ಮಂತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ", collectionMembership: "ಇತರ ಸೂಕ್ತಗಳು:", showLinkedSuktani: "ಸಂಬಂಧಿತ ಸೂಕ್ತಗಳನ್ನು ತೋರಿಸಿ", seriousReadingMode: "ಗಂಭೀರ ಓದುವಿಕೆ", storageUsage: "ಸಂಗ್ರಹ ಬಳಕೆ:", storageUnavailable: "ಸಂಗ್ರಹ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ", clearAudioCache: "ಆಡಿಯೊ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ", confirmClearAudioCache: "ಕ್ಯಾಶ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ ಮಂತ್ರ ಆಡಿಯೊ ಫೈಲ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಬೇಕೇ? ಮತ್ತೆ ಕೇಳುವಾಗ ಅವು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ.", showSuktaMetadata: "ಸೂಕ್ತ ಋಷಿ, ದೇವತೆ ಮತ್ತು ಛಂದಸ್ಸು ತೋರಿಸಿ"
   }
 };
 
@@ -85,6 +107,9 @@ function updateReaderControlLabels() {
   const interval = document.getElementById("autoScrollInterval");
   const intervalOutput = document.getElementById("autoScrollIntervalValue");
   if (interval && intervalOutput) intervalOutput.textContent = `${interval.value} ${t.seconds}`;
+  const audioSpeed = document.getElementById("audioPlaybackSpeed");
+  const audioSpeedOutput = document.getElementById("audioPlaybackSpeedValue");
+  if (audioSpeed && audioSpeedOutput) audioSpeedOutput.textContent = `${Number(audioSpeed.value).toFixed(2)}×`;
   const fontSize = document.getElementById("readerFontSize");
   const fontOutput = document.getElementById("readerFontSizeValue");
   if (fontSize && fontOutput) fontOutput.textContent = `${fontSize.value} px`;
@@ -218,6 +243,9 @@ function applyUiLanguage() {
   setText("settingsToggle", "⚙");
   setText("settingsPanelTitle", t.settings);
   setText("clearCachedDataBtn", t.clearCachedData);
+  setText("storageUsageLabel", t.storageUsage);
+  setText("clearAudioCacheBtn", t.clearAudioCache);
+  setText("audioPlaybackSpeedLabel", t.audioPlaybackSpeed);
   setText("autoScrollIntervalLabel", t.scrollInterval);
   setText("showLinkedSuktaniLabel", t.showLinkedSuktani);
   setText("showSuktaMetadataLabel", t.showSuktaMetadata);
@@ -226,6 +254,7 @@ function applyUiLanguage() {
   setText("readerThemeLabel", t.theme);
   setText("continueReadingButton", t.continueReading);
   updateReaderControlLabels();
+  refreshStorageUsage();
   setText("prevTop", t.previous);
   setText("nextTop", t.next);
   setText("prevBottom", t.previousSukta);
@@ -546,6 +575,48 @@ function syncHeaderFieldsFromCurrentPage() {
   }
 }
 
+function formatStorageBytes(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return "—";
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(0)} KB`;
+  if (value < 1024 * 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(value / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+async function refreshStorageUsage() {
+  const output = document.getElementById("storageUsageValue");
+  if (!output) return;
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+  try {
+    if (!navigator.storage?.estimate) throw new Error("Storage estimate unavailable");
+    const estimate = await navigator.storage.estimate();
+    if (typeof estimate.usage !== "number") throw new Error("Storage usage unavailable");
+    output.textContent = typeof estimate.quota === "number"
+      ? `${formatStorageBytes(estimate.usage)} / ${formatStorageBytes(estimate.quota)}`
+      : formatStorageBytes(estimate.usage);
+    output.title = t.storageUsage;
+  } catch (error) {
+    output.textContent = t.storageUnavailable;
+    output.removeAttribute("title");
+  }
+}
+
+async function clearAudioCache() {
+  const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
+  if (!window.confirm(t.confirmClearAudioCache)) return;
+  const button = document.getElementById("clearAudioCacheBtn");
+  if (button) button.disabled = true;
+  try {
+    if ("caches" in window) await caches.delete("rigveda-audio-v1");
+    await refreshStorageUsage();
+  } catch (error) {
+    console.error("[Audio] Could not clear audio cache:", error);
+    setStatus("Could not clear audio cache. Please try again.");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 async function clearCachedData() {
   const t = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] || UI_TRANSLATIONS.en;
   if (!window.confirm(t.confirmClearCachedData)) return;
@@ -737,6 +808,7 @@ function flattenFlatRigvedaData(data) {
       anuvakaRef,
       text,
       padaPatha,
+      audio: String(value?.audio ?? MANTRA_AUDIO_PATHS[rikNum || String(ref)] ?? "").trim(),
 
       mandala: rikParsed.mandala,
       sukta: rikParsed.sukta,
@@ -774,6 +846,7 @@ function makeEntryObject({
   anuvakaRef,
   text,
   padaPatha,
+  audio,
   mandala,
   sukta,
   mantra,
@@ -801,6 +874,7 @@ function makeEntryObject({
     anuvakaRef,
     text,
     padaPatha,
+    audio,
 
     mandala,
     sukta,
@@ -1206,6 +1280,18 @@ function bindEvents() {
       if (autoScrollTimer !== null) startAutoScroll();
     });
   }
+  const audioPlaybackSpeed = document.getElementById("audioPlaybackSpeed");
+  if (audioPlaybackSpeed) {
+    const savedSpeed = Number(localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1");
+    audioPlaybackSpeed.value = String(Math.min(3, Math.max(0.75, savedSpeed)));
+    updateReaderControlLabels();
+    audioPlaybackSpeed.addEventListener("input", () => {
+      const speed = Number(audioPlaybackSpeed.value);
+      updateReaderControlLabels();
+      localStorage.setItem("rigvedaAudioPlaybackSpeed", String(speed));
+      if (mantraAudioPlayer) { mantraAudioPlayer.defaultPlaybackRate = speed; mantraAudioPlayer.playbackRate = speed; }
+    });
+  }
   const readerFontSize = document.getElementById("readerFontSize");
   readerFontSize?.addEventListener("input", () => applyReaderFontSize(readerFontSize.value, true));
   const readerTheme = document.getElementById("readerTheme");
@@ -1247,6 +1333,8 @@ function bindEvents() {
   }
 
   document.getElementById("clearCachedDataBtn")?.addEventListener("click", clearCachedData);
+  document.getElementById("clearAudioCacheBtn")?.addEventListener("click", clearAudioCache);
+  refreshStorageUsage();
 
   const settingsToggle = document.getElementById("settingsToggle");
   const settingsPanel = document.getElementById("readerSettingsPanel");
@@ -1258,6 +1346,7 @@ function bindEvents() {
   settingsToggle?.addEventListener("click", () => {
     const opening = settingsPanel?.classList.contains("hidden");
     settingsPanel?.classList.toggle("hidden", !opening);
+    if (opening) refreshStorageUsage();
     settingsToggle.setAttribute("aria-expanded", String(Boolean(opening)));
   });
   settingsClose?.addEventListener("click", closeReaderSettings);
@@ -1714,6 +1803,163 @@ function appendSuktaCollectionLinks(card, item) {
   if (row.querySelector("a")) card.appendChild(row);
 }
 
+let mantraAudioPlayer = null;
+let mantraAudioQueue = [];
+let mantraAudioQueueIndex = -1;
+let activeAudioRef = null;
+
+function getMantraAudioPlayer() {
+  if (!mantraAudioPlayer) {
+    mantraAudioPlayer = new Audio();
+    mantraAudioPlayer.preload = "none";
+    mantraAudioPlayer.playbackRate = 1;
+    mantraAudioPlayer.addEventListener("ended", playNextMantraAudio);
+    mantraAudioPlayer.addEventListener("play", updateMantraAudioButtons);
+    mantraAudioPlayer.addEventListener("pause", updateMantraAudioButtons);
+  }
+  return mantraAudioPlayer;
+}
+
+function updateMantraAudioButtons() {
+  document.querySelectorAll(".mantra-audio-button").forEach(button => {
+    const isActive = button.dataset.audioRef === activeAudioRef;
+    const isPlaying = isActive && mantraAudioPlayer && !mantraAudioPlayer.paused;
+    button.textContent = isPlaying ? "Ⅱ" : "▶";
+    button.setAttribute("aria-label", isPlaying ? "Pause mantra audio" : "Play mantra audio");
+    button.title = isPlaying ? "Pause audio" : "Play mantra audio";
+    button.classList.toggle("playing", isPlaying);
+  });
+}
+
+function scrollToAudioMantra(item) {
+  if (!item) return;
+  const root = document.getElementById("results");
+  if (!root) return;
+
+  let card = Array.from(root.querySelectorAll(".mantra[data-ref]"))
+    .find(candidate => candidate.dataset.ref === item.ref);
+
+  // The Samhita reader loads Suktas progressively. Append only as far as
+  // the playing mantra so audio can carry the reader forward without
+  // rendering the entire remaining Samhita at once.
+  if (!card && INFINITE_SCROLL_ACTIVE) {
+    const targetPageIndex = SUKTA_PAGES.findIndex(page =>
+      page.items?.some(entry => entry.ref === item.ref)
+    );
+    while (
+      targetPageIndex >= 0 &&
+      LOADED_LAST_PAGE_INDEX < targetPageIndex &&
+      LOADED_LAST_PAGE_INDEX < SUKTA_PAGES.length - 1
+    ) {
+      appendSuktaSection(LOADED_LAST_PAGE_INDEX + 1, true);
+    }
+    card = Array.from(root.querySelectorAll(".mantra[data-ref]"))
+      .find(candidate => candidate.dataset.ref === item.ref);
+  }
+
+  if (card) scrollToMantra(card);
+}
+
+function getMantraAudioQueue(item) {
+  let entries;
+  if (isSuktaCollectionReader()) {
+    const collection = SUKTA_COLLECTIONS.find(candidate => candidate.id === CURRENT_COLLECTION_ID);
+    entries = collection ? resolveSuktaCollectionEntries(collection) : [];
+  } else {
+    // The main reader follows the canonical Samhita order, not the current
+    // search-result order or the curated Suktani ordering.
+    entries = ENTRIES.filter(entry => !entry.is_parishisht);
+  }
+  const startIndex = entries.findIndex(entry => entry.ref === item.ref);
+  if (startIndex < 0) return [];
+  return entries.slice(startIndex).filter(entry => typeof entry.audio === "string" && entry.audio.trim());
+}
+
+async function prefetchMantraAudio(item) {
+  if (!item || typeof item.audio !== "string" || !item.audio.trim()) return;
+  const url = new URL(item.audio.trim(), AUDIO_BASE_URL).href;
+  try {
+    // no-cors allows the browser to cache the public R2 object without
+    // requiring JavaScript access to its response body. The service worker
+    // also intercepts this request and stores it in the dedicated audio cache.
+    const response = await fetch(url, { mode: "no-cors", cache: "no-store" });
+    if (response.ok || response.type === "opaque") {
+      const audioCache = await caches.open("rigveda-audio-v1");
+      await audioCache.put(url, response.clone());
+      refreshStorageUsage();
+    }
+  } catch (error) {
+    console.warn("[Audio] Could not prefetch next mantra:", error);
+  }
+}
+
+function playNextMantraAudio() {
+  mantraAudioQueueIndex += 1;
+  const next = mantraAudioQueue[mantraAudioQueueIndex];
+  if (!next) {
+    activeAudioRef = null;
+    mantraAudioQueue = [];
+    mantraAudioQueueIndex = -1;
+    if (mantraAudioPlayer) {
+      mantraAudioPlayer.pause();
+      mantraAudioPlayer.removeAttribute("src");
+      mantraAudioPlayer.load();
+    }
+    updateMantraAudioButtons();
+    return;
+  }
+
+  activeAudioRef = next.ref;
+  const player = getMantraAudioPlayer();
+  // Carry the selected playback speed forward to every mantra in this queue.
+  const speedControl = document.getElementById("audioPlaybackSpeed");
+  const selectedSpeed = Math.min(3, Math.max(0.75, Number(
+    speedControl?.value || localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1"
+  )));
+  player.defaultPlaybackRate = selectedSpeed;
+  player.playbackRate = selectedSpeed;
+  player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
+  player.load();
+  // Re-apply after changing the source; some browsers reset playbackRate on load.
+  player.defaultPlaybackRate = selectedSpeed;
+  player.playbackRate = selectedSpeed;
+  const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
+  if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
+  updateMantraAudioButtons();
+  player.play().then(() => {
+    scrollToAudioMantra(next);
+    updateMantraAudioButtons();
+  }).catch(error => {
+    console.warn("[Audio] Playback could not start:", error);
+    activeAudioRef = null;
+    mantraAudioQueue = [];
+    mantraAudioQueueIndex = -1;
+    updateMantraAudioButtons();
+  });
+}
+
+function handleMantraAudioClick(item, button) {
+  const player = getMantraAudioPlayer();
+  if (activeAudioRef === item.ref) {
+    if (player.paused) {
+      player.play().then(() => {
+        const current = mantraAudioQueue[mantraAudioQueueIndex];
+        scrollToAudioMantra(current);
+        updateMantraAudioButtons();
+      }).catch(console.warn);
+    } else player.pause();
+    updateMantraAudioButtons();
+    return;
+  }
+
+  mantraAudioQueue = getMantraAudioQueue(item);
+  mantraAudioQueueIndex = -1;
+  if (!mantraAudioQueue.length) return;
+  // Start with the clicked mantra even if earlier entries in the queue have
+  // no audio; subsequent entries continue in the reader's appropriate order.
+  playNextMantraAudio();
+}
+
 function buildMantraCard(item) {
   const card = document.createElement("div");
   const vdKey = `${item.mandala}.${item.sukta}.${item.mantra}`;
@@ -1741,6 +1987,15 @@ function buildMantraCard(item) {
         : ""
     }
   `;
+
+  if (typeof item.audio === "string" && item.audio.trim()) {
+    const audioButton = document.createElement("button");
+    audioButton.type = "button"; audioButton.className = "mantra-audio-button";
+    audioButton.dataset.audioRef = item.ref; audioButton.textContent = "▶";
+    audioButton.setAttribute("aria-label", "Play mantra audio"); audioButton.title = "Play mantra audio";
+    audioButton.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); handleMantraAudioClick(item, audioButton); });
+    card.insertBefore(audioButton, card.firstChild);
+  }
 
   const refEl = card.querySelector(".ref");
   if (refEl) {

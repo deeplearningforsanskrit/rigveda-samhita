@@ -83,6 +83,13 @@
       </div>
     </div>
     <div class="settings-preference-row">
+      <label id="audioPlaybackSpeedLabel" for="audioPlaybackSpeed">ध्वनीचा वेग:</label>
+      <div class="settings-range-control">
+        <input id="audioPlaybackSpeed" type="range" min="0.75" max="3" step="0.05" value="1" aria-label="Audio playback speed">
+        <output id="audioPlaybackSpeedValue" for="audioPlaybackSpeed">1.00×</output>
+      </div>
+    </div>
+    <div class="settings-preference-row">
       <label id="readerFontSizeLabel" for="readerFontSize">अक्षरांचा आकार:</label>
       <div class="settings-range-control">
         <input id="readerFontSize" type="range" min="18" max="36" step="1" value="24" aria-label="Reader font size">
@@ -112,6 +119,13 @@
     <div class="settings-scroll-row">
       <label for="togglePadaBtn" id="padaPathaLabel">पदपाठ दाखवा</label>
       <input id="togglePadaBtn" type="checkbox" />
+    </div>
+    <div class="settings-storage-row" aria-live="polite">
+      <span id="storageUsageLabel">संचय वापर:</span>
+      <output id="storageUsageValue">—</output>
+    </div>
+    <div class="settings-scroll-row">
+      <button id="clearAudioCacheBtn" class="secondary-btn" type="button">ध्वनी संचय पुसा</button>
     </div>
     <div class="settings-scroll-row">
       <button id="clearCachedDataBtn" class="secondary-btn" type="button">संचित माहिती पुसा</button>
