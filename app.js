@@ -1291,7 +1291,7 @@ function bindEvents() {
       const speed = Number(audioPlaybackSpeed.value);
       updateReaderControlLabels();
       localStorage.setItem("rigvedaAudioPlaybackSpeed", String(speed));
-      if (mantraAudioPlayer) { mantraAudioPlayer.defaultPlaybackRate = speed; mantraAudioPlayer.playbackRate = speed; }
+      [mantraAudioPlayer, standbyMantraAudioPlayer].forEach(player => { if (player) { player.defaultPlaybackRate = speed; player.playbackRate = speed; } });
     });
   }
   const readerFontSize = document.getElementById("readerFontSize");
