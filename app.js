@@ -1290,22 +1290,6 @@ if (shareBtn) {
   const search = document.getElementById("search");
 
   // Keep the navigation control in the search row on narrow screens.
-  const responsiveNavigationToggle = document.getElementById("navigationToggle");
-  const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
-  const navigationToggleMobilePlaceholder = document.getElementById("navigationToggleMobilePlaceholder");
-  const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
-  const syncMobileHeaderLayout = () => {
-    if (mobileHeaderLayout.matches) {
-      if (responsiveNavigationToggle && navigationToggleMobilePlaceholder?.parentNode) {
-        navigationToggleMobilePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationToggleMobilePlaceholder.nextSibling);
-      }
-    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
-      navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
-    }
-  };
-  syncMobileHeaderLayout();
-  mobileHeaderLayout.addEventListener("change", syncMobileHeaderLayout);
-
   const searchCloseBtn = document.getElementById("searchCloseBtn");
   if (search) {
     search.addEventListener("focus", () => document.body.classList.add("search-active"));
