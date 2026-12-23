@@ -1295,11 +1295,7 @@ if (shareBtn) {
   const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
   const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
   const syncMobileHeaderLayout = () => {
-    if (mobileHeaderLayout.matches) {
-      if (responsiveNavigationToggle && moreTogglePlaceholder?.parentNode) {
-        moreTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, moreTogglePlaceholder);
-      }
-    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
+    if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
       navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
     }
   };
