@@ -110,6 +110,10 @@
       <input id="showSuktaMetadataToggle" type="checkbox" />
     </div>
     <div class="settings-scroll-row">
+      <label for="togglePadaBtn" id="padaPathaLabel">पदपाठ दाखवा</label>
+      <input id="togglePadaBtn" type="checkbox" />
+    </div>
+    <div class="settings-scroll-row">
       <button id="clearCachedDataBtn" class="secondary-btn" type="button">संचित माहिती पुसा</button>
     </div>
     <div class="settings-install-row">
@@ -128,22 +132,15 @@
       />
       <button id="filterBtn" type="button">शोध निकष</button>
       <button id="navigationToggle" class="navigation-toggle compact-action-toggle" type="button" aria-label="Go" aria-expanded="false" aria-controls="jumpNavigationPanel"><span id="navigationToggleLabel">जा</span><span class="navigation-toggle-chevron" aria-hidden="true">▾</span></button>
-      <span id="moreActionsTogglePlaceholder" aria-hidden="true"></span>
       <button id="searchCloseBtn" class="search-close-btn" type="button" aria-label="Close search">×</button>
     </div>
 
 <div class="nav-toolbar">
   <div class="nav-buttons">
     <button id="prevTop" class="nav-btn">← मागे</button>
-    <div class="more-actions-wrap">
-      <button id="moreActionsToggle" class="nav-btn more-actions-toggle" type="button" aria-expanded="false" aria-controls="moreActionsMenu">अधिक ▾</button>
-      <div id="moreActionsMenu" class="more-actions-menu hidden">
-        <button id="shareBtn" type="button">दुवा पाठवा</button>
-        <button id="copyAllBtn" type="button">क्लिपबोर्डवर नक्कल करा</button>
-      </div>
-    </div>
+    <button id="copyAllBtn" class="nav-btn" type="button">मजकूर नक्कल करा</button>
+    <button id="shareBtn" class="nav-btn" type="button">दुवा पाठवा</button>
     <button id="headerInstallButton" class="nav-btn install-nav-btn" type="button">⬇ ॲप</button>
-    <button id="togglePadaBtn" class="nav-btn">पदपाठ: बंद</button>
     <button id="suktasToggle" class="nav-btn suktas-nav-btn" type="button" disabled>सूक्तानि</button>
     <button id="nextTop" class="nav-btn">पुढे →</button>
   </div>
