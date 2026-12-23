@@ -1806,20 +1806,50 @@ function appendSuktaCollectionLinks(card, item) {
 }
 
 let mantraAudioPlayer = null;
+let standbyMantraAudioPlayer = null;
+let standbyMantraAudioRef = null;
 let mantraAudioQueue = [];
 let mantraAudioQueueIndex = -1;
 let activeAudioRef = null;
 
+function attachMantraAudioPlayerEvents(player) {
+  if (player.dataset.rigvedaAudioEventsAttached === "true") return;
+  player.dataset.rigvedaAudioEventsAttached = "true";
+  player.addEventListener("ended", () => {
+    // Ignore the old player after the two-player handoff.
+    if (player === mantraAudioPlayer) playNextMantraAudio();
+  });
+  player.addEventListener("play", updateMantraAudioButtons);
+  player.addEventListener("pause", updateMantraAudioButtons);
+}
+
 function getMantraAudioPlayer() {
   if (!mantraAudioPlayer) {
     mantraAudioPlayer = new Audio();
-    mantraAudioPlayer.preload = "none";
+    mantraAudioPlayer.preload = "auto";
     mantraAudioPlayer.playbackRate = 1;
-    mantraAudioPlayer.addEventListener("ended", playNextMantraAudio);
-    mantraAudioPlayer.addEventListener("play", updateMantraAudioButtons);
-    mantraAudioPlayer.addEventListener("pause", updateMantraAudioButtons);
+    attachMantraAudioPlayerEvents(mantraAudioPlayer);
+  }
+  if (!standbyMantraAudioPlayer) {
+    standbyMantraAudioPlayer = new Audio();
+    standbyMantraAudioPlayer.preload = "auto";
+    standbyMantraAudioPlayer.playbackRate = 1;
+    attachMantraAudioPlayerEvents(standbyMantraAudioPlayer);
   }
   return mantraAudioPlayer;
+}
+
+function getSelectedMantraAudioSpeed() {
+  const speedControl = document.getElementById("audioPlaybackSpeed");
+  return Math.min(3, Math.max(0.75, Number(
+    speedControl?.value || localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1"
+  )));
+}
+
+function applyMantraAudioSpeed(player) {
+  const speed = getSelectedMantraAudioSpeed();
+  player.defaultPlaybackRate = speed;
+  player.playbackRate = speed;
 }
 
 function updateMantraAudioButtons() {
@@ -1881,9 +1911,8 @@ async function prefetchMantraAudio(item) {
   if (!item || typeof item.audio !== "string" || !item.audio.trim()) return;
   const url = new URL(item.audio.trim(), AUDIO_BASE_URL).href;
   try {
-    // no-cors allows the browser to cache the public R2 object without
-    // requiring JavaScript access to its response body. The service worker
-    // also intercepts this request and stores it in the dedicated audio cache.
+    // Keep the dedicated offline cache warm in addition to the decoded
+    // standby Audio element used for seamless queue transitions.
     const response = await fetch(url, { mode: "no-cors", cache: "no-store" });
     if (response.ok || response.type === "opaque") {
       const audioCache = await caches.open("rigveda-audio-v1");
@@ -1893,6 +1922,33 @@ async function prefetchMantraAudio(item) {
   } catch (error) {
     console.warn("[Audio] Could not prefetch next mantra:", error);
   }
+}
+
+function clearStandbyMantraAudio() {
+  if (!standbyMantraAudioPlayer) return;
+  standbyMantraAudioPlayer.pause();
+  standbyMantraAudioPlayer.removeAttribute("src");
+  standbyMantraAudioPlayer.load();
+  standbyMantraAudioRef = null;
+}
+
+function prepareStandbyMantraAudio(item) {
+  if (!item || typeof item.audio !== "string" || !item.audio.trim()) {
+    clearStandbyMantraAudio();
+    return;
+  }
+  getMantraAudioPlayer();
+  const url = new URL(item.audio.trim(), AUDIO_BASE_URL).href;
+  if (standbyMantraAudioRef === item.ref && standbyMantraAudioPlayer.src === url) return;
+
+  standbyMantraAudioPlayer.pause();
+  standbyMantraAudioPlayer.src = url;
+  applyMantraAudioSpeed(standbyMantraAudioPlayer);
+  standbyMantraAudioRef = item.ref;
+  standbyMantraAudioPlayer.load();
+  // Browser media preload is best-effort; the next track is already assigned
+  // to a separate element while the current mantra is still playing.
+  prefetchMantraAudio(item);
 }
 
 function playNextMantraAudio() {
@@ -1907,27 +1963,35 @@ function playNextMantraAudio() {
       mantraAudioPlayer.removeAttribute("src");
       mantraAudioPlayer.load();
     }
+    clearStandbyMantraAudio();
     updateMantraAudioButtons();
     return;
   }
 
+  getMantraAudioPlayer();
   activeAudioRef = next.ref;
-  const player = getMantraAudioPlayer();
-  // Carry the selected playback speed forward to every mantra in this queue.
-  const speedControl = document.getElementById("audioPlaybackSpeed");
-  const selectedSpeed = Math.min(3, Math.max(0.75, Number(
-    speedControl?.value || localStorage.getItem("rigvedaAudioPlaybackSpeed") || "1"
-  )));
-  player.defaultPlaybackRate = selectedSpeed;
-  player.playbackRate = selectedSpeed;
-  player.src = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
-  player.load();
-  // Re-apply after changing the source; some browsers reset playbackRate on load.
-  player.defaultPlaybackRate = selectedSpeed;
-  player.playbackRate = selectedSpeed;
-  const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
-  if (upcomingAudio) prefetchMantraAudio(upcomingAudio);
+  const expectedUrl = new URL(next.audio.trim(), AUDIO_BASE_URL).href;
+  let player;
+
+  if (standbyMantraAudioRef === next.ref && standbyMantraAudioPlayer.src === expectedUrl) {
+    // Swap the already-loading/decoded standby element into the active slot.
+    player = standbyMantraAudioPlayer;
+    standbyMantraAudioPlayer = mantraAudioPlayer;
+    mantraAudioPlayer = player;
+    standbyMantraAudioRef = null;
+  } else {
+    player = mantraAudioPlayer;
+    player.src = expectedUrl;
+    player.load();
+  }
+
+  applyMantraAudioSpeed(player);
   updateMantraAudioButtons();
+
+  // Immediately begin preparing the following mantra on the now-idle player.
+  const upcomingAudio = mantraAudioQueue[mantraAudioQueueIndex + 1];
+  prepareStandbyMantraAudio(upcomingAudio);
+
   player.play().then(() => {
     scrollToAudioMantra(next);
     updateMantraAudioButtons();
@@ -1936,6 +2000,7 @@ function playNextMantraAudio() {
     activeAudioRef = null;
     mantraAudioQueue = [];
     mantraAudioQueueIndex = -1;
+    clearStandbyMantraAudio();
     updateMantraAudioButtons();
   });
 }
@@ -1954,6 +2019,9 @@ function handleMantraAudioClick(item, button) {
     return;
   }
 
+  // A newly selected mantra starts a fresh queue and invalidates any old
+  // standby source before loading the clicked track.
+  clearStandbyMantraAudio();
   mantraAudioQueue = getMantraAudioQueue(item);
   mantraAudioQueueIndex = -1;
   if (!mantraAudioQueue.length) return;
