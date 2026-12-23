@@ -1,0 +1,773 @@
+{
+  "schema_version": 1,
+  "mandala": 1,
+  "sukta": 1,
+  "generation_note": "Adjacent Pada Patha pairs in Krama order. Pairwise Samhita sandhi is not yet resolved; source_samhita is retained for verification. Do not present this draft as fully sandhi-correct Krama Patha.",
+  "mantras": {
+    "01.001.01": {
+      "source_pada_patha": "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् । य॒ज्ञस्य॑ । दे॒वम् । ऋ॒त्विज॑म् । होता॑रम् । र॒त्न॒ऽधात॑मम् ॥",
+      "source_samhita": "अ॒ग्निमी॑ळे पु॒रोहि॑तं य॒ज्ञस्य॑ दे॒वमृ॒त्विजं॑ । होता॑रं रत्न॒धात॑मं ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "अ॒ग्निम्",
+          "second": "ई॒ळे॒",
+          "text": "अ॒ग्निम् ई॒ळे॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "ई॒ळे॒",
+          "second": "पु॒रःऽहि॑तम्",
+          "text": "ई॒ळे॒ पु॒रःऽहि॑तम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "पु॒रःऽहि॑तम्",
+          "second": "य॒ज्ञस्य॑",
+          "text": "पु॒रःऽहि॑तम् य॒ज्ञस्य॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "य॒ज्ञस्य॑",
+          "second": "दे॒वम्",
+          "text": "य॒ज्ञस्य॑ दे॒वम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "दे॒वम्",
+          "second": "ऋ॒त्विज॑म्",
+          "text": "दे॒वम् ऋ॒त्विज॑म्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "ऋ॒त्विज॑म्",
+          "second": "होता॑रम्",
+          "text": "ऋ॒त्विज॑म् होता॑रम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "होता॑रम्",
+          "second": "र॒त्न॒ऽधात॑मम्",
+          "text": "होता॑रम् र॒त्न॒ऽधात॑मम्",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.02": {
+      "source_pada_patha": "अ॒ग्निः । पूर्वे॑भिः । ऋषि॑ऽभिः । ईड्यः॑ । नूत॑नैः । उ॒त । सः । दे॒वान् । आ । इ॒ह । व॒क्ष॒ति॒ ॥",
+      "source_samhita": "अ॒ग्निः पूर्वे॑भि॒र्ऋषि॑भि॒रीड्यो॒ नूत॑नैरु॒त । स दे॒वाँ एह व॑क्षति ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "अ॒ग्निः",
+          "second": "पूर्वे॑भिः",
+          "text": "अ॒ग्निः पूर्वे॑भिः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "पूर्वे॑भिः",
+          "second": "ऋषि॑ऽभिः",
+          "text": "पूर्वे॑भिः ऋषि॑ऽभिः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "ऋषि॑ऽभिः",
+          "second": "ईड्यः॑",
+          "text": "ऋषि॑ऽभिः ईड्यः॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "ईड्यः॑",
+          "second": "नूत॑नैः",
+          "text": "ईड्यः॑ नूत॑नैः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "नूत॑नैः",
+          "second": "उ॒त",
+          "text": "नूत॑नैः उ॒त",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "उ॒त",
+          "second": "सः",
+          "text": "उ॒त सः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "सः",
+          "second": "दे॒वान्",
+          "text": "सः दे॒वान्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "दे॒वान्",
+          "second": "आ",
+          "text": "दे॒वान् आ",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 9,
+          "from_pada": 9,
+          "to_pada": 10,
+          "first": "आ",
+          "second": "इ॒ह",
+          "text": "आ इ॒ह",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 10,
+          "from_pada": 10,
+          "to_pada": 11,
+          "first": "इ॒ह",
+          "second": "व॒क्ष॒ति॒",
+          "text": "इ॒ह व॒क्ष॒ति॒",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.03": {
+      "source_pada_patha": "अ॒ग्निना॑ । र॒यिम् । अ॒श्न॒व॒त् । पोष॑म् । ए॒व । दि॒वेऽदि॑वे । य॒शस॑म् । वी॒रव॑त्ऽतमम् ॥",
+      "source_samhita": "अ॒ग्निना॑ र॒यिम॑श्नव॒त्पोष॑मे॒व दि॒वेदि॑वे । य॒शसं॑ वी॒रव॑त्तमं ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "अ॒ग्निना॑",
+          "second": "र॒यिम्",
+          "text": "अ॒ग्निना॑ र॒यिम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "र॒यिम्",
+          "second": "अ॒श्न॒व॒त्",
+          "text": "र॒यिम् अ॒श्न॒व॒त्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "अ॒श्न॒व॒त्",
+          "second": "पोष॑म्",
+          "text": "अ॒श्न॒व॒त् पोष॑म्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "पोष॑म्",
+          "second": "ए॒व",
+          "text": "पोष॑म् ए॒व",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "ए॒व",
+          "second": "दि॒वेऽदि॑वे",
+          "text": "ए॒व दि॒वेऽदि॑वे",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "दि॒वेऽदि॑वे",
+          "second": "य॒शस॑म्",
+          "text": "दि॒वेऽदि॑वे य॒शस॑म्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "य॒शस॑म्",
+          "second": "वी॒रव॑त्ऽतमम्",
+          "text": "य॒शस॑म् वी॒रव॑त्ऽतमम्",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.04": {
+      "source_pada_patha": "अग्ने॑ । यम् । य॒ज्ञम् । अ॒ध्व॒रम् । वि॒श्वतः॑ । प॒रि॒ऽभूः । असि॑ । सः । इत् । दे॒वेषु॑ । ग॒च्छ॒ति॒ ॥",
+      "source_samhita": "अग्ने॒ यं य॒ज्ञम॑ध्व॒रं वि॒श्वतः॑ परि॒भूरसि॑ । स इद्दे॒वेषु॑ गच्छति ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "अग्ने॑",
+          "second": "यम्",
+          "text": "अग्ने॑ यम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "यम्",
+          "second": "य॒ज्ञम्",
+          "text": "यम् य॒ज्ञम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "य॒ज्ञम्",
+          "second": "अ॒ध्व॒रम्",
+          "text": "य॒ज्ञम् अ॒ध्व॒रम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "अ॒ध्व॒रम्",
+          "second": "वि॒श्वतः॑",
+          "text": "अ॒ध्व॒रम् वि॒श्वतः॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "वि॒श्वतः॑",
+          "second": "प॒रि॒ऽभूः",
+          "text": "वि॒श्वतः॑ प॒रि॒ऽभूः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "प॒रि॒ऽभूः",
+          "second": "असि॑",
+          "text": "प॒रि॒ऽभूः असि॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "असि॑",
+          "second": "सः",
+          "text": "असि॑ सः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "सः",
+          "second": "इत्",
+          "text": "सः इत्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 9,
+          "from_pada": 9,
+          "to_pada": 10,
+          "first": "इत्",
+          "second": "दे॒वेषु॑",
+          "text": "इत् दे॒वेषु॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 10,
+          "from_pada": 10,
+          "to_pada": 11,
+          "first": "दे॒वेषु॑",
+          "second": "ग॒च्छ॒ति॒",
+          "text": "दे॒वेषु॑ ग॒च्छ॒ति॒",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.05": {
+      "source_pada_patha": "अ॒ग्निः । होता॑ । क॒विऽक्र॑तुः । स॒त्यः । चि॒त्रश्र॑वःऽतमः । दे॒वः । दे॒वेभिः॑ । आ । ग॒म॒त् ॥",
+      "source_samhita": "अ॒ग्निर्होता॑ क॒विक्र॑तुः स॒त्यश्चि॒त्रश्र॑वस्तमः । दे॒वो दे॒वेभि॒रा ग॑मत् ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "अ॒ग्निः",
+          "second": "होता॑",
+          "text": "अ॒ग्निः होता॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "होता॑",
+          "second": "क॒विऽक्र॑तुः",
+          "text": "होता॑ क॒विऽक्र॑तुः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "क॒विऽक्र॑तुः",
+          "second": "स॒त्यः",
+          "text": "क॒विऽक्र॑तुः स॒त्यः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "स॒त्यः",
+          "second": "चि॒त्रश्र॑वःऽतमः",
+          "text": "स॒त्यः चि॒त्रश्र॑वःऽतमः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "चि॒त्रश्र॑वःऽतमः",
+          "second": "दे॒वः",
+          "text": "चि॒त्रश्र॑वःऽतमः दे॒वः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "दे॒वः",
+          "second": "दे॒वेभिः॑",
+          "text": "दे॒वः दे॒वेभिः॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "दे॒वेभिः॑",
+          "second": "आ",
+          "text": "दे॒वेभिः॑ आ",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "आ",
+          "second": "ग॒म॒त्",
+          "text": "आ ग॒म॒त्",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.06": {
+      "source_pada_patha": "यत् । अ॒ङ्ग । दा॒शुषे॑ । त्वम् । अग्ने॑ । भ॒द्रम् । क॒रि॒ष्यसि॑ । तव॑ । इत् । तत् । स॒त्यम् । अ॒ङ्गि॒रः॒ ॥",
+      "source_samhita": "यदं॒ग दा॒शुषे॒ त्वमग्ने॑ भ॒द्रं क॑रि॒ष्यसि॑ । तवेत्तत्स॒त्यमं॑गिरः ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "यत्",
+          "second": "अ॒ङ्ग",
+          "text": "यत् अ॒ङ्ग",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "अ॒ङ्ग",
+          "second": "दा॒शुषे॑",
+          "text": "अ॒ङ्ग दा॒शुषे॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "दा॒शुषे॑",
+          "second": "त्वम्",
+          "text": "दा॒शुषे॑ त्वम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "त्वम्",
+          "second": "अग्ने॑",
+          "text": "त्वम् अग्ने॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "अग्ने॑",
+          "second": "भ॒द्रम्",
+          "text": "अग्ने॑ भ॒द्रम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "भ॒द्रम्",
+          "second": "क॒रि॒ष्यसि॑",
+          "text": "भ॒द्रम् क॒रि॒ष्यसि॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "क॒रि॒ष्यसि॑",
+          "second": "तव॑",
+          "text": "क॒रि॒ष्यसि॑ तव॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "तव॑",
+          "second": "इत्",
+          "text": "तव॑ इत्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 9,
+          "from_pada": 9,
+          "to_pada": 10,
+          "first": "इत्",
+          "second": "तत्",
+          "text": "इत् तत्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 10,
+          "from_pada": 10,
+          "to_pada": 11,
+          "first": "तत्",
+          "second": "स॒त्यम्",
+          "text": "तत् स॒त्यम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 11,
+          "from_pada": 11,
+          "to_pada": 12,
+          "first": "स॒त्यम्",
+          "second": "अ॒ङ्गि॒रः॒",
+          "text": "स॒त्यम् अ॒ङ्गि॒रः॒",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.07": {
+      "source_pada_patha": "उप॑ । त्वा॒ । अ॒ग्ने॒ । दि॒वेऽदि॑वे । दोषा॑ऽवस्तः । धि॒या । व॒यम् । नमः॑ । भर॑न्तः । आ । इ॒म॒सि॒ ॥",
+      "source_samhita": "उप॑ त्वाग्ने दि॒वेदि॑वे॒ दोषा॑वस्तर्धि॒या व॒यं । नमो॒ भरं॑त॒ एम॑सि ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "उप॑",
+          "second": "त्वा॒",
+          "text": "उप॑ त्वा॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "त्वा॒",
+          "second": "अ॒ग्ने॒",
+          "text": "त्वा॒ अ॒ग्ने॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "अ॒ग्ने॒",
+          "second": "दि॒वेऽदि॑वे",
+          "text": "अ॒ग्ने॒ दि॒वेऽदि॑वे",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "दि॒वेऽदि॑वे",
+          "second": "दोषा॑ऽवस्तः",
+          "text": "दि॒वेऽदि॑वे दोषा॑ऽवस्तः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "दोषा॑ऽवस्तः",
+          "second": "धि॒या",
+          "text": "दोषा॑ऽवस्तः धि॒या",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "धि॒या",
+          "second": "व॒यम्",
+          "text": "धि॒या व॒यम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "व॒यम्",
+          "second": "नमः॑",
+          "text": "व॒यम् नमः॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "नमः॑",
+          "second": "भर॑न्तः",
+          "text": "नमः॑ भर॑न्तः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 9,
+          "from_pada": 9,
+          "to_pada": 10,
+          "first": "भर॑न्तः",
+          "second": "आ",
+          "text": "भर॑न्तः आ",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 10,
+          "from_pada": 10,
+          "to_pada": 11,
+          "first": "आ",
+          "second": "इ॒म॒सि॒",
+          "text": "आ इ॒म॒सि॒",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.08": {
+      "source_pada_patha": "राज॑न्तम् । अ॒ध्व॒राणा॑म् । गो॒पाम् । ऋ॒तस्य॑ । दीदि॑विम् । वर्ध॑मानम् । स्वे । दमे॑ ॥",
+      "source_samhita": "राजं॑तमध्व॒राणां॑ गो॒पामृ॒तस्य॒ दीदि॑विं । वर्ध॑मानं॒ स्वे दमे॑ ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "राज॑न्तम्",
+          "second": "अ॒ध्व॒राणा॑म्",
+          "text": "राज॑न्तम् अ॒ध्व॒राणा॑म्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "अ॒ध्व॒राणा॑म्",
+          "second": "गो॒पाम्",
+          "text": "अ॒ध्व॒राणा॑म् गो॒पाम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "गो॒पाम्",
+          "second": "ऋ॒तस्य॑",
+          "text": "गो॒पाम् ऋ॒तस्य॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "ऋ॒तस्य॑",
+          "second": "दीदि॑विम्",
+          "text": "ऋ॒तस्य॑ दीदि॑विम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "दीदि॑विम्",
+          "second": "वर्ध॑मानम्",
+          "text": "दीदि॑विम् वर्ध॑मानम्",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "वर्ध॑मानम्",
+          "second": "स्वे",
+          "text": "वर्ध॑मानम् स्वे",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "स्वे",
+          "second": "दमे॑",
+          "text": "स्वे दमे॑",
+          "sandhi_status": "pending"
+        }
+      ]
+    },
+    "01.001.09": {
+      "source_pada_patha": "सः । नः॒ । पि॒ताऽइ॑व । सू॒नवे॑ । अग्ने॑ । सु॒ऽउ॒पा॒य॒नः । भ॒व॒ । सच॑स्व । नः॒ । स्व॒स्तये॑ ॥",
+      "source_samhita": "स नः॑ पि॒तेव॑ सू॒नवेऽग्ने॑ सूपाय॒नो भ॑व । सच॑स्वा नः स्व॒स्तये॑ ॥",
+      "pairs": [
+        {
+          "sequence": 1,
+          "from_pada": 1,
+          "to_pada": 2,
+          "first": "सः",
+          "second": "नः॒",
+          "text": "सः नः॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 2,
+          "from_pada": 2,
+          "to_pada": 3,
+          "first": "नः॒",
+          "second": "पि॒ताऽइ॑व",
+          "text": "नः॒ पि॒ताऽइ॑व",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 3,
+          "from_pada": 3,
+          "to_pada": 4,
+          "first": "पि॒ताऽइ॑व",
+          "second": "सू॒नवे॑",
+          "text": "पि॒ताऽइ॑व सू॒नवे॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 4,
+          "from_pada": 4,
+          "to_pada": 5,
+          "first": "सू॒नवे॑",
+          "second": "अग्ने॑",
+          "text": "सू॒नवे॑ अग्ने॑",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 5,
+          "from_pada": 5,
+          "to_pada": 6,
+          "first": "अग्ने॑",
+          "second": "सु॒ऽउ॒पा॒य॒नः",
+          "text": "अग्ने॑ सु॒ऽउ॒पा॒य॒नः",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 6,
+          "from_pada": 6,
+          "to_pada": 7,
+          "first": "सु॒ऽउ॒पा॒य॒नः",
+          "second": "भ॒व॒",
+          "text": "सु॒ऽउ॒पा॒य॒नः भ॒व॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 7,
+          "from_pada": 7,
+          "to_pada": 8,
+          "first": "भ॒व॒",
+          "second": "सच॑स्व",
+          "text": "भ॒व॒ सच॑स्व",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 8,
+          "from_pada": 8,
+          "to_pada": 9,
+          "first": "सच॑स्व",
+          "second": "नः॒",
+          "text": "सच॑स्व नः॒",
+          "sandhi_status": "pending"
+        },
+        {
+          "sequence": 9,
+          "from_pada": 9,
+          "to_pada": 10,
+          "first": "नः॒",
+          "second": "स्व॒स्तये॑",
+          "text": "नः॒ स्व॒स्तये॑",
+          "sandhi_status": "pending"
+        }
+      ]
+    }
+  }
+}
