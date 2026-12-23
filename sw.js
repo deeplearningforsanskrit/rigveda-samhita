@@ -108,7 +108,7 @@ const AUDIO_BUCKET_ORIGIN = 'https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev
 self.addEventListener('fetch', (event) => {
   if (event.request.method === 'GET') {
     const audioURL = new URL(event.request.url);
-    if (audioURL.origin === AUDIO_BUCKET_ORIGIN && audioURL.pathname.startsWith('/jsdvv_recordings/audio/')) {
+    if (audioURL.origin === AUDIO_BUCKET_ORIGIN && audioURL.pathname.startsWith('/jsdvv_recordings/ogg_audio/')) {
       event.respondWith((async () => {
         const audioCache = await caches.open(AUDIO_CACHE_NAME);
         const cachedAudio = await audioCache.match(event.request, { ignoreVary: true });

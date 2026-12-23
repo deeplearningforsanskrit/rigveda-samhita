@@ -13,24 +13,24 @@ let SHOW_PADA_PATHA = localStorage.getItem("rigvedaShowPadaPatha") === "true";
 
 const AUDIO_BASE_URL = "https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev/";
 const MANTRA_AUDIO_PATHS = {
-  "01.001.01": "jsdvv_recordings/audio/mandal01/sukta001/mantra001.mp3",
-  "01.001.02": "jsdvv_recordings/audio/mandal01/sukta001/mantra002.mp3",
-  "01.001.03": "jsdvv_recordings/audio/mandal01/sukta001/mantra003.mp3",
-  "01.001.04": "jsdvv_recordings/audio/mandal01/sukta001/mantra004.mp3",
-  "01.001.05": "jsdvv_recordings/audio/mandal01/sukta001/mantra005.mp3",
-  "01.001.06": "jsdvv_recordings/audio/mandal01/sukta001/mantra006.mp3",
-  "01.001.07": "jsdvv_recordings/audio/mandal01/sukta001/mantra007.mp3",
-  "01.001.08": "jsdvv_recordings/audio/mandal01/sukta001/mantra008.mp3",
-  "01.001.09": "jsdvv_recordings/audio/mandal01/sukta001/mantra009.mp3",
-  "01.002.01": "jsdvv_recordings/audio/mandal01/sukta002/mantra001.mp3",
-  "01.002.02": "jsdvv_recordings/audio/mandal01/sukta002/mantra002.mp3",
-  "01.002.03": "jsdvv_recordings/audio/mandal01/sukta002/mantra003.mp3",
-  "01.002.04": "jsdvv_recordings/audio/mandal01/sukta002/mantra004.mp3",
-  "01.002.05": "jsdvv_recordings/audio/mandal01/sukta002/mantra005.mp3",
-  "01.002.06": "jsdvv_recordings/audio/mandal01/sukta002/mantra006.mp3",
-  "01.002.07": "jsdvv_recordings/audio/mandal01/sukta002/mantra007.mp3",
-  "01.002.08": "jsdvv_recordings/audio/mandal01/sukta002/mantra008.mp3",
-  "01.002.09": "jsdvv_recordings/audio/mandal01/sukta002/mantra009.mp3"
+  "01.001.01": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra001.ogg",
+  "01.001.02": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra002.ogg",
+  "01.001.03": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra003.ogg",
+  "01.001.04": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra004.ogg",
+  "01.001.05": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra005.ogg",
+  "01.001.06": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra006.ogg",
+  "01.001.07": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra007.ogg",
+  "01.001.08": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra008.ogg",
+  "01.001.09": "jsdvv_recordings/ogg_audio/mandal01/sukta001/mantra009.ogg",
+  "01.002.01": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra001.ogg",
+  "01.002.02": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra002.ogg",
+  "01.002.03": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra003.ogg",
+  "01.002.04": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra004.ogg",
+  "01.002.05": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra005.ogg",
+  "01.002.06": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra006.ogg",
+  "01.002.07": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra007.ogg",
+  "01.002.08": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra008.ogg",
+  "01.002.09": "jsdvv_recordings/ogg_audio/mandal01/sukta002/mantra009.ogg"
 };
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
