@@ -1292,9 +1292,14 @@ if (shareBtn) {
   // Keep the navigation control in the search row on narrow screens.
   const responsiveNavigationToggle = document.getElementById("navigationToggle");
   const navigationTogglePlaceholder = document.getElementById("navigationTogglePlaceholder");
+  const navigationToggleMobilePlaceholder = document.getElementById("navigationToggleMobilePlaceholder");
   const mobileHeaderLayout = window.matchMedia("(max-width: 600px)");
   const syncMobileHeaderLayout = () => {
-    if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
+    if (mobileHeaderLayout.matches) {
+      if (responsiveNavigationToggle && navigationToggleMobilePlaceholder?.parentNode) {
+        navigationToggleMobilePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationToggleMobilePlaceholder.nextSibling);
+      }
+    } else if (responsiveNavigationToggle && navigationTogglePlaceholder?.parentNode) {
       navigationTogglePlaceholder.parentNode.insertBefore(responsiveNavigationToggle, navigationTogglePlaceholder.nextSibling);
     }
   };
