@@ -1376,19 +1376,29 @@ if (shareBtn) {
   const floatingJumpToggle = document.getElementById("floatingJumpToggle");
   if (floatingJumpToggle && topbar && navigationToggle && jumpNavigationPanel) {
     floatingJumpToggle.addEventListener("click", () => {
-      // Reopen the header and the existing jump panel without duplicating
-      // the navigation controls or changing their current mode/state.
-      if (topbar.classList.contains("collapsed")) {
-        topbar.classList.remove("collapsed");
-        headerToggle?.setAttribute("aria-label", "Hide header");
-      }
-      if (navigationToggle.getAttribute("aria-expanded") !== "true") {
-        navigationToggle.click();
-      } else {
-        requestAnimationFrame(syncExpandedHeaderSpace);
-      }
-      headerToggleLockUntil = Date.now() + 700;
+      // A floating jump action is an OPEN command, never a toggle. The
+      // navigation may have been auto-collapsed while the reader was scrolled,
+      // so do not rely on a synthetic click or possibly stale aria-expanded.
+      // Set the scroll lock first: layout/scroll updates while reopening must
+      // not immediately collapse the header again.
+      headerToggleLockUntil = Date.now() + 1400;
       lastHeaderScrollY = window.scrollY;
+
+      topbar.classList.remove("collapsed");
+      headerToggle?.setAttribute("aria-expanded", "true");
+      headerToggle?.setAttribute("aria-label", "Hide header");
+
+      // Let the header finish leaving its collapsed layout before opening
+      // the panel through its own control. This runs the same visibility,
+      // accessibility, and mobile-positioning logic as the regular Go button.
+      navigationToggle.setAttribute("aria-expanded", "false");
+      requestAnimationFrame(() => {
+        navigationToggle.click();
+        if (!window.matchMedia("(max-width: 600px)").matches) {
+          syncExpandedHeaderSpace();
+        }
+      });
+
       floatingJumpToggle.setAttribute("aria-expanded", "true");
       setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
     });
