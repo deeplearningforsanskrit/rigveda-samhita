@@ -1467,19 +1467,51 @@ if (shareBtn) {
   const floatingJumpToggle = document.getElementById("floatingJumpToggle");
   if (floatingJumpToggle && topbar && navigationToggle && jumpNavigationPanel) {
     floatingJumpToggle.addEventListener("click", () => {
-      // Reopen the header and the existing jump panel without duplicating
-      // the navigation controls or changing their current mode/state.
-      if (topbar.classList.contains("collapsed")) {
-        topbar.classList.remove("collapsed");
-        headerToggle?.setAttribute("aria-label", "Hide header");
-      }
-      if (navigationToggle.getAttribute("aria-expanded") !== "true") {
-        navigationToggle.click();
-      } else {
-        requestAnimationFrame(syncExpandedHeaderSpace);
-      }
-      headerToggleLockUntil = Date.now() + 700;
+      // Lock auto-collapse BEFORE changing the header. Expanding the collapsed
+      // topbar changes its layout and can emit a scroll event on mobile.
+      headerToggleLockUntil = Date.now() + 1400;
       lastHeaderScrollY = window.scrollY;
+
+      topbar.classList.remove("collapsed");
+      headerToggle?.setAttribute("aria-label", "Hide header");
+
+      // Open the panel idempotently instead of clicking the toggle. The
+      // toggle's aria state and the panel's hidden class can become out of
+      // sync after a collapse/re-render; a synthetic toggle click could then
+      // close the panel instead of opening it.
+      navigationToggle.setAttribute("aria-expanded", "true");
+      const language = UI_TRANSLATIONS[CURRENT_UI_LANGUAGE] ? CURRENT_UI_LANGUAGE : "mr";
+      const toggleLabel = UI_TRANSLATIONS[language].go;
+      const label = navigationToggle.querySelector("#navigationToggleLabel");
+      if (label) label.textContent = toggleLabel;
+      navigationToggle.setAttribute("aria-label", toggleLabel);
+      jumpNavigationPanel.classList.remove("hidden");
+
+      const isMobileNavigation = window.matchMedia("(max-width: 600px)").matches;
+      requestAnimationFrame(() => {
+        if (isMobileNavigation) {
+          // Recalculate after the collapsed header starts expanding so the
+          // floating panel is anchored below the now-visible search toolbar.
+          const searchToolbar = topbar.querySelector(".search-toolbar");
+          const searchBottom = searchToolbar?.getBoundingClientRect().bottom;
+          const headerHeight = parseFloat(
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--reader-header-height")
+          ) || 0;
+          const panelTop = Math.max(
+            headerHeight + 8,
+            (Number.isFinite(searchBottom) ? searchBottom : headerHeight + 50) + 8
+          );
+          document.documentElement.style.setProperty(
+            "--mobile-navigation-panel-top",
+            `${panelTop}px`
+          );
+        } else {
+          syncExpandedHeaderSpace();
+        }
+        lastHeaderScrollY = window.scrollY;
+      });
+
       floatingJumpToggle.setAttribute("aria-expanded", "true");
       setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
     });
