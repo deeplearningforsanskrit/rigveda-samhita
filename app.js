@@ -1388,31 +1388,16 @@ if (shareBtn) {
       headerToggle?.setAttribute("aria-expanded", "true");
       headerToggle?.setAttribute("aria-label", "Hide header");
 
-      navigationToggle.setAttribute("aria-expanded", "true");
-      jumpNavigationPanel.classList.remove("hidden");
-
-      const isMobileNavigation = window.matchMedia("(max-width: 600px)").matches;
-      if (isMobileNavigation) {
-        // Recalculate the overlay position after the header has been restored.
-        requestAnimationFrame(() => {
-          const searchToolbar = topbar.querySelector(".search-toolbar");
-          const searchBottom = searchToolbar?.getBoundingClientRect().bottom;
-          const headerHeight = parseFloat(
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--reader-header-height")
-          ) || 0;
-          const panelTop = Math.max(
-            headerHeight + 8,
-            (Number.isFinite(searchBottom) ? searchBottom : headerHeight + 50) + 8
-          );
-          document.documentElement.style.setProperty(
-            "--mobile-navigation-panel-top",
-            `${panelTop}px`
-          );
-        });
-      } else {
-        requestAnimationFrame(syncExpandedHeaderSpace);
-      }
+      // Let the header finish leaving its collapsed layout before opening
+      // the panel through its own control. This runs the same visibility,
+      // accessibility, and mobile-positioning logic as the regular Go button.
+      navigationToggle.setAttribute("aria-expanded", "false");
+      requestAnimationFrame(() => {
+        navigationToggle.click();
+        if (!window.matchMedia("(max-width: 600px)").matches) {
+          syncExpandedHeaderSpace();
+        }
+      });
 
       floatingJumpToggle.setAttribute("aria-expanded", "true");
       setTimeout(() => floatingJumpToggle.setAttribute("aria-expanded", "false"), 700);
