@@ -1738,6 +1738,7 @@ function buildMantraCard(item) {
   "mantra" +
   (item.is_khanda ? " khanda" : "") +
   (item.is_parishisht ? " parishishta" : "") +
+  (item.is_valakhilya ? " valakhilya" : "") +
   (isVD ? " vasishtha-dveshini" : "");
   
   card.setAttribute("data-ref", item.ref);
@@ -2336,6 +2337,7 @@ function renderSearchMode(rawQuery, mode, results) {
     card.className =
   "mantra" +
   (item.is_khanda ? " khanda" : "") +
+  (item.is_valakhilya ? " valakhilya" : "") +
   (isVD ? " vasishtha-dveshini" : "");
    
   card.innerHTML = `
