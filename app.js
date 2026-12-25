@@ -787,6 +787,7 @@ function makeEntryObject({
   ashtakaRicha,
   is_khanda,
   is_parishisht,
+  is_valakhilya,
   parishisht_after,
   parishisht_title,
   entryId
@@ -816,6 +817,7 @@ function makeEntryObject({
     ashtakaRicha,
     is_khanda,
     is_parishisht,
+    is_valakhilya,
     parishisht_after,
     parishisht_title,
 
