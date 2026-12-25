@@ -3046,18 +3046,21 @@ html.serious-reading-mode #results .mantra.parishishta {
   border: 2px solid #a855f7 !important;
 }
 
-/* Vālakhilyāni remain in the Samhita sequence but use a distinct teal border. */
+/* Vālakhilyāni remain in the Samhita sequence, highlighted in warm yellow. */
 .mantra.valakhilya {
-  border: 2px solid #0d9488;
-}
-html.serious-reading-mode #results .mantra.valakhilya {
-  border: 2px solid #0d9488 !important;
+  border: 2px solid #facc15;
+  background: #1a1a10;
 }
 body.reader-theme-light .mantra.valakhilya {
-  border-color: #0f766e;
+  background: #fffbeb;
+  border-color: #d97706;
 }
 body.reader-theme-sepia .mantra.valakhilya {
-  border-color: #0f766e;
+  background: #f8e9c8;
+  border-color: #b7791f;
+}
+html.serious-reading-mode #results .mantra.valakhilya {
+  border: 2px solid #facc15 !important;
 }
 
 
