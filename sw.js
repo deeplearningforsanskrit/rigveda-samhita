@@ -108,7 +108,7 @@ const AUDIO_BUCKET_ORIGIN = 'https://pub-140c76b322564ab590b25a26eb22ca6d.r2.dev
 self.addEventListener('fetch', (event) => {
   if (event.request.method === 'GET') {
     const audioURL = new URL(event.request.url);
-    if (audioURL.origin === AUDIO_BUCKET_ORIGIN && audioURL.pathname.startsWith('/jsdvv_recordings/ogg_audio/')) {
+    if (audioURL.origin === AUDIO_BUCKET_ORIGIN && audioURL.pathname.startsWith('/ogg_audio/')) {
       event.respondWith((async () => {
         const audioCache = await caches.open(AUDIO_CACHE_NAME);
         const cachedAudio = await audioCache.match(event.request, { ignoreVary: true });
@@ -147,7 +147,7 @@ self.addEventListener('fetch', (event) => {
 
       // Data files must be revalidated against the network so a manual cache
       // clear (or a fresh load) always gets the latest published JSON.
-      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/.test(requestURL.pathname);
+      const isDataFile = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json|audio\.json)$/.test(requestURL.pathname);
       if (isDataFile) {
         try {
           const networkResponse = await fetch(event.request, { cache: "no-store" });
@@ -180,7 +180,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'CLEAR_DATA_CACHE') {
     event.waitUntil((async () => {
-      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json)$/;
+      const dataFilePattern = /(?:^|\/)(?:rigveda(?:_kannada|_telugu)?\.json|suktas\.json|chhanda-rishi-devata\.json|audio\.json)$/;
       for (const cacheName of await caches.keys()) {
         const cache = await caches.open(cacheName);
         for (const request of await cache.keys()) {
