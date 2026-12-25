@@ -724,12 +724,9 @@ function flattenFlatRigvedaData(data) {
     const rikParsed = isParishishta
       ? { mandala: null, sukta: null, mantra: null }
       : parseRikRef(rikNum);
-    // The eleven Vālakhilya hymns remain in their Śākala Saṃhitā position.
-    // Mark them as a distinct textual category rather than moving them to Khila.
-    const isValakhilya = !isParishishta &&
-      rikParsed.mandala === 8 &&
-      rikParsed.sukta >= 49 &&
-      rikParsed.sukta <= 59;
+    // Vālakhilyāni classification comes from the source data.
+    // Their canonical Rigveda references and positions remain unchanged.
+    const isValakhilya = value?.is_valakhilya === true;
     const isKhanda = value?.is_khanda === true;
     // Parishishta entries deliberately have no Ashtaka/Adhyaya/Varga metadata.
     const ashtakaParsed = isParishishta
