@@ -724,6 +724,9 @@ function flattenFlatRigvedaData(data) {
     const rikParsed = isParishishta
       ? { mandala: null, sukta: null, mantra: null }
       : parseRikRef(rikNum);
+    // Vālakhilyāni classification comes from the source data.
+    // Their canonical Rigveda references and positions remain unchanged.
+    const isValakhilya = value?.is_valakhilya === true;
     const isKhanda = value?.is_khanda === true;
     // Parishishta entries deliberately have no Ashtaka/Adhyaya/Varga metadata.
     const ashtakaParsed = isParishishta
@@ -748,6 +751,7 @@ function flattenFlatRigvedaData(data) {
       ashtakaRicha: ashtakaParsed.richa,
       is_khanda: isKhanda,
       is_parishisht: isParishishta,
+      is_valakhilya: isValakhilya,
       parishisht_after: isParishishta ? String(value?.parishisht_after ?? "").trim() : "",
       parishisht_title: isParishishta ? String(value?.parishisht_title ?? "").trim() : "",
       entryId: rikParsed.mantra ?? 0,
@@ -783,6 +787,7 @@ function makeEntryObject({
   ashtakaRicha,
   is_khanda,
   is_parishisht,
+  is_valakhilya,
   parishisht_after,
   parishisht_title,
   entryId
@@ -812,6 +817,7 @@ function makeEntryObject({
     ashtakaRicha,
     is_khanda,
     is_parishisht,
+    is_valakhilya,
     parishisht_after,
     parishisht_title,
 
@@ -1732,6 +1738,7 @@ function buildMantraCard(item) {
   "mantra" +
   (item.is_khanda ? " khanda" : "") +
   (item.is_parishisht ? " parishishta" : "") +
+  (item.is_valakhilya ? " valakhilya" : "") +
   (isVD ? " vasishtha-dveshini" : "");
   
   card.setAttribute("data-ref", item.ref);
@@ -1742,7 +1749,7 @@ function buildMantraCard(item) {
 
   card.innerHTML = `
     <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-      ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}
+      ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}${item.is_valakhilya ? ' <span class="valakhilya-badge">| वालखिल्यानि</span>' : ""}
     </div>
     <div class="samhita-text">${escapeHtml(item.text)}</div>
     ${
@@ -2330,11 +2337,12 @@ function renderSearchMode(rawQuery, mode, results) {
     card.className =
   "mantra" +
   (item.is_khanda ? " khanda" : "") +
+  (item.is_valakhilya ? " valakhilya" : "") +
   (isVD ? " vasishtha-dveshini" : "");
    
   card.innerHTML = `
       <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
-        ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}
+        ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}${item.is_valakhilya ? ' <span class="valakhilya-badge">| वालखिल्यानि</span>' : ""}
       </div>
       <div class="samhita-text">${escapeHtml(item.text)}</div>
       ${
