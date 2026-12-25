@@ -3006,6 +3006,19 @@ html.serious-reading-mode #results .mantra-reference,
 html.serious-reading-mode #results .sukta-divider {
   display: none !important;
 }
+
+/* Keep the Vasiṣṭha-Dveṣiṇī identifier visible while hiding ordinary references. */
+body.serious-reading-mode .mantra-reference:has(.vd-badge),
+html.serious-reading-mode #results .mantra-reference:has(.vd-badge) {
+  display: block !important;
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+}
+body.serious-reading-mode .mantra-reference .vd-badge,
+html.serious-reading-mode #results .mantra-reference .vd-badge {
+  font-size: 12px;
+}
 html.serious-reading-mode #results .mantra.varga-start {
   padding-top: 24px !important;
 }
