@@ -3059,9 +3059,7 @@ body.reader-theme-sepia .mantra.valakhilya {
   background: #f8e9c8;
   border-color: #b7791f;
 }
-html.serious-reading-mode #results .mantra.valakhilya {
-  border: 2px solid #facc15 !important;
-}
+/* Serious Reading intentionally suppresses the Vālakhilya card border. */
 
 
 /* Sukta-level Chhanda, Rishi and Devata metadata (shown only by opted-in collections). */
