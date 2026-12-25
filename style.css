@@ -3006,11 +3006,31 @@ html.serious-reading-mode #results .mantra-reference,
 html.serious-reading-mode #results .sukta-divider {
   display: none !important;
 }
+
+/* Keep the Vasiṣṭha-Dveṣiṇī identifier visible while hiding ordinary references. */
+body.serious-reading-mode .mantra-reference:has(.vd-badge),
+html.serious-reading-mode #results .mantra-reference:has(.vd-badge) {
+  display: block !important;
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+}
+body.serious-reading-mode .mantra-reference .vd-badge,
+html.serious-reading-mode #results .mantra-reference .vd-badge {
+  font-size: 12px;
+}
 html.serious-reading-mode #results .mantra.varga-start {
   padding-top: 24px !important;
 }
 html.serious-reading-mode #results .mantra + .mantra {
   margin-top: 0 !important;
+}
+
+/* Keep the red distinction for Vasiṣṭha-Dveṣiṇī even in Serious Reading. */
+body.serious-reading-mode .mantra.vasishtha-dveshini,
+html.serious-reading-mode #results .mantra.vasishtha-dveshini {
+  border: 2px solid #cc2200 !important;
+  box-shadow: 0 0 0 1px #cc2200 !important;
 }
 
 
@@ -3042,9 +3062,22 @@ body.reader-theme-sepia .parishishta-heading {
   color: #7e22ce;
   border-color: rgba(126, 34, 206, 0.35);
 }
-html.serious-reading-mode #results .mantra.parishishta {
-  border: 2px solid #a855f7 !important;
+/* Serious Reading suppresses supplementary-card borders for both Pariśiṣṭa and Vālakhilyāni. */
+
+/* Vālakhilyāni remain in the Samhita sequence, highlighted in warm yellow. */
+.mantra.valakhilya {
+  border: 2px solid #facc15;
+  background: #1a1a10;
 }
+body.reader-theme-light .mantra.valakhilya {
+  background: #fffbeb;
+  border-color: #d97706;
+}
+body.reader-theme-sepia .mantra.valakhilya {
+  background: #f8e9c8;
+  border-color: #b7791f;
+}
+/* Serious Reading intentionally suppresses the Vālakhilya card border. */
 
 
 /* Sukta-level Chhanda, Rishi and Devata metadata (shown only by opted-in collections). */
