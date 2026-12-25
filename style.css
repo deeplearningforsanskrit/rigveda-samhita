@@ -3042,9 +3042,7 @@ body.reader-theme-sepia .parishishta-heading {
   color: #7e22ce;
   border-color: rgba(126, 34, 206, 0.35);
 }
-html.serious-reading-mode #results .mantra.parishishta {
-  border: 2px solid #a855f7 !important;
-}
+/* Serious Reading suppresses supplementary-card borders for both Pariśiṣṭa and Vālakhilyāni. */
 
 /* Vālakhilyāni remain in the Samhita sequence, highlighted in warm yellow. */
 .mantra.valakhilya {
