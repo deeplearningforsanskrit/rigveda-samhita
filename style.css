@@ -3013,6 +3013,13 @@ html.serious-reading-mode #results .mantra + .mantra {
   margin-top: 0 !important;
 }
 
+/* Keep the red distinction for Vasiṣṭha-Dveṣiṇī even in Serious Reading. */
+body.serious-reading-mode .mantra.vasishtha-dveshini,
+html.serious-reading-mode #results .mantra.vasishtha-dveshini {
+  border: 2px solid #cc2200 !important;
+  box-shadow: 0 0 0 1px #cc2200 !important;
+}
+
 
 /* Parishishta is a distinct supplementary Sukta, visually separated from
    the canonical Samhita and highlighted with a purple mantra border. */
