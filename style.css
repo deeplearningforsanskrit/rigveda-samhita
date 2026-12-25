@@ -3046,6 +3046,20 @@ html.serious-reading-mode #results .mantra.parishishta {
   border: 2px solid #a855f7 !important;
 }
 
+/* Vālakhilyāni remain in the Samhita sequence but use a distinct teal border. */
+.mantra.valakhilya {
+  border: 2px solid #0d9488;
+}
+html.serious-reading-mode #results .mantra.valakhilya {
+  border: 2px solid #0d9488 !important;
+}
+body.reader-theme-light .mantra.valakhilya {
+  border-color: #0f766e;
+}
+body.reader-theme-sepia .mantra.valakhilya {
+  border-color: #0f766e;
+}
+
 
 /* Sukta-level Chhanda, Rishi and Devata metadata (shown only by opted-in collections). */
 .sukta-metadata {
