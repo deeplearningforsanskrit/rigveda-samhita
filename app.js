@@ -1473,6 +1473,7 @@ if (shareBtn) {
       lastHeaderScrollY = window.scrollY;
 
       topbar.classList.remove("collapsed");
+      headerToggle?.setAttribute("aria-expanded", "true");
       headerToggle?.setAttribute("aria-label", "Hide header");
 
       // Open the panel idempotently instead of clicking the toggle. The
