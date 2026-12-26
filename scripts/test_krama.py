@@ -478,10 +478,12 @@ def main() -> int:
                 f'<div class="iti">{esc(note)}</div>' for note in notes
             )
             review_html = (
-                f'<div class="review">Needs review · Sandhi confidence '
+                f'<div class="review">Needs review · Alignment confidence '
+                f'{half_alignment:.0%} · Sandhi confidence '
                 f'{sandhi_confidence:.0%}: {esc(review_reason)}</div>'
                 if review_reason else
-                f'<div class="confidence">Sandhi confidence: {sandhi_confidence:.0%}</div>'
+                f'<div class="confidence">Alignment: {half_alignment:.0%} · '
+                f'Sandhi: {sandhi_confidence:.0%}</div>'
             )
             status = "needs-review" if sandhi_confidence < args.review_threshold else "generated"
             rows.append(
