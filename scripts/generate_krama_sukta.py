@@ -228,7 +228,11 @@ def _restore_external_pada_ending(
     if not pada_suffix:
         return surface
     if source_suffix and surface.endswith(source_suffix):
-        return surface[:-len(source_suffix)] + pada_suffix
+        # Restore the Pada's segmental ending, but retain svara marks from
+        # the original Saṃhitā rather than importing Pada-Pāṭha accents.
+        source_marks = "".join(char for char in source_suffix if char in VEDIC_MARKS)
+        restored_suffix = strip_svara(pada_suffix) + source_marks
+        return surface[:-len(source_suffix)] + restored_suffix
     return surface
 
 def source_pair_surface(
@@ -340,7 +344,11 @@ def source_pair_surface(
         relative_end = repair_end - raw_start
         if relative_start < 0 or relative_end < relative_start or relative_end > len(surface):
             raise ValueError("Sandhi boundary repair falls outside the extracted pair.")
-        original_prefix = str(start_repair["original_prefix"])
+        source_fusion = source_half[
+            repair_start:repair_end
+        ]
+        source_marks = "".join(char for char in source_fusion if char in VEDIC_MARKS)
+        original_prefix = strip_svara(str(start_repair["original_prefix"])) + source_marks
         surface = (
             surface[:relative_start]
             + original_prefix
