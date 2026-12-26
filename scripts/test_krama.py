@@ -468,14 +468,8 @@ def main() -> int:
                     "Saṃhitā span; its Krama form needs traditional verification."
                 )
 
-            # General आ + इ/ई vowel-Sandhi representation, not a mantra exception.
-            first_pada = clean_surface(half_words[index])
-            if (
-                first_pada == "आ"
-                and second_pada.startswith(("इ", "ई"))
-                and surface.startswith(("ए", "ऐ"))
-            ):
-                surface = "ऽ" + surface
+            # Vowel coalescence may produce ए/ऐ, but avagraha must not
+            # be prefixed at the beginning of a Krama word.
 
             notes: list[str] = []
             first_member = half_words[index]
