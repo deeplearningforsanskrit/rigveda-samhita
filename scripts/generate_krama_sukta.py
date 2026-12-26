@@ -228,22 +228,15 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
 
 
 def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
-    """Apply Sandhi between the resolved Pada surface and इति only."""
-    surfaces = resolve_pada_surface(engine, pada_word)
-    if not surfaces:
-        surfaces = [pada] if "ऽ" not in pada_word else []
+    """Apply the Sandhi engine to the resolved Pada surface + इति only.
 
+    Never invent a concatenated fallback: if the engine cannot produce a
+    candidate, the report must say so rather than present an unverified form.
+    """
+    surfaces = resolve_pada_surface(engine, pada_word)
     rendered = []
     for surface in surfaces:
-        current_forms = [surface]
-        # The original Pada spelling is shown separately in iti_html.
-        for next_part in ("इति",):
-            next_forms = []
-            for current in current_forms:
-                candidates = sandhi_forms(engine, current, next_part)
-                next_forms.extend(candidates or [current + next_part])
-            current_forms = list(dict.fromkeys(next_forms))
-        rendered.extend(current_forms)
+        rendered.extend(sandhi_forms(engine, surface, "इति"))
     return list(dict.fromkeys(rendered))
 
 def iti_html(engine: Sandhi, pada_word: str, reason: str) -> str:
@@ -299,7 +292,7 @@ def main() -> int:
         and re.fullmatch(r"\d{2}\.\d{3}\.\d{2}", k)
         and isinstance(v, dict)
         and (v.get("pada_dev_acc") or v.get("pada_patha"))
-        and v.get("samh_dev_acc")
+        and (v.get("text") or v.get("samh_dev_acc"))
     )
     if not ids:
         parser.error(f"No Pada/Saṃhitā mantras found for {prefix[:-1]}")
@@ -310,7 +303,10 @@ def main() -> int:
     for mantra_id in ids:
         item = data[mantra_id]
         pada = item.get("pada_dev_acc") or item.get("pada_patha") or ""
-        samhita = item.get("samh_dev_acc") or ""
+        # The compact text field is the reader-rendered Saṃhitā surface:
+        # it retains joined spelling, chandrabindu, and avagraha. The spaced
+        # samh_dev_acc field is the fallback when compact text is unavailable.
+        samhita = item.get("text") or item.get("samh_dev_acc") or ""
         words = parse_pada_words(pada)
         if len(words) < 2:
             raise ValueError(
@@ -404,7 +400,7 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
 <div class="subtitle">Krama Pāṭha · original Saṃhitā alignment · इति Sandhi</div>
-<div class="notice">Each adjacent Krama pair is extracted from the original Saṃhitā between character-aligned Pada boundaries. This preserves the actual Saṃhitā Sandhi and svaras; no Sandhi is regenerated for the pair itself. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā, and uncertain Pada/Saṃhitā alignments stop generation rather than guessing. No pair is made across a boundary. The Aṣṭādhyāyī-based Sandhi package is used only for the special Pada-surface + इति form, including internal Pada avagraha resolution. The original Pada spelling is displayed separately. An इति form is shown for an avagraha-bearing first member and for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does not trigger इति. Svara marks are removed from Sandhi package inputs; the svara of इति still requires traditional verification. These forms are candidates for review, not certified Śākala forms. The original Saṃhitā is never rewritten.</div>
+<div class="notice">Each adjacent Krama pair is extracted from the original Saṃhitā between character-aligned Pada boundaries. This preserves the actual Saṃhitā Sandhi and svaras; no Sandhi is regenerated for the pair itself. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā, and uncertain Pada/Saṃhitā alignments stop generation rather than guessing. No pair is made across a boundary. The Aṣṭādhyāyī-based Sandhi package is used only for the special Pada-surface + इति form, including internal Pada avagraha resolution. It never generates adjacent-Pada Saṃhitā forms. The original Pada spelling is displayed separately. An इति form is shown for an avagraha-bearing first member and for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does not trigger इति. Svara marks are removed from Sandhi package inputs; the svara of इति still requires traditional verification. These forms are candidates for review, not certified Śākala forms. The original Saṃhitā is never rewritten.</div>
 __SECTIONS__
 <footer>Generated from rigveda.json. The Saṃhitā is the authority for Krama pair text; Sandhi package use is limited to इति forms.</footer>
 </main></body></html>"""
