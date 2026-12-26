@@ -285,10 +285,15 @@ def main() -> int:
                 zip(half_words, half_words[1:]), 1
             ):
                 pair_count += 1
+                # Show the resolved internal Pada surface in the Krama pair,
+                # while leaving the source Pada data untouched.
+                first_display = resolve_pada_surface(engine, first) or [strip_svara(first)]
+                second_display = resolve_pada_surface(engine, second) or [strip_svara(second)]
+                pair_label = " / ".join(first_display) + " + " + " / ".join(second_display)
                 pairs.append(
                     '<article class="pair">'
                     f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
-                    f'<div class="pair-input">{esc(first)} <span>+</span> {esc(second)}</div>'
+                    f'<div class="pair-input">{esc(pair_label)}</div>'
                     f'{pair_html(engine, first, second, pair_no == len(half_words) - 1)}'
                     '</article>'
                 )
