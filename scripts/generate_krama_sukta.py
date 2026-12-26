@@ -232,10 +232,12 @@ def pair_html(
         candidate_html = '<ol class="candidates">' + "".join(rows) + '</ol>'
 
     notes = []
-    # An avagraha-bearing first member gets its own इति explanation.
-    # A vowel-initial or avagraha-bearing SECOND member alone does not trigger it.
+    # An avagraha-bearing Pada member gets an इति form showing both:
+    # its resolved surface before इति and its original Pada spelling after इति.
     if "ऽ" in first:
         notes.append(iti_html(engine, first, "पूर्वपदस्य अवग्रहः — इति"))
+    if "ऽ" in second:
+        notes.append(iti_html(engine, second, "उत्तरपदस्य अवग्रहः — इति"))
     # The final member of each ardha-ṛcā gets the terminal इति treatment,
     # whether or not that Pada itself contains avagraha.
     if is_final_of_ardha:
