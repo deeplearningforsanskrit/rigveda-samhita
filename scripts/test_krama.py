@@ -57,7 +57,7 @@ def normalize_for_alignment(text: str, *, pada: bool = False) -> tuple[str, list
     """Remove svaras/separators without changing Devanagari vowel spelling."""
     chars: list[str] = []
     positions: list[int] = []
-    for original_pos, char in enumerate(unicodedata.normalize("NFC", text)):
+    for original_pos, char in enumerate(text):
         if char in VEDIC_MARKS or char in "ऽ ।॥\\t\\n\\r":
             continue
         chars.append(char)
