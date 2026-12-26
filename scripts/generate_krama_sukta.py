@@ -490,7 +490,7 @@ def sandhi_boundary_options(
                     # by Sandhi with the Pada following this pair. Match the
                     # longest surviving prefix of the candidate's right
                     # suffix, rather than demanding the whole candidate.
-                    for keep in range(adjusted_suffix_length, max(1, adjusted_suffix_length - 2), -1):
+                    for keep in range(adjusted_suffix_length, max(1, adjusted_suffix_length - 3), -1):
                         suffix_anchor = variant[
                             candidate_boundary:candidate_boundary + keep
                         ]
