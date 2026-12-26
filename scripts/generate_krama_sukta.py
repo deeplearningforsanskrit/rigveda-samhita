@@ -139,13 +139,58 @@ def _map_alignment_boundary(
     return (left_source + right_source) // 2
 
 
+def _restore_external_pada_ending(
+    surface: str, source_member: str, pada_member: str
+) -> str:
+    """Restore only the second Pada's ending at an external right boundary.
+
+    Saṃhitā may change the end of the second Pada because the *next* Pada
+    follows it. That external change does not belong to this Krama pair.
+    Match a substantial common prefix, then restore the unmatched Pada suffix.
+    If the match is weak (notably a coalesced vowel-initial member), leave the
+    source untouched rather than guessing.
+    """
+    source_form, source_offsets = _source_alignment(source_member)
+    pada_form, pada_offsets = _source_alignment(pada_member)
+    if not source_form or not pada_form:
+        return surface
+
+    common = 0
+    while (
+        common < min(len(source_form), len(pada_form))
+        and source_form[common] == pada_form[common]
+    ):
+        common += 1
+    required = max(2, int(0.60 * min(len(source_form), len(pada_form)) + 0.999))
+    if common < required:
+        return surface
+
+    source_raw_start = (
+        source_offsets[common] if common < len(source_offsets) else len(source_member)
+    )
+    pada_raw_start = (
+        pada_offsets[common] if common < len(pada_offsets) else len(pada_member)
+    )
+    source_suffix = source_member[source_raw_start:]
+    pada_suffix = pada_member[pada_raw_start:]
+    if not pada_suffix:
+        return surface
+    if source_suffix and surface.endswith(source_suffix):
+        return surface[:-len(source_suffix)] + pada_suffix
+    if not source_suffix and surface.endswith(source_member):
+        return surface + pada_suffix
+    return surface
+
+
 def source_pair_surface(
     half_words: list[str], source_half: str, pair_index: int
 ) -> str:
-    """Extract the original Saṃhitā span between two aligned Pada boundaries.
+    """Extract a Krama pair from the reader's original Saṃhitā surface.
 
-    The source substring preserves its svaras and internal a–b Sandhi. If an
-    outer boundary cannot be anchored confidently, refuse to synthesize output.
+    Sandhi inside the pair is untouched. At the pair's right edge, a Sandhi
+    mark belonging to the following Pada is excluded; a confidently aligned
+    external ending is restored to the second Pada's own form. No Sandhi is
+    regenerated for the pair.
     """
     pada_stream = "".join(alignment_form(word) for word in half_words)
     source_stream, raw_offsets = _source_alignment(source_half)
@@ -157,23 +202,44 @@ def source_pair_surface(
             f"Pada/Saṃhitā character alignment is weak ({matcher.ratio():.2f})."
         )
 
-    boundaries = [0]
+    pada_boundaries = [0]
     for word in half_words:
-        boundaries.append(boundaries[-1] + len(alignment_form(word)))
-    source_start = _map_alignment_boundary(
-        matcher, boundaries[pair_index], len(source_stream)
-    )
-    source_end = _map_alignment_boundary(
-        matcher, boundaries[pair_index + 2], len(source_stream)
-    )
+        pada_boundaries.append(
+            pada_boundaries[-1] + len(alignment_form(word))
+        )
+
+    def source_boundary(word_boundary: int) -> int:
+        return _map_alignment_boundary(
+            matcher, pada_boundaries[word_boundary], len(source_stream)
+        )
+
+    source_start = source_boundary(pair_index)
+    source_middle = source_boundary(pair_index + 1)
+    source_end = source_boundary(pair_index + 2)
     if source_end <= source_start:
         raise ValueError("Aligned Krama pair has an empty or reversed source span.")
 
-    raw_start = raw_offsets[source_start] if source_start < len(raw_offsets) else len(source_half)
-    raw_end = raw_offsets[source_end] if source_end < len(raw_offsets) else len(source_half)
+    def raw_offset(position: int) -> int:
+        return raw_offsets[position] if position < len(raw_offsets) else len(source_half)
+
+    raw_start = raw_offset(source_start)
+    raw_middle = raw_offset(source_middle)
+    raw_end = raw_offset(source_end)
     surface = source_half[raw_start:raw_end].strip()
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
+
+    # Avagraha at this edge marks the following Pada's vowel elision. It is
+    # not a leading mark for the next Krama pair and is not part of this pair.
+    if pair_index + 2 < len(half_words):
+        surface = surface.rstrip("ऽ")
+        second_fragment = source_half[raw_middle:raw_end].rstrip("ऽ")
+        surface = _restore_external_pada_ending(
+            surface, second_fragment, half_words[pair_index + 1]
+        )
+
+    if not surface:
+        raise ValueError("External-boundary handling emptied the Krama pair.")
     return surface
 
 def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
