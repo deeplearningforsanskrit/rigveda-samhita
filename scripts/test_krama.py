@@ -17,9 +17,6 @@ import json
 import re
 import sys
 import unicodedata
-from difflib import SequenceMatcher
-from pathlib import Path
-
 VEDIC_MARKS = {
     chr(code) for code in (
         0x0951, 0x0952, *range(0x1CDA, 0x1CF3),
@@ -42,100 +39,13 @@ def pada_tokens(text: str) -> list[str]:
     ]
 
 
-def normalize_char(ch: str) -> str:
-    # Avagraha in Padapāṭha marks a split/underlying form; it is not
-    # printed in the joined Saṃhitā surface form.
-    return "" if ch in "ऽ ऽ।॥ \t\n\r" else ch
-
-
-def normalized_with_positions(text: str) -> tuple[str, list[int]]:
-    chars, positions = [], []
-    for pos, ch in enumerate(strip_svara(text)):
-        normalized = normalize_char(ch)
-        for out_ch in normalized:
-            chars.append(out_ch)
-            positions.append(pos)
-    return "".join(chars), positions
-
-
-def split_samhita_halves(text: str) -> list[str]:
-    # A single danda separates the two ardha-ṛcās in this data representation.
-    return [part for part in re.split(r"।", text or "") if part.strip()]
-
-
-def infer_boundary(words: list[str], samhita: str) -> tuple[int | None, float]:
-    halves = split_samhita_halves(samhita)
-    if len(halves) != 2 or len(words) < 2:
-        return None, 0.0
-    left, _ = normalized_with_positions(halves[0])
-    right, _ = normalized_with_positions(halves[1])
-    best_split, best_score = None, -1.0
-    for split in range(1, len(words)):
-        candidate_left, _ = normalized_with_positions("".join(words[:split]))
-        candidate_right, _ = normalized_with_positions("".join(words[split:]))
-        score = (
-            SequenceMatcher(None, candidate_left, left, autojunk=False).ratio()
-            + SequenceMatcher(None, candidate_right, right, autojunk=False).ratio()
-        ) / 2
-        if score > best_score:
-            best_split, best_score = split, score
-    return best_split, best_score
-
-
-def source_boundary_map(pada_words: list[str], samhita_half: str) -> tuple[list[int], float]:
-    """Map each Pada word boundary to an index in the original Saṃhitā half."""
-    pada_norm, _ = normalized_with_positions("".join(pada_words))
-    source_norm, source_positions = normalized_with_positions(samhita_half)
-    matcher = SequenceMatcher(None, pada_norm, source_norm, autojunk=False)
-
-    # Map every Pada character boundary to a source character boundary.
-    char_map: dict[int, int] = {0: 0, len(pada_norm): len(source_norm)}
-    for tag, a0, a1, b0, b1 in matcher.get_opcodes():
-        if tag == "equal":
-            for offset in range(a1 - a0 + 1):
-                char_map[a0 + offset] = b0 + offset
-        elif tag == "replace":
-            char_map[a0] = b0
-            char_map[a1] = b1
-        elif tag == "delete":
-            char_map[a0] = b0
-            char_map[a1] = b0
-        elif tag == "insert":
-            char_map[a0] = b0
-            char_map[a0] = b1
-
-    # Fill unmapped boundaries by interpolating between nearest mapped anchors.
-    anchors = sorted(char_map.items())
-    for (a0, b0), (a1, b1) in zip(anchors, anchors[1:]):
-        if a1 - a0 > 1:
-            for a in range(a0 + 1, a1):
-                char_map[a] = round(b0 + (b1 - b0) * (a - a0) / (a1 - a0))
-
-    boundaries = [0]
-    offset = 0
-    for word in pada_words:
-        offset += len(normalized_with_positions(word)[0])
-        boundaries.append(max(0, min(len(source_norm), char_map.get(offset, len(source_norm)))))
-
-    # Convert normalized-source offsets back to original source character positions.
-    original_boundaries = []
-    for boundary in boundaries:
-        if boundary >= len(source_positions):
-            original_boundaries.append(len(samhita_half))
-        else:
-            original_boundaries.append(source_positions[boundary])
-    return original_boundaries, SequenceMatcher(
-        None, pada_norm, source_norm, autojunk=False
-    ).ratio()
-
-
-def extract_surface(samhita_half: str, start: int, end: int) -> str:
-    # Extract source glyphs, retaining the source's own sandhi; omit whitespace
-    # and punctuation between adjacent words to print the joined Krama member.
-    return "".join(
-        ch for ch in strip_svara(samhita_half[start:end])
-        if not ch.isspace() and ch not in "।॥"
-    )
+def split_samhita_halves(text: str) -> list[list[str]]:
+    """Return the original Saṃhitā surface words, keeping ardha-ṛcā separate."""
+    halves = re.split(r"।", text or "")
+    return [
+        [strip_svara(token) for token in re.split(r"\\s+", half.strip()) if token.strip()]
+        for half in halves if half.strip()
+    ]
 
 
 def main() -> int:
@@ -169,47 +79,47 @@ def main() -> int:
         return 2
 
     words = pada_tokens(pada)
-    halves = split_samhita_halves(samhita)
-    boundary, boundary_score = infer_boundary(words, samhita)
-    if boundary is None or len(halves) != 2:
+    samhita_halves = split_samhita_halves(samhita)
+    if len(samhita_halves) != 2:
         print("Could not safely identify the two ardha-ṛcā halves; refusing to guess.", file=sys.stderr)
         return 3
 
-    segments = ((words[:boundary], halves[0]), (words[boundary:], halves[1]))
+    # In this source data, whitespace separates Saṃhitā pāda-words. These are
+    # already the exact joined surface forms. Pair them directly; do not try
+    # to align individual Devanagari characters across vowel/consonant sandhi.
+    pada_halves = re.split(r"\\s*।\\s*", pada.strip())
+    pada_halves = [
+        [strip_svara(token) for token in re.split(r"\\s+", half.strip()) if token.strip() and token.strip() not in {"॥"}]
+        for half in pada_halves if half.strip()
+    ]
+    if len(pada_halves) != 2:
+        print("Could not safely identify the two Pada-Pāṭha ardha-ṛcā halves.", file=sys.stderr)
+        return 3
+
+    if [len(x) for x in pada_halves] != [len(x) for x in samhita_halves]:
+        print(
+            "Pada-Pāṭha and Saṃhitā word counts differ by ardha-ṛcā; "
+            "refusing to produce potentially truncated pairs. "
+            f"Pada counts={[len(x) for x in pada_halves]}, "
+            f"Saṃhitā counts={[len(x) for x in samhita_halves]}",
+            file=sys.stderr,
+        )
+        return 3
+
     output_path = args.output or Path("krama-patha") / f"{mantra_id}.html"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    warnings: list[str] = []
     rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
-    sequence = 0
 
-    for half_index, (half_words, half_text) in enumerate(segments):
-        boundaries, alignment = source_boundary_map(half_words, half_text)
-        if alignment < args.min_alignment:
-            warnings.append(
-                f"Ardha-ṛcā {half_index + 1}: weak alignment ({alignment:.2f}); "
-                "review against the source."
-            )
-
+    for half_index, (pada_words, samhita_words) in enumerate(zip(pada_halves, samhita_halves)):
         pairs = []
-        for index in range(len(half_words) - 1):
-            sequence += 1
-            surface = extract_surface(
-                half_text, boundaries[index], boundaries[index + 2]
-            )
-            if not surface:
-                warnings.append(
-                    f"Could not extract pair {index + 1} in ardha-ṛcā {half_index + 1}."
-                )
-                continue
+        for index in range(len(samhita_words) - 1):
+            # The visible Krama form is taken verbatim from Saṃhitā pāda-words.
+            surface = samhita_words[index] + samhita_words[index + 1]
             notes = []
             for member_index in (index, index + 1):
-                member = half_words[member_index]
+                member = pada_words[member_index]
                 if "ऽ" in member:
-                    member_surface = extract_surface(
-                        half_text, boundaries[member_index], boundaries[member_index + 1]
-                    )
-                    notes.append((member_surface, member))
+                    notes.append((samhita_words[member_index], member))
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
 
@@ -271,7 +181,7 @@ footer {{ margin-top: 34px; color: #827764; font: 0.82rem system-ui, sans-serif;
 </head>
 <body><main>
 <header><h1>{esc(mantra_id)} — क्रमपाठ</h1>
-<div class="subtitle">Working draft · svara removed · Saṃhitā sandhi preserved</div></header>
+<div class="subtitle">Krama Pāṭha · svara removed · original Saṃhitā sandhi preserved</div></header>
 {warning_html}
 {''.join(sections)}
 <footer>Pair forms are extracted from the original Saṃhitā field. The source JSON is not modified.</footer>
