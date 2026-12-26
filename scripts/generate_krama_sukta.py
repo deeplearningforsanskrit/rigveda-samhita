@@ -130,7 +130,10 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
         next_forms = []
         for prefix in forms:
             next_forms.extend(sandhi_forms(engine, prefix, expanded_part))
-        forms = list(dict.fromkeys(next_forms))
+        # The package may preserve avagraha in its surface output
+        # (e.g. पुरोऽहितम्). For the resolved Pada form used in Krama,
+        # retain the original avagraha only in source data, not in this form.
+        forms = list(dict.fromkeys(form.replace("ऽ", "") for form in next_forms))
         if not forms:
             return []
     return forms
