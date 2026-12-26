@@ -211,8 +211,10 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
     parts = [strip_svara(p) for p in pada_word.split("ऽ")]
     forms = [parts[0]]
     for part in parts[1:]:
-        # Avagraha marks the elision of initial अ in the following component.
-        expanded_part = "अ" + part
+        # In some Pada spellings the following अ is explicit after ऽ
+        # (e.g. सम्ऽअन्ता); do not duplicate it. Otherwise restore the
+        # elided अ before resolving the internal Pada Sandhi.
+        expanded_part = part if part.startswith("अ") else "अ" + part
         next_forms = []
         for prefix in forms:
             next_forms.extend(sandhi_forms(engine, prefix, expanded_part))
