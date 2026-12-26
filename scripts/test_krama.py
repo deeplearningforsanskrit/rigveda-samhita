@@ -230,11 +230,20 @@ def main() -> int:
             second_member_raw = half_words[index + 1]
             second_member = clean_surface(second_member_raw)
 
+            def iti_stem(surface: str) -> str:
+                # Saṃhitā anusvāra at the Pada end becomes म् before इति;
+                # the म् + इति junction is written ममिति.
+                if surface.endswith("ं"):
+                    return surface[:-1] + "म"
+                if surface.endswith("म्"):
+                    return surface[:-2] + "म"
+                return surface
+
             # Explain an avagraha-bearing Pada when it is the first member
             # of the pair. This covers e.g. पुरोहितंयज्ञस्य, but deliberately
             # does not add a redundant note to ईळेपुरोहितं.
             if "ऽ" in first_member:
-                notes.append(f"{surface_words[index]}मिति {first_member}".replace("ममिति", "मिति"))
+                notes.append(f"{iti_stem(surface_words[index])}मिति {first_member}")
 
             # The final Pada of an ardha-ṛcā also retains its avagraha note:
             # e.g. रत्नधातमं -> रत्नधातममिति रत्नऽधातमम्.
@@ -242,7 +251,7 @@ def main() -> int:
             is_final_member = index + 1 == len(half_words) - 1
             if is_final_member and "ऽ" in second_member_raw:
                 notes.append(
-                    f"{surface_words[index + 1]}मिति {second_member_raw}".replace("ममिति", "मिति")
+                    f"{iti_stem(surface_words[index + 1])}मिति {second_member_raw}"
                 )
 
             # Special vowel-sandhi explanation for ऋ at the start of the
