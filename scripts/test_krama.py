@@ -93,34 +93,43 @@ INDEPENDENT_TO_DEPENDENT = {
 def pada_variants(
     word: str, previous_word: str = "", next_word: str = ""
 ) -> set[str]:
-    """Return general boundary-Sandhi spellings used only for alignment."""
+    """Return composable, general boundary-Sandhi spellings for alignment."""
     base, _ = normalize_for_alignment(word, pada=True)
-    variants = {base}
+    forms = {base}
+
+    # Independent vowels may be represented by mātrās after vowel Sandhi.
     if base and base[0] in INDEPENDENT_TO_DEPENDENT:
-        variants.add(INDEPENDENT_TO_DEPENDENT[base[0]] + base[1:])
+        forms.add(INDEPENDENT_TO_DEPENDENT[base[0]] + base[1:])
 
-    if base.endswith("ः"):
-        stem = base[:-1]
-        variants.update(stem + ending for ending in ("र्", "र", "ो", "ओ", ""))
-    if base.endswith("म्"):
-        stem = base[:-2]
-        variants.update(stem + ending for ending in ("म", "ं"))
-    if base.endswith("न्"):
-        stem = base[:-2]
-        variants.update(stem + ending for ending in ("न", "ं", "ँ"))
+    # Visarga before ह: पुरःऽहितम् -> पुरोहितम्. Apply this before final
+    # consonant variants so both transformations can occur in one member.
+    forms.update(value.replace("ःह", "ोह") for value in tuple(forms))
 
-    variants.update(value.replace("ःह", "ोह") for value in tuple(variants))
+    # Pada-final visarga outcomes in Saṃhitā.
+    for form in tuple(forms):
+        if form.endswith("ः"):
+            stem = form[:-1]
+            forms.update(stem + ending for ending in ("र्", "र", "ो", "ओ", ""))
 
+    # Pada-final म्/न् outcomes, including nasalization before a vowel.
+    for form in tuple(forms):
+        if form.endswith("म्"):
+            stem = form[:-2]
+            forms.update(stem + ending for ending in ("म", "ं"))
+        if form.endswith("न्"):
+            stem = form[:-2]
+            forms.update(stem + ending for ending in ("न", "ं", "ँ"))
+
+    # General आ + इ/ई Sandhi; the first Pada may have no source span.
     previous, _ = normalize_for_alignment(previous_word, pada=True)
     following, _ = normalize_for_alignment(next_word, pada=True)
     if base == "आ" and following.startswith(("इ", "ई")):
-        variants.add("")
+        forms.add("")
     if previous == "आ" and base.startswith("इ"):
-        variants.add("ए" + base[1:])
+        forms.add("ए" + base[1:])
     if previous == "आ" and base.startswith("ई"):
-        variants.add("ऐ" + base[1:])
-    return variants
-
+        forms.add("ऐ" + base[1:])
+    return forms
 
 def align_padas_to_source(
     words: list[str], source_half: str
