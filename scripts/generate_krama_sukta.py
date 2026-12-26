@@ -179,47 +179,57 @@ def _map_alignment_boundary(
 
 
 def _restore_external_pada_ending(
-    surface: str, source_member: str, pada_member: str
+    surface: str,
+    source_member: str,
+    pada_member: str,
+    comparison_member: str | None = None,
 ) -> str:
-    """Restore only the second Pada's ending at an external right boundary.
+    """Restore the second Pada's own ending after external right-boundary Sandhi.
 
-    Saṃhitā may change the end of the second Pada because the *next* Pada
-    follows it. That external change does not belong to this Krama pair.
-    Match a substantial common prefix, then restore the unmatched Pada suffix.
-    If the match is weak (notably a coalesced vowel-initial member), leave the
-    source untouched rather than guessing.
+    The resolved comparison form can account for internal avagraha, while the
+    original Pada supplies the svara-bearing suffix to restore. Normalization
+    treats anusvāra/chandrabindu as म for matching, but if that matched raw
+    character differs from the Pada consonant, include it in the replacement.
     """
     source_form, source_offsets = _source_alignment(source_member)
+    comparison_form, _ = _source_alignment(comparison_member or pada_member)
     pada_form, pada_offsets = _source_alignment(pada_member)
-    if not source_form or not pada_form:
+    if not source_form or not comparison_form or not pada_form:
         return surface
 
     common = 0
     while (
-        common < min(len(source_form), len(pada_form))
-        and source_form[common] == pada_form[common]
+        common < min(len(source_form), len(comparison_form))
+        and source_form[common] == comparison_form[common]
     ):
         common += 1
-    required = max(2, int(0.60 * min(len(source_form), len(pada_form)) + 0.999))
+    if common and source_member[source_offsets[common - 1]] != (
+        (comparison_member or pada_member)[
+            _source_alignment(comparison_member or pada_member)[1][common - 1]
+        ]
+    ):
+        common -= 1
+
+    required = max(2, int(0.60 * min(len(source_form), len(comparison_form)) + 0.999))
     if common < required:
         return surface
 
     source_raw_start = (
         source_offsets[common] if common < len(source_offsets) else len(source_member)
     )
-    pada_raw_start = (
-        pada_offsets[common] if common < len(pada_offsets) else len(pada_member)
-    )
+    comparison_suffix_length = len(comparison_form) - common
+    pada_suffix_start = len(pada_form) - comparison_suffix_length
+    if pada_suffix_start < 0 or pada_suffix_start >= len(pada_offsets):
+        return surface
+    pada_raw_start = pada_offsets[pada_suffix_start]
+
     source_suffix = source_member[source_raw_start:]
     pada_suffix = pada_member[pada_raw_start:]
     if not pada_suffix:
         return surface
     if source_suffix and surface.endswith(source_suffix):
         return surface[:-len(source_suffix)] + pada_suffix
-    if not source_suffix and surface.endswith(source_member):
-        return surface + pada_suffix
     return surface
-
 
 def source_pair_surface(
     engine: Sandhi,
@@ -346,9 +356,14 @@ def source_pair_surface(
         raw_middle = raw_offset(boundaries[pair_index + 1])
         raw_second_end = raw_end
         second_fragment = source_half[raw_middle:raw_second_end].rstrip("ऽ")
-        surface = _restore_external_pada_ending(
-            surface, second_fragment, half_words[pair_index + 1]
-        )
+        second_pada = half_words[pair_index + 1]
+        for resolved_second in resolve_pada_surface(engine, second_pada):
+            restored = _restore_external_pada_ending(
+                surface, second_fragment, second_pada, resolved_second
+            )
+            if restored != surface:
+                surface = restored
+                break
 
     if not surface:
         raise ValueError("External-boundary handling emptied the Krama pair.")
