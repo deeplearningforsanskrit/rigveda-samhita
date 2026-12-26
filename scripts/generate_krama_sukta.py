@@ -25,13 +25,19 @@ def strip_svara(value: str) -> str:
     return "".join(c for c in value if c not in VEDIC_MARKS)
 
 
-def split_halves(value: str) -> list[list[str]]:
-    result = []
-    for half in re.split(r"[।॥]", value or ""):
-        words = [strip_svara(w).strip() for w in re.split(r"\s+", half) if w.strip()]
-        if words:
-            result.append(words)
-    return result
+def parse_pada_words(value: str) -> list[str]:
+    # In this dataset, a single danda separates EVERY Pada word. It is not
+    # an ardha-richa delimiter. Split on whitespace and discard danda tokens.
+    words = []
+    for token in re.split(r"\\s+", value or ""):
+        token = token.strip()
+        if not token or token in {"।", "॥"}:
+            continue
+        token = token.rstrip("।॥").strip()
+        token = strip_svara(token)
+        if token:
+            words.append(token)
+    return words
 
 
 def esc(value: object) -> str:
@@ -87,27 +93,23 @@ def main() -> int:
         item = data[mantra_id]
         pada = item.get("pada_dev_acc") or item.get("pada_patha") or ""
         samhita = item.get("samh_dev_acc") or ""
-        half_sections = []
-        for half_no, words in enumerate(split_halves(pada), 1):
-            pairs = []
-            for pair_no, (first, second) in enumerate(zip(words, words[1:]), 1):
-                pair_count += 1
-                pairs.append(
-                    '<article class="pair">'
-                    f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
-                    f'<div class="pair-input">{esc(first)} <span>+</span> {esc(second)}</div>'
-                    f'{pair_html(engine, first, second)}</article>'
-                )
-            half_sections.append(
-                f'<section class="half"><h3>अर्धर्चा {half_no}</h3>'
-                + "".join(pairs) + '</section>'
+        words = parse_pada_words(pada)
+        pairs = []
+        for pair_no, (first, second) in enumerate(zip(words, words[1:]), 1):
+            pair_count += 1
+            pairs.append(
+                '<article class="pair">'
+                f'<div class="pair-number">क्रम {pair_no}</div>'
+                f'<div class="pair-input">{esc(first)} <span>+</span> {esc(second)}</div>'
+                f'{pair_html(engine, first, second)}</article>'
             )
         sections.append(
             '<section class="mantra">'
             f'<h2>{esc(mantra_id)} — क्रमपाठ</h2>'
             '<div class="source-label">मूल संहितापाठ</div>'
             f'<div class="source">{esc(samhita)}</div>'
-            + "".join(half_sections) + '</section>'
+            '<section class="half"><h3>पदक्रमात् क्रमपाठः</h3>'
+            + "".join(pairs) + '</section></section>'
         )
 
     document = """<!doctype html>
@@ -148,7 +150,7 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
 <div class="subtitle">Aṣṭādhyāyī-based Sandhi candidates · sandhi 1.0.0</div>
-<div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package.
+<div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. The Pada data uses a single danda between individual words, so those dandas are parsed as separators, not treated as half-verse boundaries.
 All returned forms and their Sūtra/process descriptions are displayed; no candidate
 is silently selected. These are classical Sanskrit candidates, not automatically
 certified Śākala Vedic forms. The original Saṃhitā is shown for comparison and is
