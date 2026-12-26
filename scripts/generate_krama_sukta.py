@@ -186,8 +186,8 @@ def pair_html(
     second_forms = resolve_pada_surface(engine, second)
     candidate_rows = []
     seen_candidates = set()
-    for first_form in (first_forms or [strip_svara(first)]):
-        for second_form in (second_forms or [strip_svara(second)]):
+    for first_form in first_forms:
+        for second_form in second_forms:
             try:
                 raw_results = engine.sandhi(first_form, second_form) or []
             except Exception:
