@@ -106,8 +106,12 @@ def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
                 form = result[0]
             except (TypeError, IndexError, KeyError):
                 form = None
-        if form and str(form) not in forms:
-            forms.append(str(form))
+        if form:
+            # The package preserves a visible word-space in its result; Krama
+            # recitation displays the joined Saṃhitā form continuously.
+            joined = re.sub(r"\s+", "", str(form))
+            if joined and joined not in forms:
+                forms.append(joined)
     return forms
 
 
