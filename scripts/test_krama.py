@@ -376,7 +376,7 @@ def main() -> int:
             f"Ardha-ṛcā split confidence is low ({split_score:.2f}); "
             "please verify the division."
         )
-    rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
+    rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]], float, str | None]]]] = []
 
     for half_index, (half_words, source_half) in enumerate(groups):
         alignment_result = map_pada_boundaries(half_words, source_half)
@@ -394,7 +394,7 @@ def main() -> int:
                 "please verify this section."
             )
 
-        pairs = []
+        pairs: list[tuple[str, list[tuple[str, str]], float, str | None]] = []
         for index in range(len(half_words) - 1):
             source_slice = source_half[boundaries[index]:boundaries[index + 2]]
             surface = clean_surface(source_slice)
@@ -407,6 +407,18 @@ def main() -> int:
             surface = restore_pada_ending(
                 surface, second_fragment, half_words[index + 1]
             )
+
+            # A Pada member with no independent Saṃhitā span is aligned, but
+            # its Krama boundary form cannot be inferred safely from alignment
+            # alone. Keep the source-derived surface visible and flag it.
+            sandhi_confidence = 1.0
+            review_reason: str | None = None
+            if not clean_surface(second_fragment) and is_vowel_initial(second_pada):
+                sandhi_confidence = 0.0
+                review_reason = (
+                    "This vowel-initial Pada member has no independent "
+                    "Saṃhitā span; its Krama form needs traditional verification."
+                )
 
             # General आ + इ/ई vowel-Sandhi representation, not a mantra exception.
             first_pada = clean_surface(half_words[index])
@@ -445,7 +457,7 @@ def main() -> int:
                     base = base[:-2] + "म"
                 notes.append(base + "ित्यृ" + second_member[1:])
 
-            pairs.append((surface, notes))
+            pairs.append((surface, notes, sandhi_confidence, review_reason))
         rendered_halves.append((half_index + 1, pairs))
 
     def esc(value: str) -> str:
@@ -454,14 +466,25 @@ def main() -> int:
     sections = []
     for half_number, pairs in rendered_halves:
         rows = []
-        for pair_number, (surface, notes) in enumerate(pairs, start=1):
+        for pair_number, (surface, notes, sandhi_confidence, review_reason) in enumerate(pairs, start=1):
             note_html = "".join(
                 f'<div class="iti">{esc(note)}</div>' for note in notes
             )
+            review_html = (
+                f'<div class="review">Needs review · Sandhi confidence '
+                f'{sandhi_confidence:.0%}: {esc(review_reason)}</div>'
+                if review_reason else
+                f'<div class="confidence">Sandhi confidence: {sandhi_confidence:.0%}</div>'
+            )
+            status = "needs-review" if sandhi_confidence < 0.90 else "generated"
             rows.append(
-                f'<article class="pair"><div class="number">{pair_number:02d}</div>'
+                f'<article class="pair {status}" '
+                f'data-alignment-confidence="{alignment:.2f}" '
+                f'data-sandhi-confidence="{sandhi_confidence:.2f}" '
+                f'data-status="{status}">'
+                f'<div class="number">{pair_number:02d}</div>'
                 f'<div class="content"><div class="surface">{esc(surface)}</div>'
-                f'{note_html}</div></article>'
+                f'{note_html}{review_html}</div></article>'
             )
         sections.append(
             f'<section><h2>अर्धर्चा {half_number}</h2>'
@@ -497,6 +520,9 @@ h2 {{ font-size: 1.05rem; color: #76613d; border-bottom: 1px solid #d8cdb8; padd
 .number {{ color: #9b8c72; font: 0.85rem system-ui, sans-serif; padding-top: 5px; }}
 .surface {{ font-size: clamp(1.3rem, 4vw, 1.75rem); line-height: 1.8; overflow-wrap: anywhere; }}
 .iti {{ color: #786b57; font-size: 1.02rem; line-height: 1.7; margin-top: 2px; }}
+.confidence {{ color: #8a806e; font: 0.72rem system-ui, sans-serif; margin-top: 5px; }}
+.review {{ color: #8a4b16; background: #fff3d9; border-left: 3px solid #d9a441; padding: 6px 9px; margin-top: 7px; font: 0.78rem/1.5 system-ui, sans-serif; }}
+.needs-review {{ background: #fffaf0; }}
 .warnings {{ background: #fff3d9; border: 1px solid #d9bd7a; border-radius: 8px; padding: 12px 16px; font: 0.9rem system-ui, sans-serif; }}
 .warnings ul {{ margin-bottom: 0; }}
 footer {{ margin-top: 34px; color: #827764; font: 0.82rem system-ui, sans-serif; }}
