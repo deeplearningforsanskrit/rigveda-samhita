@@ -139,21 +139,8 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
     return forms
 
 
-def join_iti_sandhi(left: str, right: str) -> str:
-    """Compose surface + इति and इति + Pada without repeating the इति boundary.
-
-    The right-hand Sandhi may transform इति (for example, इति + ऋ... →
-    इत्यृ...). Therefore string-overlap matching is insufficient: remove the
-    standalone इति ending from the left result, then append the complete
-    right-hand Sandhi result.
-    """
-    if left.endswith("इति"):
-        return left[:-len("इति")] + right
-    return left + right
-
-
 def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
-    """Build surface-form + इति + original Pada form using the Sandhi engine."""
+    """Apply Sandhi once across the sequence: surface + इति + original Pada."""
     pada = strip_svara(pada_word)
     surfaces = resolve_pada_surface(engine, pada_word)
     if not surfaces:
@@ -161,18 +148,17 @@ def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
 
     rendered = []
     for surface in surfaces:
-        left = sandhi_forms(engine, surface, "इति")
-        right = sandhi_forms(engine, "इति", pada)
-        if left and right:
-            rendered.extend(join_iti_sandhi(a, b) for a in left for b in right)
-        elif left:
-            rendered.extend(a + pada for a in left)
-        elif right:
-            rendered.extend(surface + right for _ in [0])
-        else:
-            rendered.append(surface + "इति" + pada)
+        current_forms = [surface]
+        # Build the full three-part sequence incrementally. इति is introduced
+        # once; the second Sandhi call receives the already-transformed result.
+        for next_part in ("इति", pada):
+            next_forms = []
+            for current in current_forms:
+                candidates = sandhi_forms(engine, current, next_part)
+                next_forms.extend(candidates or [current + next_part])
+            current_forms = list(dict.fromkeys(next_forms))
+        rendered.extend(current_forms)
     return list(dict.fromkeys(rendered))
-
 
 def iti_html(engine: Sandhi, pada_word: str, reason: str) -> str:
     forms = iti_forms(engine, pada_word)
