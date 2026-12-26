@@ -173,7 +173,10 @@ def align_padas_to_source(
                     previous_starts[word_index][source_end] = source_start
 
     total_cost = costs[len(words)][source_length]
-    if total_cost == infinity:
+    # Do not silently accept approximate token matches. If the known
+    # boundary-Sandhi variants cannot account for every source character,
+    # stop and ask for the missing general rule rather than guess boundaries.
+    if total_cost == infinity or total_cost > 1e-9:
         return None
     normalized_boundaries = [source_length]
     source_end = source_length
