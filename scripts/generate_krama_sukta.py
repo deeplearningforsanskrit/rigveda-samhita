@@ -90,6 +90,92 @@ def split_ardha_richas(words: list[str], samhita: str) -> list[tuple[list[str], 
     return [(words[a:b], score) for a, b, score in parts]
 
 
+
+def raw_ardha_segments(samhita: str) -> list[str]:
+    """Return original half-line text, retaining svaras and internal spacing."""
+    return [part for part in re.split(r"[।॥]+", samhita) if part.strip()]
+
+
+def _source_alignment(value: str) -> tuple[str, list[int]]:
+    """Normalize source text while retaining an index back to each raw character."""
+    normalized = []
+    raw_offsets = []
+    for index, char in enumerate(value):
+        if char in VEDIC_MARKS or char in " \t\r\n।॥ऽ":
+            continue
+        if char in ("ँ", "ं"):
+            char = "म"
+        normalized.append(char)
+        raw_offsets.append(index)
+    return "".join(normalized), raw_offsets
+
+
+def _map_alignment_boundary(
+    matcher: difflib.SequenceMatcher, boundary: int, source_length: int
+) -> int:
+    """Map a Pada-stream boundary to source, rejecting weak guesses."""
+    if boundary == 0:
+        return 0
+    if boundary == len(matcher.a):
+        return source_length
+
+    blocks = matcher.get_matching_blocks()
+    for block in blocks:
+        if block.a <= boundary <= block.a + block.size:
+            return block.b + boundary - block.a
+
+    left_blocks = [b for b in blocks if b.size and b.a + b.size < boundary]
+    right_blocks = [b for b in blocks if b.size and b.a > boundary]
+    if not left_blocks or not right_blocks:
+        raise ValueError("Pada boundary is not anchored by matching Saṃhitā text.")
+    left = max(left_blocks, key=lambda b: b.a + b.size)
+    right = min(right_blocks, key=lambda b: b.a)
+    if boundary - (left.a + left.size) > 3 or right.a - boundary > 3:
+        raise ValueError("Pada boundary falls inside an uncertain Saṃhitā alignment.")
+    left_source = left.b + left.size
+    right_source = right.b
+    if right_source < left_source or right_source - left_source > 4:
+        raise ValueError("Saṃhitā boundary has an ambiguous source span.")
+    return (left_source + right_source) // 2
+
+
+def source_pair_surface(
+    half_words: list[str], source_half: str, pair_index: int
+) -> str:
+    """Extract the original Saṃhitā span between two aligned Pada boundaries.
+
+    The source substring preserves its svaras and internal a–b Sandhi. If an
+    outer boundary cannot be anchored confidently, refuse to synthesize output.
+    """
+    pada_stream = "".join(alignment_form(word) for word in half_words)
+    source_stream, raw_offsets = _source_alignment(source_half)
+    matcher = difflib.SequenceMatcher(
+        None, pada_stream, source_stream, autojunk=False
+    )
+    if matcher.ratio() < 0.58:
+        raise ValueError(
+            f"Pada/Saṃhitā character alignment is weak ({matcher.ratio():.2f})."
+        )
+
+    boundaries = [0]
+    for word in half_words:
+        boundaries.append(boundaries[-1] + len(alignment_form(word)))
+    source_start = _map_alignment_boundary(
+        matcher, boundaries[pair_index], len(source_stream)
+    )
+    source_end = _map_alignment_boundary(
+        matcher, boundaries[pair_index + 2], len(source_stream)
+    )
+    if source_end <= source_start:
+        raise ValueError("Aligned Krama pair has an empty or reversed source span.")
+
+    raw_start = raw_offsets[source_start] if source_start < len(raw_offsets) else len(source_half)
+    raw_end = raw_offsets[source_end] if source_end < len(raw_offsets) else len(source_half)
+    surface = source_half[raw_start:raw_end].strip()
+    if not surface:
+        raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
+    return surface
+
 def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
     try:
         results = engine.sandhi(first, second) or []
@@ -283,18 +369,30 @@ def main() -> int:
                 f"Check pada_dev_acc parsing: {pada!r}"
             )
         halves = split_ardha_richas(words, samhita)
+        source_halves = raw_ardha_segments(samhita)
+        if len(source_halves) != len(halves):
+            raise ValueError(
+                f"{mantra_id}: Saṃhitā half-line count changed during alignment."
+            )
         half_sections = []
-        for half_no, (half_words, match_score) in enumerate(halves, 1):
+        for half_no, ((half_words, match_score), source_half) in enumerate(
+            zip(halves, source_halves), 1
+        ):
             pairs = []
-            for pair_no, (first, second) in enumerate(
-                zip(half_words, half_words[1:]), 1
+            for pair_index, (first, second) in enumerate(
+                zip(half_words, half_words[1:])
             ):
+                pair_no = pair_index + 1
                 pair_count += 1
-                # Show the resolved internal Pada surface in the Krama pair,
-                # while leaving the source Pada data untouched.
-                first_display = resolve_pada_surface(engine, first) or [strip_svara(first)]
-                second_display = resolve_pada_surface(engine, second) or [strip_svara(second)]
-                pair_label = " / ".join(first_display) + " + " + " / ".join(second_display)
+                try:
+                    pair_label = source_pair_surface(
+                        half_words, source_half, pair_index
+                    )
+                except ValueError as exc:
+                    raise ValueError(
+                        f"{mantra_id}, ardha-ṛcā {half_no}, pair {pair_no}: "
+                        f"cannot safely extract original Saṃhitā span: {exc}"
+                    ) from exc
                 pairs.append(
                     '<article class="pair">'
                     f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
@@ -360,7 +458,7 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 <div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā;
 the Pada sequence is partitioned by a text-match algorithm, and uncertain
 alignments stop generation rather than guessing. No pair is made across a
-boundary. An internal avagraha is expanded as an elided अ and resolved with Sandhi before the outer Krama combination. An इति explanation is shown for an avagraha-bearing first member and
+boundary. The displayed Krama pair is extracted from the original Saṃhitā between character-aligned Pada boundaries, retaining its svaras and internal Sandhi. Aṣṭādhyāyī Sandhi candidates are shown separately for the Pada pair; uncertain character boundaries stop generation. An इति explanation is shown for an avagraha-bearing first member and
 for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does
 not trigger इति. The project fork of the Sandhi package is used for both Pada joining and the
 surface-form + इति + Pada sequence. Svara marks are retained in displayed Pada
