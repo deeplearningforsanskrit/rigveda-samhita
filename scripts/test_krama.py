@@ -62,9 +62,8 @@ def normalize_for_alignment(text: str, *, pada: bool = False) -> tuple[str, list
             continue
         chars.append(char)
         positions.append(original_pos)
-    if pada and chars and chars[-1] == "्":
-        chars.pop()
-        positions.pop()
+    # Keep a Pada-final virāma: boundary variants need to distinguish
+    # म्/न् from their Saṃhitā outcomes म/ं/ँ.
     return "".join(chars), positions
 
 
