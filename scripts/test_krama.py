@@ -289,16 +289,37 @@ def reconstruct_initial_vowel(surface: str, pada: str) -> str:
     return surface
 
 
-def restore_pada_visarga(
+def restore_pada_ending(
     surface: str, member_fragment: str, pada: str
 ) -> str:
-    """Restore a Pada-final visarga changed by Saṃhitā visarga Sandhi."""
-    if not clean_surface(pada).endswith("ः"):
-        return surface
+    """Make a Krama pair end in the exact Pada-Pāṭha form.
+
+    The pair's interior remains the original Saṃhitā spelling. Only the
+    final orthographic outcome of its second member is restored.
+    """
     fragment = clean_surface(member_fragment)
-    for source_ending in ("र्", "र", "ो", "ौ"):
-        if fragment.endswith(source_ending) and surface.endswith(source_ending):
-            return surface[:-len(source_ending)] + "ः"
+    pada_form = clean_surface(pada)
+    if not fragment or not pada_form:
+        return surface
+
+    # Pada-final visarga changed by Saṃhitā visarga Sandhi.
+    if pada_form.endswith("ः"):
+        for source_ending in ("र्", "र", "ो", "ौ"):
+            if fragment.endswith(source_ending) and surface.endswith(source_ending):
+                return surface[:-len(source_ending)] + "ः"
+
+    # Pada-final म् before a following consonant/vowel may be written as म
+    # or ं in the Saṃhitā text. The Krama member must retain the Pada ending.
+    if pada_form.endswith("म्"):
+        for source_ending in ("म", "ं"):
+            if fragment.endswith(source_ending) and surface.endswith(source_ending):
+                return surface[:-len(source_ending)] + "म्"
+
+    # Pada-final न् may be nasalized in Saṃhitā as chandrabindu on the
+    # preceding vowel, e.g. देवान् -> देवाँ. Restore न् at the pair end.
+    if pada_form.endswith("न्") and fragment.endswith("ँ") and surface.endswith("ँ"):
+        return surface[:-1] + "न्"
+
     return surface
 
 
@@ -383,22 +404,9 @@ def main() -> int:
                 boundaries[index + 1]:boundaries[index + 2]
             ]
             second_pada = clean_surface(half_words[index + 1])
-            surface = restore_pada_visarga(
+            surface = restore_pada_ending(
                 surface, second_fragment, half_words[index + 1]
             )
-
-            # Restore Pada-final म् when the following Pada begins with a vowel.
-            next_pada = (
-                clean_surface(half_words[index + 2])
-                if index + 2 < len(half_words) else ""
-            )
-            if (
-                second_pada.endswith("म्")
-                and next_pada
-                and is_vowel_initial(next_pada)
-                and surface.endswith("म")
-            ):
-                surface += "्"
 
             # General आ + इ/ई vowel-Sandhi representation, not a mantra exception.
             first_pada = clean_surface(half_words[index])
