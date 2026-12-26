@@ -130,6 +130,16 @@ def is_dependent_vowel_start(text: str) -> bool:
     return bool(text) and text[0] in "ािीुूृॄॅॆेैॉॊोौॢॣ"
 
 
+def restore_pada_visarga(surface: str, pada: str) -> str:
+    """Restore a Pada-final visarga obscured by Saṃhitā visarga sandhi."""
+    pada = clean_surface(pada)
+    if not pada.endswith("ः"):
+        return surface
+    if surface.endswith(("र्", "र", "ः")):
+        return surface[:-1] + "ः" if surface.endswith("र्") else surface[:-1] + "ः"
+    return surface
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mantra_id", help="Mantra ID, e.g. 01.001.01")
@@ -197,9 +207,11 @@ def main() -> int:
                     fragment = pada_form[0] + fragment[1:]
             if not fragment:
                 warnings.append(
-                    f"Could not recover Pada member {index + 1} in ardha-ṛcā {half_index + 1}."
+                    f"Could not recover Pada member {index + 1} in ardha-ṛcā {half_index + 1}; "
+                    "using the Pada form for this member."
                 )
                 fragment = clean_surface(pada_word).replace("ऽ", "")
+            fragment = restore_pada_visarga(fragment, pada_word)
             surface_words.append(fragment)
 
         pairs = []
@@ -211,6 +223,20 @@ def main() -> int:
                 surface = source_slice
             else:
                 surface = surface_words[index] + surface_words[index + 1]
+
+            # Visarga is restored at Pada boundaries in Krama output: the
+            # Saṃhitā may show र् before a voiced sound, but the Krama member
+            # must retain its Pada-final ः (e.g. अग्निःपूर्वेभिः).
+            first_pada = half_words[index]
+            second_pada = half_words[index + 1]
+            first_surface = surface_words[index]
+            if clean_surface(first_pada).endswith("ः") and first_surface.endswith(("र्", "र")):
+                surface = first_surface[:-1] + "ः" + surface[len(first_surface):]
+            surface = restore_pada_visarga(surface, second_pada)
+
+            # The special आ + इह combination is represented as ऽएह.
+            if clean_surface(first_pada) == "आ" and clean_surface(second_pada).startswith("इह"):
+                surface = "ऽएह"
 
             # If this pair ends immediately before a vowel-initial Pada,
             # the source Saṃhitā has no visible virāma at the cut. Restore
