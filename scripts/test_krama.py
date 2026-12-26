@@ -5,9 +5,9 @@ Usage:
   python scripts/test_krama.py 01.001.01
   python scripts/test_krama.py 1.1.1 --input rigveda.json
 
-The Saṃhitā text is never regenerated. The script aligns the Pada-Pāṭha
-sequence to the original Saṃhitā and extracts each adjacent pair's surface
-form from that source. Alignment is heuristic; inspect flagged/odd outputs.
+The Saṃhitā text is never regenerated. Pada members are aligned sequentially
+to the original Saṃhitā using boundary-Sandhi variants, and adjacent pairs are
+extracted from that source. Inspect flagged/odd outputs.
 """
 from __future__ import annotations
 
@@ -54,13 +54,13 @@ DEPENDENT_VOWELS = {
 
 
 def normalize_for_alignment(text: str, *, pada: bool = False) -> tuple[str, list[int]]:
-    """Canonical text plus offsets into the original string."""
+    """Remove svaras/separators without changing Devanagari vowel spelling."""
     chars: list[str] = []
     positions: list[int] = []
-    for original_pos, char in enumerate(text):
-        if char in VEDIC_MARKS or char in "ऽ ।॥\t\n\r":
+    for original_pos, char in enumerate(unicodedata.normalize("NFC", text)):
+        if char in VEDIC_MARKS or char in "ऽ ।॥\\t\\n\\r":
             continue
-        chars.append(DEPENDENT_VOWELS.get(char, char))
+        chars.append(char)
         positions.append(original_pos)
     if pada and chars and chars[-1] == "्":
         chars.pop()
@@ -83,38 +83,83 @@ def levenshtein_distance(left: str, right: str) -> int:
     return previous[-1]
 
 
+INDEPENDENT_TO_DEPENDENT = {
+    "इ": "ि", "ई": "ी", "उ": "ु", "ऊ": "ू", "ऋ": "ृ",
+    "ॠ": "ॄ", "ऌ": "ॢ", "ॡ": "ॣ", "ए": "े", "ऐ": "ै",
+    "ओ": "ो", "औ": "ौ",
+}
+
+
+def pada_variants(
+    word: str, previous_word: str = "", next_word: str = ""
+) -> set[str]:
+    """Return general boundary-Sandhi spellings used only for alignment."""
+    base, _ = normalize_for_alignment(word, pada=True)
+    variants = {base}
+    if base and base[0] in INDEPENDENT_TO_DEPENDENT:
+        variants.add(INDEPENDENT_TO_DEPENDENT[base[0]] + base[1:])
+
+    if base.endswith("ः"):
+        stem = base[:-1]
+        variants.update(stem + ending for ending in ("र्", "र", "ो", "ओ", ""))
+    if base.endswith("म्"):
+        stem = base[:-2]
+        variants.update(stem + ending for ending in ("म", "ं"))
+    if base.endswith("न्"):
+        stem = base[:-2]
+        variants.update(stem + ending for ending in ("न", "ं", "ँ"))
+
+    variants.update(value.replace("ःह", "ोह") for value in tuple(variants))
+
+    previous, _ = normalize_for_alignment(previous_word, pada=True)
+    following, _ = normalize_for_alignment(next_word, pada=True)
+    if base == "आ" and following.startswith(("इ", "ई")):
+        variants.add("")
+    if previous == "आ" and base.startswith("इ"):
+        variants.add("ए" + base[1:])
+    if previous == "आ" and base.startswith("ई"):
+        variants.add("ऐ" + base[1:])
+    return variants
+
+
 def align_padas_to_source(
     words: list[str], source_half: str
 ) -> tuple[list[int], float] | None:
-    """Segment a Saṃhitā half into consecutive Pada-sized source spans."""
+    """Align members in order, permitting Sandhi only at Pada boundaries."""
     source_text, source_positions = normalize_for_alignment(source_half)
-    pada_texts = [normalize_for_alignment(word, pada=True)[0] for word in words]
+    variants_by_word = [
+        pada_variants(
+            word,
+            words[index - 1] if index else "",
+            words[index + 1] if index + 1 < len(words) else "",
+        )
+        for index, word in enumerate(words)
+    ]
     source_length = len(source_text)
     infinity = float("inf")
-
     costs = [[infinity] * (source_length + 1) for _ in range(len(words) + 1)]
     previous_starts: list[list[int | None]] = [
         [None] * (source_length + 1) for _ in range(len(words) + 1)
     ]
     costs[0][0] = 0.0
 
-    for word_index, pada_text in enumerate(pada_texts, start=1):
-        expected_length = len(pada_text)
-        minimum_length = max(0, expected_length - 3)
-        maximum_length = expected_length + 3
-
+    for word_index, variants in enumerate(variants_by_word, start=1):
+        minimum_length = min(map(len, variants))
+        maximum_length = max(map(len, variants))
         for source_start in range(source_length + 1):
             prior_cost = costs[word_index - 1][source_start]
             if prior_cost == infinity:
                 continue
-
-            last_end = min(source_length, source_start + maximum_length)
-            for source_end in range(source_start + minimum_length, last_end + 1):
+            first_end = max(0, source_start + minimum_length - 2)
+            last_end = min(source_length, source_start + maximum_length + 2)
+            for source_end in range(first_end, last_end + 1):
                 segment = source_text[source_start:source_end]
-                edit_cost = levenshtein_distance(pada_text, segment)
-                candidate = prior_cost + edit_cost + (
-                    0.03 * abs(len(segment) - expected_length)
+                candidate_cost = min(
+                    levenshtein_distance(variant, segment)
+                    + 0.03 * abs(len(variant) - len(segment))
+                    for variant in variants
                 )
+                candidate = prior_cost + candidate_cost
                 if candidate < costs[word_index][source_end]:
                     costs[word_index][source_end] = candidate
                     previous_starts[word_index][source_end] = source_start
@@ -122,7 +167,6 @@ def align_padas_to_source(
     total_cost = costs[len(words)][source_length]
     if total_cost == infinity:
         return None
-
     normalized_boundaries = [source_length]
     source_end = source_length
     for word_index in range(len(words), 0, -1):
@@ -142,8 +186,7 @@ def align_padas_to_source(
         else:
             original_boundaries.append(source_positions[offset])
 
-    denominator = max(1, len(source_text) + sum(map(len, pada_texts)))
-    confidence = max(0.0, 1.0 - total_cost / denominator)
+    confidence = max(0.0, 1.0 - total_cost / max(1, len(source_text)))
     return original_boundaries, confidence
 
 
