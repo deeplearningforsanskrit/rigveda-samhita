@@ -241,19 +241,14 @@ def main() -> int:
             if second_member and second_member[0] in "अआइईउऊऋॠऌॡएऐओऔ":
                 repeated = second_member
                 if repeated.startswith("ऋ"):
-                    after_iti = "इत्यृ" + repeated[1:]
-                elif repeated.startswith("इ"):
-                    after_iti = "इत्यि" + repeated[1:]
-                elif repeated.startswith("ई"):
-                    after_iti = "इत्यी" + repeated[1:]
-                elif repeated.startswith("उ"):
-                    after_iti = "इत्यु" + repeated[1:]
-                elif repeated.startswith("ऊ"):
-                    after_iti = "इत्यū" + repeated[1:]
+                    # म् + इति + ऋ... -> मित्यृ...
+                    after_iti = "ित्यृ" + repeated[1:]
+                    prefix = second_member[:-1] if second_member.endswith("म्") else second_member
+                    notes.append(prefix + after_iti)
                 else:
-                    after_iti = "इति" + repeated
-                prefix = second_member[:-1] if second_member.endswith("म्") else second_member
-                notes.append(prefix + after_iti)
+                    # Keep this branch conservative until the other vowel
+                    # combinations are specified and validated.
+                    notes.append(second_member + " इति " + second_member)
 
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
