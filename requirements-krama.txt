@@ -1,0 +1,2 @@
+# Isolated dependency for evaluating Vidyut's Sanskrit Sandhi splitter.
+vidyut==0.4.0
