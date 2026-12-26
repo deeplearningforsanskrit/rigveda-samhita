@@ -291,7 +291,8 @@ def source_pair_surface(
                 ),
             )
             boundaries[boundary_index] = int(chosen["cut"])
-            repairs[boundary_index] = chosen
+            if bool(chosen["repairable"]):
+                repairs[boundary_index] = chosen
         elif fallback is not None:
             boundaries[boundary_index] = fallback
         else:
@@ -479,21 +480,23 @@ def sandhi_boundary_options(
                         # Restore only the portion of the right Pada that was
                         # absorbed into the preceding boundary. Preserve its
                         # original Vedic marks from the Pada source.
-                        original_right_form, original_right_offsets = _source_alignment(
-                            right_pada
-                        )
-                        original_right_form = original_right_form.rstrip("्")
-                        original_right_offsets = original_right_offsets[:len(original_right_form)]
                         original_prefix = ""
-                        if suffix_length < len(original_right_form):
-                            suffix_start_in_pada = len(original_right_form) - suffix_length
-                            raw_prefix_end = original_right_offsets[suffix_start_in_pada]
-                            original_prefix = right_pada[:raw_prefix_end]
+                        if dropped_initial == 0:
+                            original_right_form, original_right_offsets = _source_alignment(
+                                right_pada
+                            )
+                            original_right_form = original_right_form.rstrip("्")
+                            original_right_offsets = original_right_offsets[:len(original_right_form)]
+                            if suffix_length < len(original_right_form):
+                                suffix_start_in_pada = len(original_right_form) - suffix_length
+                                raw_prefix_end = original_right_offsets[suffix_start_in_pada]
+                                original_prefix = right_pada[:raw_prefix_end]
 
                         options.append({
                             "cut": cut,
                             "repair_end": suffix_start,
                             "original_prefix": original_prefix,
+                            "repairable": dropped_initial == 0 and bool(original_prefix),
                             "score": (prefix_length + suffix_length) / len(candidate_form),
                             "candidate": candidate_form,
                             "variant": variant,
