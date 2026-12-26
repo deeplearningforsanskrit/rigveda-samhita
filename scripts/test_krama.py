@@ -135,8 +135,10 @@ def restore_pada_visarga(surface: str, pada: str) -> str:
     pada = clean_surface(pada)
     if not pada.endswith("ः"):
         return surface
-    if surface.endswith(("र्", "र", "ः")):
-        return surface[:-1] + "ः" if surface.endswith("र्") else surface[:-1] + "ः"
+    if surface.endswith("र्"):
+        return surface[:-2] + "ः"
+    if surface.endswith("र"):
+        return surface[:-1] + "ः"
     return surface
 
 
@@ -230,7 +232,9 @@ def main() -> int:
             first_pada = half_words[index]
             second_pada = half_words[index + 1]
             first_surface = surface_words[index]
-            if clean_surface(first_pada).endswith("ः") and first_surface.endswith(("र्", "र")):
+            if clean_surface(first_pada).endswith("ः") and first_surface.endswith("र्"):
+                surface = first_surface[:-2] + "ः" + surface[len(first_surface):]
+            elif clean_surface(first_pada).endswith("ः") and first_surface.endswith("र"):
                 surface = first_surface[:-1] + "ः" + surface[len(first_surface):]
             surface = restore_pada_visarga(surface, second_pada)
 
