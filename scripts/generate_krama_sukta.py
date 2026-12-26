@@ -52,7 +52,11 @@ def pair_html(engine: Sandhi, first: str, second: str) -> str:
     if not results:
         return '<p class="empty">No Sandhi candidate returned.</p>'
     rows = []
-    for form, sutra, process in results:
+    for result in results:
+        try:
+            form, sutra, process = result[0], result[1], result[2]
+        except (TypeError, IndexError, KeyError):
+            form, sutra, process = str(result), "", ""
         rows.append(
             '<li class="candidate">'
             f'<div class="form">{esc(form)}</div>'
@@ -94,6 +98,11 @@ def main() -> int:
         pada = item.get("pada_dev_acc") or item.get("pada_patha") or ""
         samhita = item.get("samh_dev_acc") or ""
         words = parse_pada_words(pada)
+        if len(words) < 2:
+            raise ValueError(
+                f"{mantra_id}: parsed fewer than two Pada words. "
+                f"Check pada_dev_acc parsing: {pada!r}"
+            )
         pairs = []
         for pair_no, (first, second) in enumerate(zip(words, words[1:]), 1):
             pair_count += 1
