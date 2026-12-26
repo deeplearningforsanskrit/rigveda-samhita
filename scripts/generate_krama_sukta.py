@@ -229,7 +229,6 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
 
 def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
     """Apply Sandhi between the resolved Pada surface and इति only."""
-    pada = strip_svara(pada_word)
     surfaces = resolve_pada_surface(engine, pada_word)
     if not surfaces:
         surfaces = [pada] if "ऽ" not in pada_word else []
@@ -268,7 +267,6 @@ def esc(value: object) -> str:
 def pair_html(
     engine: Sandhi,
     first: str,
-    second: str,
     is_final_of_ardha: bool,
 ) -> str:
     """Render only the special इति forms; pair text comes from Saṃhitā alignment."""
@@ -348,7 +346,7 @@ def main() -> int:
                     '<article class="pair">'
                     f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
                     f'<div class="pair-input">{esc(pair_label)}</div>'
-                    f'{pair_html(engine, first, second, pair_no == len(half_words) - 1)}'
+                    f'{pair_html(engine, first, pair_no == len(half_words) - 1)}'
                     '</article>'
                 )
             half_sections.append(
