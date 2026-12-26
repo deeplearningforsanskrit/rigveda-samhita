@@ -17,7 +17,6 @@ import json
 import re
 import sys
 import unicodedata
-from difflib import SequenceMatcher
 from pathlib import Path
 
 VEDIC_MARKS = {
@@ -47,77 +46,170 @@ def split_samhita_halves(text: str) -> list[str]:
     return [part for part in re.split(r"।", text or "") if part.strip()]
 
 
-def normalize_for_alignment(text: str) -> tuple[str, list[int]]:
-    """Return comparison characters and their offsets in the original text."""
+DEPENDENT_VOWELS = {
+    "ा": "आ", "ि": "इ", "ी": "ई", "ु": "उ", "ू": "ऊ",
+    "ृ": "ऋ", "ॄ": "ॠ", "ॢ": "ऌ", "ॣ": "ॡ",
+    "े": "ए", "ै": "ऐ", "ो": "ओ", "ौ": "औ",
+}
+
+
+def normalize_for_alignment(text: str, *, pada: bool = False) -> tuple[str, list[int]]:
+    """Canonical text plus offsets into the original string."""
     chars: list[str] = []
     positions: list[int] = []
     for original_pos, char in enumerate(text):
-        if char in VEDIC_MARKS or char in "ऽ ऽ।॥\t\n\r":
+        if char in VEDIC_MARKS or char in "ऽ ।॥\t\n\r":
             continue
-        for item in unicodedata.normalize("NFC", char):
-            chars.append(item)
-            positions.append(original_pos)
+        chars.append(DEPENDENT_VOWELS.get(char, char))
+        positions.append(original_pos)
+    if pada and chars and chars[-1] == "्":
+        chars.pop()
+        positions.pop()
     return "".join(chars), positions
 
 
-def infer_ardharca_split(words: list[str], halves: list[str]) -> tuple[int | None, float]:
+def levenshtein_distance(left: str, right: str) -> int:
+    """Exact edit distance for comparing a Pada with a source segment."""
+    previous = list(range(len(right) + 1))
+    for i, left_char in enumerate(left, start=1):
+        current = [i]
+        for j, right_char in enumerate(right, start=1):
+            current.append(min(
+                previous[j - 1] + (left_char != right_char),
+                previous[j] + 1,
+                current[j - 1] + 1,
+            ))
+        previous = current
+    return previous[-1]
+
+
+def align_padas_to_source(
+    words: list[str], source_half: str
+) -> tuple[list[int], float] | None:
+    """Segment a Saṃhitā half into consecutive Pada-sized source spans."""
+    source_text, source_positions = normalize_for_alignment(source_half)
+    pada_texts = [normalize_for_alignment(word, pada=True)[0] for word in words]
+    source_length = len(source_text)
+    infinity = float("inf")
+
+    costs = [[infinity] * (source_length + 1) for _ in range(len(words) + 1)]
+    previous_starts: list[list[int | None]] = [
+        [None] * (source_length + 1) for _ in range(len(words) + 1)
+    ]
+    costs[0][0] = 0.0
+
+    for word_index, pada_text in enumerate(pada_texts, start=1):
+        expected_length = len(pada_text)
+        minimum_length = max(0, expected_length - 3)
+        maximum_length = expected_length + 3
+
+        for source_start in range(source_length + 1):
+            prior_cost = costs[word_index - 1][source_start]
+            if prior_cost == infinity:
+                continue
+
+            last_end = min(source_length, source_start + maximum_length)
+            for source_end in range(source_start + minimum_length, last_end + 1):
+                segment = source_text[source_start:source_end]
+                edit_cost = levenshtein_distance(pada_text, segment)
+                candidate = prior_cost + edit_cost + (
+                    0.03 * abs(len(segment) - expected_length)
+                )
+                if candidate < costs[word_index][source_end]:
+                    costs[word_index][source_end] = candidate
+                    previous_starts[word_index][source_end] = source_start
+
+    total_cost = costs[len(words)][source_length]
+    if total_cost == infinity:
+        return None
+
+    normalized_boundaries = [source_length]
+    source_end = source_length
+    for word_index in range(len(words), 0, -1):
+        source_start = previous_starts[word_index][source_end]
+        if source_start is None:
+            return None
+        normalized_boundaries.append(source_start)
+        source_end = source_start
+    normalized_boundaries.reverse()
+
+    original_boundaries: list[int] = []
+    for offset in normalized_boundaries:
+        if offset <= 0:
+            original_boundaries.append(0)
+        elif offset >= len(source_positions):
+            original_boundaries.append(len(source_half))
+        else:
+            original_boundaries.append(source_positions[offset])
+
+    denominator = max(1, len(source_text) + sum(map(len, pada_texts)))
+    confidence = max(0.0, 1.0 - total_cost / denominator)
+    return original_boundaries, confidence
+
+
+def infer_ardharca_split(
+    words: list[str], halves: list[str]
+) -> tuple[int | None, float]:
+    """Find the Pada split whose two token alignments best fit the halves."""
     if len(halves) != 2 or len(words) < 2:
         return None, 0.0
-    source_left, _ = normalize_for_alignment(halves[0])
-    source_right, _ = normalize_for_alignment(halves[1])
-    best_split, best_score = None, -1.0
+
+    best_split: int | None = None
+    best_cost = float("inf")
+    best_confidence = 0.0
     for split in range(1, len(words)):
-        left, _ = normalize_for_alignment("".join(words[:split]))
-        right, _ = normalize_for_alignment("".join(words[split:]))
-        score = (
-            SequenceMatcher(None, left, source_left, autojunk=False).ratio()
-            + SequenceMatcher(None, right, source_right, autojunk=False).ratio()
-        ) / 2
-        if score > best_score:
-            best_split, best_score = split, score
-    return best_split, best_score
+        left = align_padas_to_source(words[:split], halves[0])
+        right = align_padas_to_source(words[split:], halves[1])
+        if left is None or right is None:
+            continue
+
+        left_cost = sum(
+            levenshtein_distance(
+                normalize_for_alignment(word, pada=True)[0],
+                normalize_for_alignment(halves[0][left[0][i]:left[0][i + 1]])[0],
+            )
+            for i, word in enumerate(words[:split])
+        )
+        right_cost = sum(
+            levenshtein_distance(
+                normalize_for_alignment(word, pada=True)[0],
+                normalize_for_alignment(halves[1][right[0][i]:right[0][i + 1]])[0],
+            )
+            for i, word in enumerate(words[split:])
+        )
+        total_cost = left_cost + right_cost
+        total_length = (
+            len(normalize_for_alignment(halves[0])[0])
+            + len(normalize_for_alignment(halves[1])[0])
+            + sum(len(normalize_for_alignment(word, pada=True)[0]) for word in words)
+        )
+        confidence = max(0.0, 1.0 - total_cost / max(1, total_length))
+        if total_cost < best_cost:
+            best_split = split
+            best_cost = total_cost
+            best_confidence = confidence
+
+    return best_split, best_confidence
 
 
-def map_pada_boundaries(words: list[str], source_half: str) -> tuple[list[int], float]:
-    """Map Pada boundaries to offsets in the original Saṃhitā string."""
-    pada_norm, _ = normalize_for_alignment("".join(words))
-    source_norm, source_positions = normalize_for_alignment(source_half)
-    matcher = SequenceMatcher(None, pada_norm, source_norm, autojunk=False)
-    boundary_map: dict[int, int] = {0: 0, len(pada_norm): len(source_norm)}
+def map_pada_boundaries(
+    words: list[str], source_half: str
+) -> tuple[list[int], float] | None:
+    return align_padas_to_source(words, source_half)
 
-    for tag, a0, a1, b0, b1 in matcher.get_opcodes():
-        if tag == "equal":
-            for offset in range(a1 - a0 + 1):
-                boundary_map[a0 + offset] = b0 + offset
-        elif tag == "replace":
-            span = a1 - a0
-            for offset in range(span + 1):
-                boundary_map[a0 + offset] = (
-                    b0 if span == 0 else round(b0 + (b1 - b0) * offset / span)
-                )
-        elif tag == "delete":
-            for offset in range(a0, a1 + 1):
-                boundary_map[offset] = b0
-        elif tag == "insert":
-            boundary_map[a0] = b1
 
-    normalized_offsets = [0]
-    pada_offset = 0
-    for word in words:
-        word_norm, _ = normalize_for_alignment(word)
-        pada_offset += len(word_norm)
-        normalized_offsets.append(boundary_map.get(pada_offset, len(source_norm)))
-
-    original_offsets = []
-    for offset in normalized_offsets:
-        if offset <= 0:
-            original_offsets.append(0)
-        elif offset >= len(source_positions):
-            original_offsets.append(len(source_half))
-        else:
-            original_offsets.append(source_positions[offset])
-    return original_offsets, matcher.ratio()
-
+def attach_boundary_marks(source_half: str, boundaries: list[int]) -> list[int]:
+    """Keep virāma and nasal marks with the preceding source member."""
+    adjusted = list(boundaries)
+    for index in range(1, len(adjusted) - 1):
+        position = adjusted[index]
+        while position < len(source_half) and (
+            source_half[position] in "्ंँ"
+            or source_half[position] in VEDIC_MARKS
+        ):
+            position += 1
+        adjusted[index] = position
+    return adjusted
 
 def clean_surface(text: str) -> str:
     return "".join(
@@ -127,20 +219,43 @@ def clean_surface(text: str) -> str:
 
 
 def is_dependent_vowel_start(text: str) -> bool:
-    return bool(text) and text[0] in "ािीुूृॄॅॆेैॉॊोौॢॣ"
+    return bool(text) and text[0] in DEPENDENT_VOWELS
 
 
-def restore_pada_visarga(surface: str, pada: str) -> str:
-    """Restore a Pada-final visarga obscured by Saṃhitā visarga sandhi."""
-    pada = clean_surface(pada)
-    if not pada.endswith("ः"):
+def is_vowel_initial(text: str) -> bool:
+    return bool(text) and text[0] in "अआइईउऊऋॠऌॡएऐओऔ"
+
+
+def reconstruct_initial_vowel(surface: str, pada: str) -> str:
+    """Restore an independent vowel absorbed as a source mātrā."""
+    if not is_dependent_vowel_start(surface):
         return surface
-    if surface.endswith("र्"):
-        return surface[:-2] + "ः"
-    if surface.endswith("र"):
-        return surface[:-1] + "ः"
+    pada_form = clean_surface(pada)
+    vowel = DEPENDENT_VOWELS.get(surface[0])
+    if vowel and pada_form.startswith(vowel):
+        return vowel + surface[1:]
     return surface
 
+
+def restore_pada_visarga(
+    surface: str, member_fragment: str, pada: str
+) -> str:
+    """Restore a Pada-final visarga changed by Saṃhitā visarga Sandhi."""
+    if not clean_surface(pada).endswith("ः"):
+        return surface
+    fragment = clean_surface(member_fragment)
+    for source_ending in ("र्", "र", "ो", "ौ"):
+        if fragment.endswith(source_ending) and surface.endswith(source_ending):
+            return surface[:-len(source_ending)] + "ः"
+    return surface
+
+
+def iti_form(surface: str) -> str:
+    if surface.endswith("ं"):
+        return surface[:-1] + "मिति"
+    if surface.endswith("म्"):
+        return surface[:-2] + "मिति"
+    return surface + " इति"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -191,102 +306,84 @@ def main() -> int:
     rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
 
     for half_index, (half_words, source_half) in enumerate(groups):
-        boundaries, alignment = map_pada_boundaries(half_words, source_half)
+        alignment_result = map_pada_boundaries(half_words, source_half)
+        if alignment_result is None:
+            warnings.append(
+                f"Ardha-ṛcā {half_index + 1}: could not align every Pada member; "
+                "this section was not generated."
+            )
+            continue
+        boundaries, alignment = alignment_result
+        boundaries = attach_boundary_marks(source_half, boundaries)
         if alignment < args.min_alignment:
             warnings.append(
-                f"Ardha-ṛcā {half_index + 1}: weak text alignment ({alignment:.2f}); "
+                f"Ardha-ṛcā {half_index + 1}: weak token alignment ({alignment:.2f}); "
                 "please verify this section."
             )
 
-        surface_words: list[str] = []
-        for index, pada_word in enumerate(half_words):
-            fragment = clean_surface(source_half[boundaries[index]:boundaries[index + 1]])
-            # Vowel sandhi can absorb an independent initial vowel into the
-            # preceding member, leaving a mātrā at this member's source start.
-            if is_dependent_vowel_start(fragment):
-                pada_form = clean_surface(pada_word)
-                if pada_form and pada_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
-                    fragment = pada_form[0] + fragment[1:]
-            if not fragment:
-                warnings.append(
-                    f"Could not recover Pada member {index + 1} in ardha-ṛcā {half_index + 1}; "
-                    "using the Pada form for this member."
-                )
-                fragment = clean_surface(pada_word).replace("ऽ", "")
-            fragment = restore_pada_visarga(fragment, pada_word)
-            surface_words.append(fragment)
-
         pairs = []
         for index in range(len(half_words) - 1):
-            source_slice = clean_surface(
-                source_half[boundaries[index]:boundaries[index + 2]]
-            )
-            if index == 0 or not is_dependent_vowel_start(source_slice):
-                surface = source_slice
-            else:
-                surface = surface_words[index] + surface_words[index + 1]
+            source_slice = source_half[boundaries[index]:boundaries[index + 2]]
+            surface = clean_surface(source_slice)
+            surface = reconstruct_initial_vowel(surface, half_words[index])
 
-            # Visarga is restored at Pada boundaries in Krama output: the
-            # Saṃhitā may show र् before a voiced sound, but the Krama member
-            # must retain its Pada-final ः (e.g. अग्निःपूर्वेभिः).
-            first_pada = half_words[index]
-            second_pada = half_words[index + 1]
-            first_surface = surface_words[index]
-            if clean_surface(first_pada).endswith("ः") and first_surface.endswith("र्"):
-                surface = first_surface[:-2] + "ः" + surface[len(first_surface):]
-            elif clean_surface(first_pada).endswith("ः") and first_surface.endswith("र"):
-                surface = first_surface[:-1] + "ः" + surface[len(first_surface):]
-            surface = restore_pada_visarga(surface, second_pada)
-
-            # If this pair ends immediately before a vowel-initial Pada,
-            # the source Saṃhitā has no visible virāma at the cut. Restore
-            # the complete Pada-final म् for this pair only.
+            second_fragment = source_half[
+                boundaries[index + 1]:boundaries[index + 2]
+            ]
             second_pada = clean_surface(half_words[index + 1])
-            next_pada = half_words[index + 2] if index + 2 < len(half_words) else ""
+            surface = restore_pada_visarga(
+                surface, second_fragment, half_words[index + 1]
+            )
+
+            # Restore Pada-final म् when the following Pada begins with a vowel.
+            next_pada = (
+                clean_surface(half_words[index + 2])
+                if index + 2 < len(half_words) else ""
+            )
             if (
                 second_pada.endswith("म्")
                 and next_pada
-                and clean_surface(next_pada)[0] in "अआइईउऊऋॠऌॡएऐओऔ"
+                and is_vowel_initial(next_pada)
                 and surface.endswith("म")
             ):
                 surface += "्"
+
+            # General आ + इ/ई vowel-Sandhi representation, not a mantra exception.
+            first_pada = clean_surface(half_words[index])
+            if (
+                first_pada == "आ"
+                and second_pada.startswith(("इ", "ई"))
+                and surface.startswith(("ए", "ऐ"))
+            ):
+                surface = "ऽ" + surface
 
             notes: list[str] = []
             first_member = half_words[index]
             second_member_raw = half_words[index + 1]
             second_member = clean_surface(second_member_raw)
 
-            def iti_form(surface: str) -> str:
-                # Saṃhitā anusvāra at the Pada end becomes म् before इति:
-                # पुरोहितं -> पुरोहितमिति; रत्नधातमं -> रत्नधातममिति.
-                if surface.endswith("ं"):
-                    return surface[:-1] + "मिति"
-                if surface.endswith("म्"):
-                    return surface[:-2] + "मिति"
-                return surface + " इति"
+            first_member_surface = reconstruct_initial_vowel(
+                clean_surface(source_half[boundaries[index]:boundaries[index + 1]]),
+                first_member,
+            )
+            second_member_surface = reconstruct_initial_vowel(
+                clean_surface(second_fragment), second_member_raw
+            )
 
-            # Explain an avagraha-bearing Pada when it is the first member
-            # of the pair. This covers e.g. पुरोहितंयज्ञस्य, but deliberately
-            # does not add a redundant note to ईळेपुरोहितं.
             if "ऽ" in first_member:
-                notes.append(f"{iti_form(surface_words[index])} {first_member}")
+                notes.append(f"{iti_form(first_member_surface)} {first_member}")
 
-            # The final Pada of an ardha-ṛcā also retains its avagraha note:
-            # e.g. रत्नधातमं -> रत्नधातममिति रत्नऽधातमम्.
-            # Do not generalize this to ordinary second members.
             is_final_member = index + 1 == len(half_words) - 1
             if is_final_member and "ऽ" in second_member_raw:
                 notes.append(
-                    f"{iti_form(surface_words[index + 1])} {second_member_raw}"
+                    f"{iti_form(second_member_surface)} {second_member_raw}"
                 )
 
-            # Special vowel-sandhi explanation for ऋ at the start of the
-            # second member: ऋत्विजम् इति ऋत्विजम् -> ऋत्विजमित्यृत्विजम्.
-            # Other vowel-initial members do not get a generic/redundant note.
             if second_member.startswith("ऋ"):
-                after_iti = "ित्यृ" + second_member[1:]
-                prefix = second_member[:-1] if second_member.endswith("म्") else second_member
-                notes.append(prefix + after_iti)
+                base = second_member
+                if base.endswith("म्"):
+                    base = base[:-2] + "म"
+                notes.append(base + "ित्यृ" + second_member[1:])
 
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
