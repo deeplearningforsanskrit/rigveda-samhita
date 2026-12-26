@@ -132,27 +132,46 @@ def merge_svara_marks(compact_text: str, accented_text: str) -> str:
     return compact_text
 
 
-def trim_orphaned_initial_matras(surface: str, first_pada: str) -> str:
-    """Drop a dependent vowel sign stranded at an aligned Pada boundary.
+def restore_external_pada_start(
+    surface: str, source_member: str, pada_member: str
+) -> str:
+    """Restore a Pada's own initial spelling when the previous Pada altered it.
 
-    Sequence alignment can place a boundary between a consonant and its
-    dependent vowel sign when the preceding Saṃhitā Pada contributes an
-    external vowel change (e.g. ...स्वा + नः). A Krama pair cannot begin
-    with a dependent vowel sign. Remove only such leading signs, preserve
-    svara marks, and then verify the actual first base character.
+    At an external left boundary, vowel Sandhi can merge the first vowel of
+    this Pada into the preceding Pada (e.g. अग्निम् + ईळे -> अग्निमीळे).
+    The aligned source slice can therefore begin with a dependent vowel sign.
+    Restore only the unmatched prefix when the remaining suffix aligns
+    confidently; keep the original Saṃhitā surface for the rest of the pair.
     """
-    dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
-    while surface and surface[0] in dependent_vowels:
-        surface = surface[1:]
+    source_form, source_offsets = _source_alignment(source_member)
+    pada_form, pada_offsets = _source_alignment(pada_member)
+    if not source_form or not pada_form:
+        raise ValueError("Cannot restore an empty Pada start.")
 
-    expected = alignment_form(first_pada)
-    actual = alignment_form(surface)
-    if not expected or not actual or actual[0] != expected[0]:
+    common = 0
+    while (
+        common < min(len(source_form), len(pada_form))
+        and source_form[len(source_form) - common - 1]
+        == pada_form[len(pada_form) - common - 1]
+    ):
+        common += 1
+
+    required = max(2, int(0.60 * min(len(source_form), len(pada_form)) + 0.999))
+    if common < required:
         raise ValueError(
-            f"Aligned Krama pair starts with {actual[:1]!r}, but its first "
-            f"Pada starts with {expected[:1]!r}; boundary is not reliable."
+            "The source fragment does not align confidently with the start Pada."
         )
-    return surface
+
+    source_prefix_end = source_offsets[len(source_form) - common]
+    pada_prefix_end = pada_offsets[len(pada_form) - common]
+    source_prefix = source_member[:source_prefix_end]
+    pada_prefix = pada_member[:pada_prefix_end]
+
+    if source_prefix and surface.startswith(source_prefix):
+        return pada_prefix + surface[len(source_prefix):]
+    if not source_prefix:
+        return surface
+    raise ValueError("Could not locate the external Sandhi prefix in the pair surface.")
 
 
 
@@ -288,6 +307,13 @@ def source_pair_surface(
     surface = source_half[raw_start:raw_end].strip()
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
+
+    # The first Pada may have undergone Sandhi with the preceding Pada.
+    # Restore its own initial spelling at this pair's left edge.
+    first_fragment = source_half[raw_start:raw_middle]
+    surface = restore_external_pada_start(
+        surface, first_fragment, half_words[pair_index]
+    )
 
     # Avagraha at this edge marks the following Pada's vowel elision. It is
     # not a leading mark for the next Krama pair and is not part of this pair.
@@ -466,7 +492,6 @@ def main() -> int:
                     pair_label = source_pair_surface(
                         half_words, source_half, pair_index
                     )
-                    pair_label = trim_orphaned_initial_matras(pair_label, first)
                 except ValueError as exc:
                     raise ValueError(
                         f"{mantra_id}, ardha-ṛcā {half_no}, pair {pair_no}: "
