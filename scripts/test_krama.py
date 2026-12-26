@@ -17,6 +17,9 @@ import json
 import re
 import sys
 import unicodedata
+from difflib import SequenceMatcher
+from pathlib import Path
+
 VEDIC_MARKS = {
     chr(code) for code in (
         0x0951, 0x0952, *range(0x1CDA, 0x1CF3),
@@ -39,13 +42,92 @@ def pada_tokens(text: str) -> list[str]:
     ]
 
 
-def split_samhita_halves(text: str) -> list[list[str]]:
-    """Return the original Saṃhitā surface words, keeping ardha-ṛcā separate."""
-    halves = re.split(r"।", text or "")
-    return [
-        [strip_svara(token) for token in re.split(r"\\s+", half.strip()) if token.strip()]
-        for half in halves if half.strip()
-    ]
+def split_samhita_halves(text: str) -> list[str]:
+    """Keep the original, svara-bearing Saṃhitā halves intact."""
+    return [part for part in re.split(r"।", text or "") if part.strip()]
+
+
+def normalize_for_alignment(text: str) -> tuple[str, list[int]]:
+    """Return comparison characters and their offsets in the original text."""
+    chars: list[str] = []
+    positions: list[int] = []
+    for original_pos, char in enumerate(text):
+        if char in VEDIC_MARKS or char in "ऽ ऽ।॥\t\n\r":
+            continue
+        for item in unicodedata.normalize("NFC", char):
+            chars.append(item)
+            positions.append(original_pos)
+    return "".join(chars), positions
+
+
+def infer_ardharca_split(words: list[str], halves: list[str]) -> tuple[int | None, float]:
+    if len(halves) != 2 or len(words) < 2:
+        return None, 0.0
+    source_left, _ = normalize_for_alignment(halves[0])
+    source_right, _ = normalize_for_alignment(halves[1])
+    best_split, best_score = None, -1.0
+    for split in range(1, len(words)):
+        left, _ = normalize_for_alignment("".join(words[:split]))
+        right, _ = normalize_for_alignment("".join(words[split:]))
+        score = (
+            SequenceMatcher(None, left, source_left, autojunk=False).ratio()
+            + SequenceMatcher(None, right, source_right, autojunk=False).ratio()
+        ) / 2
+        if score > best_score:
+            best_split, best_score = split, score
+    return best_split, best_score
+
+
+def map_pada_boundaries(words: list[str], source_half: str) -> tuple[list[int], float]:
+    """Map Pada boundaries to offsets in the original Saṃhitā string."""
+    pada_norm, _ = normalize_for_alignment("".join(words))
+    source_norm, source_positions = normalize_for_alignment(source_half)
+    matcher = SequenceMatcher(None, pada_norm, source_norm, autojunk=False)
+    boundary_map: dict[int, int] = {0: 0, len(pada_norm): len(source_norm)}
+
+    for tag, a0, a1, b0, b1 in matcher.get_opcodes():
+        if tag == "equal":
+            for offset in range(a1 - a0 + 1):
+                boundary_map[a0 + offset] = b0 + offset
+        elif tag == "replace":
+            span = a1 - a0
+            for offset in range(span + 1):
+                boundary_map[a0 + offset] = (
+                    b0 if span == 0 else round(b0 + (b1 - b0) * offset / span)
+                )
+        elif tag == "delete":
+            for offset in range(a0, a1 + 1):
+                boundary_map[offset] = b0
+        elif tag == "insert":
+            boundary_map[a0] = b1
+
+    normalized_offsets = [0]
+    pada_offset = 0
+    for word in words:
+        word_norm, _ = normalize_for_alignment(word)
+        pada_offset += len(word_norm)
+        normalized_offsets.append(boundary_map.get(pada_offset, len(source_norm)))
+
+    original_offsets = []
+    for offset in normalized_offsets:
+        if offset <= 0:
+            original_offsets.append(0)
+        elif offset >= len(source_positions):
+            original_offsets.append(len(source_half))
+        else:
+            original_offsets.append(source_positions[offset])
+    return original_offsets, matcher.ratio()
+
+
+def clean_surface(text: str) -> str:
+    return "".join(
+        char for char in strip_svara(text)
+        if not char.isspace() and char not in "।॥"
+    )
+
+
+def is_dependent_vowel_start(text: str) -> bool:
+    return bool(text) and text[0] in "ािीुूृॄॅॆेैॉॊोौॢॣ"
 
 
 def main() -> int:
@@ -79,47 +161,55 @@ def main() -> int:
         return 2
 
     words = pada_tokens(pada)
-    samhita_halves = split_samhita_halves(samhita)
-    if len(samhita_halves) != 2:
+    halves = split_samhita_halves(samhita)
+    split, split_score = infer_ardharca_split(words, halves)
+    if split is None:
         print("Could not safely identify the two ardha-ṛcā halves; refusing to guess.", file=sys.stderr)
         return 3
 
-    # In this source data, whitespace separates Saṃhitā pāda-words. These are
-    # already the exact joined surface forms. Pair them directly; do not try
-    # to align individual Devanagari characters across vowel/consonant sandhi.
-    pada_halves = re.split(r"\\s*।\\s*", pada.strip())
-    pada_halves = [
-        [strip_svara(token) for token in re.split(r"\\s+", half.strip()) if token.strip() and token.strip() not in {"॥"}]
-        for half in pada_halves if half.strip()
-    ]
-    if len(pada_halves) != 2:
-        print("Could not safely identify the two Pada-Pāṭha ardha-ṛcā halves.", file=sys.stderr)
-        return 3
-
-    if [len(x) for x in pada_halves] != [len(x) for x in samhita_halves]:
-        print(
-            "Pada-Pāṭha and Saṃhitā word counts differ by ardha-ṛcā; "
-            "refusing to produce potentially truncated pairs. "
-            f"Pada counts={[len(x) for x in pada_halves]}, "
-            f"Saṃhitā counts={[len(x) for x in samhita_halves]}",
-            file=sys.stderr,
-        )
-        return 3
-
+    groups = ((words[:split], halves[0]), (words[split:], halves[1]))
     output_path = args.output or Path("krama-patha") / f"{mantra_id}.html"
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    warnings: list[str] = []
     rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
 
-    for half_index, (pada_words, samhita_words) in enumerate(zip(pada_halves, samhita_halves)):
+    for half_index, (half_words, source_half) in enumerate(groups):
+        boundaries, alignment = map_pada_boundaries(half_words, source_half)
+        if alignment < args.min_alignment:
+            warnings.append(
+                f"Ardha-ṛcā {half_index + 1}: weak text alignment ({alignment:.2f}); "
+                "please verify this section."
+            )
+
+        surface_words: list[str] = []
+        for index, pada_word in enumerate(half_words):
+            fragment = clean_surface(source_half[boundaries[index]:boundaries[index + 1]])
+            # Vowel sandhi can absorb an independent initial vowel into the
+            # preceding member, leaving a mātrā at this member's source start.
+            if is_dependent_vowel_start(fragment):
+                fragment = clean_surface(pada_word) + fragment[1:]
+            if not fragment:
+                warnings.append(
+                    f"Could not recover Pada member {index + 1} in ardha-ṛcā {half_index + 1}."
+                )
+                fragment = clean_surface(pada_word).replace("ऽ", "")
+            surface_words.append(fragment)
+
         pairs = []
-        for index in range(len(samhita_words) - 1):
-            # The visible Krama form is taken verbatim from Saṃhitā pāda-words.
-            surface = samhita_words[index] + samhita_words[index + 1]
+        for index in range(len(half_words) - 1):
+            source_slice = clean_surface(
+                source_half[boundaries[index]:boundaries[index + 2]]
+            )
+            if index == 0 or not is_dependent_vowel_start(source_slice):
+                surface = source_slice
+            else:
+                surface = surface_words[index] + surface_words[index + 1]
+
             notes = []
             for member_index in (index, index + 1):
-                member = pada_words[member_index]
+                member = half_words[member_index]
                 if "ऽ" in member:
-                    notes.append((samhita_words[member_index], member))
+                    notes.append((surface_words[member_index], member))
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
 
