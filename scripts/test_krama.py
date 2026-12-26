@@ -292,26 +292,20 @@ def reconstruct_initial_vowel(surface: str, pada: str) -> str:
 def enforce_first_member_initial(
     surface: str, first_pada: str
 ) -> str:
-    """Keep a multi-character first Pada member anchored to its Pada initial.
+    """Anchor a multi-character first member to its Pada-Pāṭha initial.
 
-    A single-character Pada member is exempt because its only character may
-    undergo Sandhi with the following member (e.g. आ + इह -> ऽएह).
+    This is a general Krama boundary invariant, not a Sandhi exception list.
+    A one-character Pada member is exempt: its sole character can coalesce
+    with the following member, so the original Saṃhitā surface is retained.
     """
     pada_form = clean_surface(first_pada)
     if len(pada_form) <= 1 or not surface:
         return surface
     if surface[0] == pada_form[0]:
         return surface
-
-    # The currently modelled cross-boundary coalescence is आ + इ/ई ->
-    # ए/ऐ. Restore the Pada initial only for those known transformations.
-    known_vowel_coalescence = (
-        (pada_form.startswith("इ") and surface.startswith("ए"))
-        or (pada_form.startswith("ई") and surface.startswith("ऐ"))
-    )
-    if known_vowel_coalescence:
-        return pada_form[0] + surface[1:]
-    return surface
+    # Restore only the initial character required by the invariant. The rest
+    # of the pair remains the original Saṃhitā-derived spelling.
+    return pada_form[0] + surface[1:]
 
 
 def restore_pada_ending(
