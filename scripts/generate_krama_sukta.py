@@ -356,13 +356,13 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 .pair { break-inside: avoid; } }
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
-<div class="subtitle">Aṣṭādhyāyī-based Sandhi candidates · sandhi 1.0.0</div>
+<div class="subtitle">Aṣṭādhyāyī-based Sandhi candidates · abhi-glitchhg/sandhi</div>
 <div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā;
 the Pada sequence is partitioned by a text-match algorithm, and uncertain
 alignments stop generation rather than guessing. No pair is made across a
 boundary. An internal avagraha is expanded as an elided अ and resolved with Sandhi before the outer Krama combination. An इति explanation is shown for an avagraha-bearing first member and
 for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does
-not trigger इति. The Sandhi package is used for both Pada joining and the
+not trigger इति. The project fork of the Sandhi package is used for both Pada joining and the
 surface-form + इति + Pada sequence. Svara marks are retained in displayed Pada
 text but removed from package inputs; the svara of इति remains to be established.
 These are candidates for traditional review, not certified Śākala forms.
