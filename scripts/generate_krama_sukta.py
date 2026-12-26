@@ -308,6 +308,16 @@ def source_pair_surface(
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
 
+    # A dependent vowel sign at the beginning of a later pair means its
+    # initial vowel was absorbed by the preceding Pada. We may only keep it if
+    # a Sandhi candidate identified the exact fusion span and its Pada prefix.
+    dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
+    if pair_index > 0 and surface and surface[0] in dependent_vowels and pair_index not in repairs:
+        raise ValueError(
+            "The pair begins inside a dependent vowel sign, but no Sandhi "
+            "candidate safely explains the external boundary."
+        )
+
     # If the first Pada's initial vowel merged with the preceding Pada, the
     # source slice starts with its dependent-vowel realization. Replace only
     # that boundary fusion with the original Pada prefix.
@@ -414,11 +424,11 @@ def sandhi_boundary_options(
         if not left_form:
             continue
         for right in right_surfaces:
-            right_form = alignment_form(right)
+            right_form = alignment_form(right).rstrip("्")
             if not right_form:
                 continue
             for candidate in sandhi_forms(engine, left, right):
-                candidate_form = alignment_form(candidate)
+                candidate_form = alignment_form(candidate).rstrip("्")
                 if len(candidate_form) < 3:
                     continue
 
@@ -457,6 +467,8 @@ def sandhi_boundary_options(
                         original_right_form, original_right_offsets = _source_alignment(
                             right_pada
                         )
+                        original_right_form = original_right_form.rstrip("्")
+                        original_right_offsets = original_right_offsets[:len(original_right_form)]
                         original_prefix = ""
                         if suffix_length < len(original_right_form):
                             suffix_start_in_pada = len(original_right_form) - suffix_length
