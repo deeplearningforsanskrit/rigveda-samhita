@@ -12,6 +12,7 @@ form from that source. Alignment is heuristic; inspect flagged/odd outputs.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import sys
@@ -142,6 +143,7 @@ def main() -> int:
     parser.add_argument("mantra_id", help="Mantra ID, e.g. 01.001.01")
     parser.add_argument("--input", type=Path, default=Path("rigveda.json"))
     parser.add_argument("--min-alignment", type=float, default=0.55)
+    parser.add_argument("--output", type=Path, help="HTML output path (default: krama-patha/<mantra-id>.html)")
     args = parser.parse_args()
 
     parts = args.mantra_id.split(".")
@@ -174,45 +176,112 @@ def main() -> int:
         return 3
 
     segments = ((words[:boundary], halves[0]), (words[boundary:], halves[1]))
-    print(f"{mantra_id} — Krama working draft (svara removed)")
-    print(f"Ardha-ṛcā split after Pada {boundary}; split score {boundary_score:.2f}")
-    print()
+    output_path = args.output or Path("krama-patha") / f"{mantra_id}.html"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
+    warnings: list[str] = []
+    rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
     sequence = 0
+
     for half_index, (half_words, half_text) in enumerate(segments):
         boundaries, alignment = source_boundary_map(half_words, half_text)
         if alignment < args.min_alignment:
-            print(
-                f"WARNING: half {half_index + 1} alignment is weak ({alignment:.2f}); "
-                "review this output against the source.",
-                file=sys.stderr,
+            warnings.append(
+                f"Ardha-ṛcā {half_index + 1}: weak alignment ({alignment:.2f}); "
+                "review against the source."
             )
+
+        pairs = []
         for index in range(len(half_words) - 1):
             sequence += 1
             surface = extract_surface(
                 half_text, boundaries[index], boundaries[index + 2]
             )
             if not surface:
-                print(
-                    f"WARNING: could not extract pair {index + 1} in half {half_index + 1}.",
-                    file=sys.stderr,
+                warnings.append(
+                    f"Could not extract pair {index + 1} in ardha-ṛcā {half_index + 1}."
                 )
                 continue
-            print(f"{sequence:02d}. {surface}")
-            # Add an इति note for either member if its Pada form contains avagraha.
+            notes = []
             for member_index in (index, index + 1):
                 member = half_words[member_index]
                 if "ऽ" in member:
                     member_surface = extract_surface(
                         half_text, boundaries[member_index], boundaries[member_index + 1]
                     )
-                    print(f"    {member_surface} इति {member}")
+                    notes.append((member_surface, member))
+            pairs.append((surface, notes))
+        rendered_halves.append((half_index + 1, pairs))
 
-        if half_index == 0:
-            print()
+    def esc(value: str) -> str:
+        return html.escape(value, quote=True)
 
-    print("\nNote: each joined form is extracted from the original Saṃhitā field.")
-    print("The source Saṃhitā and rigveda.json are not modified.")
+    sections = []
+    for half_number, pairs in rendered_halves:
+        rows = []
+        for pair_number, (surface, notes) in enumerate(pairs, start=1):
+            note_html = "".join(
+                f'<div class="iti">{esc(member_surface)} इति {esc(member)}</div>'
+                for member_surface, member in notes
+            )
+            rows.append(
+                f'<article class="pair"><div class="number">{pair_number:02d}</div>'
+                f'<div class="content"><div class="surface">{esc(surface)}</div>'
+                f'{note_html}</div></article>'
+            )
+        sections.append(
+            f'<section><h2>अर्धर्चा {half_number}</h2>'
+            + ("".join(rows) if rows else '<p class="muted">No pairs in this half.</p>')
+            + "</section>"
+        )
+
+    warning_html = ""
+    if warnings:
+        warning_html = (
+            '<aside class="warnings"><strong>Review required</strong><ul>'
+            + "".join(f"<li>{esc(warning)}</li>" for warning in warnings)
+            + "</ul></aside>"
+        )
+
+    document = f"""<!doctype html>
+<html lang="sa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(mantra_id)} — Krama Pāṭha</title>
+<style>
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; padding: 32px 18px; background: #f5f0df; color: #30291f;
+       font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", serif; }}
+main {{ max-width: 760px; margin: 0 auto; }}
+header {{ margin-bottom: 28px; border-bottom: 1px solid #c9bda4; padding-bottom: 18px; }}
+h1 {{ font-size: 1.55rem; margin: 0 0 6px; }}
+.subtitle {{ color: #756a58; font: 0.9rem system-ui, sans-serif; }}
+section {{ margin: 26px 0; }}
+h2 {{ font-size: 1.05rem; color: #76613d; border-bottom: 1px solid #d8cdb8; padding-bottom: 8px; }}
+.pair {{ display: grid; grid-template-columns: 2.2rem 1fr; gap: 12px; padding: 13px 10px; border-bottom: 1px solid #e2d9c8; }}
+.number {{ color: #9b8c72; font: 0.85rem system-ui, sans-serif; padding-top: 5px; }}
+.surface {{ font-size: clamp(1.3rem, 4vw, 1.75rem); line-height: 1.8; overflow-wrap: anywhere; }}
+.iti {{ color: #786b57; font-size: 1.02rem; line-height: 1.7; margin-top: 2px; }}
+.warnings {{ background: #fff3d9; border: 1px solid #d9bd7a; border-radius: 8px; padding: 12px 16px; font: 0.9rem system-ui, sans-serif; }}
+.warnings ul {{ margin-bottom: 0; }}
+footer {{ margin-top: 34px; color: #827764; font: 0.82rem system-ui, sans-serif; }}
+@media print {{ body {{ background: white; padding: 0; }} .pair {{ break-inside: avoid; }} }}
+</style>
+</head>
+<body><main>
+<header><h1>{esc(mantra_id)} — क्रमपाठ</h1>
+<div class="subtitle">Working draft · svara removed · Saṃhitā sandhi preserved</div></header>
+{warning_html}
+{''.join(sections)}
+<footer>Pair forms are extracted from the original Saṃhitā field. The source JSON is not modified.</footer>
+</main></body></html>
+"""
+    output_path.write_text(document, encoding="utf-8")
+    print(f"HTML report: {output_path.resolve()}")
+    if warnings:
+        print(f"Review warnings: {len(warnings)} (shown in the HTML report)", file=sys.stderr)
+
     return 0
 
 
