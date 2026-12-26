@@ -187,7 +187,9 @@ def main() -> int:
             # Vowel sandhi can absorb an independent initial vowel into the
             # preceding member, leaving a mātrā at this member's source start.
             if is_dependent_vowel_start(fragment):
-                fragment = clean_surface(pada_word) + fragment[1:]
+                pada_form = clean_surface(pada_word)
+                if pada_form and pada_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
+                    fragment = pada_form[0] + fragment[1:]
             if not fragment:
                 warnings.append(
                     f"Could not recover Pada member {index + 1} in ardha-ṛcā {half_index + 1}."
