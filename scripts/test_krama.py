@@ -154,43 +154,41 @@ def infer_ardharca_split(
     if len(halves) != 2 or len(words) < 2:
         return None, 0.0
 
+    left_source_length = len(normalize_for_alignment(halves[0])[0])
+    right_source_length = len(normalize_for_alignment(halves[1])[0])
     best_split: int | None = None
     best_cost = float("inf")
     best_confidence = 0.0
+
     for split in range(1, len(words)):
         left = align_padas_to_source(words[:split], halves[0])
         right = align_padas_to_source(words[split:], halves[1])
         if left is None or right is None:
             continue
 
-        left_cost = sum(
-            levenshtein_distance(
-                normalize_for_alignment(word, pada=True)[0],
-                normalize_for_alignment(halves[0][left[0][i]:left[0][i + 1]])[0],
-            )
-            for i, word in enumerate(words[:split])
+        left_pada_length = sum(
+            len(normalize_for_alignment(word, pada=True)[0])
+            for word in words[:split]
         )
-        right_cost = sum(
-            levenshtein_distance(
-                normalize_for_alignment(word, pada=True)[0],
-                normalize_for_alignment(halves[1][right[0][i]:right[0][i + 1]])[0],
-            )
-            for i, word in enumerate(words[split:])
+        right_pada_length = sum(
+            len(normalize_for_alignment(word, pada=True)[0])
+            for word in words[split:]
         )
-        total_cost = left_cost + right_cost
-        total_length = (
-            len(normalize_for_alignment(halves[0])[0])
-            + len(normalize_for_alignment(halves[1])[0])
-            + sum(len(normalize_for_alignment(word, pada=True)[0]) for word in words)
+        left_denominator = max(1, left_source_length + left_pada_length)
+        right_denominator = max(1, right_source_length + right_pada_length)
+        total_cost = (
+            (1.0 - left[1]) * left_denominator
+            + (1.0 - right[1]) * right_denominator
         )
-        confidence = max(0.0, 1.0 - total_cost / max(1, total_length))
+        total_denominator = left_denominator + right_denominator
+        confidence = max(0.0, 1.0 - total_cost / total_denominator)
+
         if total_cost < best_cost:
             best_split = split
             best_cost = total_cost
             best_confidence = confidence
 
     return best_split, best_confidence
-
 
 def map_pada_boundaries(
     words: list[str], source_half: str
