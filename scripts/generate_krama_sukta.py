@@ -96,6 +96,63 @@ def raw_ardha_segments(samhita: str) -> list[str]:
     return [part for part in re.split(r"[।॥]+", samhita) if part.strip()]
 
 
+def merge_svara_marks(compact_text: str, accented_text: str) -> str:
+    """Transfer svara marks missing from compact reader text without changing it.
+
+    The compact reader field supplies the exact joined spelling and avagraha;
+    samh_dev_acc supplies the fully accented spelling. Their normalized
+    character streams must match before any marks are transferred.
+    """
+    compact_form, compact_offsets = _source_alignment(compact_text)
+    accented_form, accented_offsets = _source_alignment(accented_text)
+    if not compact_form or compact_form != accented_form:
+        return compact_text
+
+    insertions: list[tuple[int, str]] = []
+    for compact_pos, accented_pos in zip(compact_offsets, accented_offsets):
+        source_marks = []
+        cursor = accented_pos + 1
+        while cursor < len(accented_text) and accented_text[cursor] in VEDIC_MARKS:
+            source_marks.append(accented_text[cursor])
+            cursor += 1
+        if not source_marks:
+            continue
+
+        existing_marks = []
+        cursor = compact_pos + 1
+        while cursor < len(compact_text) and compact_text[cursor] in VEDIC_MARKS:
+            existing_marks.append(compact_text[cursor])
+            cursor += 1
+        missing = "".join(mark for mark in source_marks if mark not in existing_marks)
+        if missing:
+            insertions.append((cursor, missing))
+
+    for position, marks in reversed(insertions):
+        compact_text = compact_text[:position] + marks + compact_text[position:]
+    return compact_text
+
+
+def restore_first_pada_initial(surface: str, first_pada: str) -> str:
+    """Restore a multi-character first Pada after left-boundary coalescence.
+
+    A one-character vowel Pada (e.g. आ) may legitimately coalesce with the
+    following Pada and is therefore left source-derived. For longer Padas,
+    restore their initial vowel when the source begins with a coalesced form.
+    A consonant-initial mismatch is considered unsafe and is not guessed.
+    """
+    pada_form = alignment_form(first_pada)
+    if len(pada_form) <= 1 or not surface:
+        return surface
+    if surface[0] == pada_form[0]:
+        return surface
+    if pada_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
+        return pada_form[0] + surface[1:]
+    raise ValueError(
+        f"Krama pair begins with {surface[0]!r}, but its first Pada begins "
+        f"with {pada_form[0]!r}; refusing to guess the initial boundary."
+    )
+
+
 def _source_alignment(value: str) -> tuple[str, list[int]]:
     """Normalize source text while retaining an index back to each raw character."""
     normalized = []
@@ -370,9 +427,15 @@ def main() -> int:
         item = data[mantra_id]
         pada = item.get("pada_dev_acc") or item.get("pada_patha") or ""
         # The compact text field is the reader-rendered Saṃhitā surface:
-        # it retains joined spelling, chandrabindu, and avagraha. The spaced
-        # samh_dev_acc field is the fallback when compact text is unavailable.
-        samhita = item.get("text") or item.get("samh_dev_acc") or ""
+        # it retains joined spelling, chandrabindu, and avagraha. Transfer any
+        # missing svara marks from the fully accented, spaced source field.
+        compact_samhita = item.get("text") or ""
+        accented_samhita = item.get("samh_dev_acc") or ""
+        samhita = (
+            merge_svara_marks(compact_samhita, accented_samhita)
+            if compact_samhita and accented_samhita
+            else compact_samhita or accented_samhita
+        )
         words = parse_pada_words(pada)
         if len(words) < 2:
             raise ValueError(
@@ -399,6 +462,7 @@ def main() -> int:
                     pair_label = source_pair_surface(
                         half_words, source_half, pair_index
                     )
+                    pair_label = restore_first_pada_initial(pair_label, first)
                 except ValueError as exc:
                     raise ValueError(
                         f"{mantra_id}, ardha-ṛcā {half_no}, pair {pair_no}: "
