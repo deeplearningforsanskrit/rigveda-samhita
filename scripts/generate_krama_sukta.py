@@ -132,25 +132,28 @@ def merge_svara_marks(compact_text: str, accented_text: str) -> str:
     return compact_text
 
 
-def restore_first_pada_initial(surface: str, first_pada: str) -> str:
-    """Restore a multi-character first Pada after left-boundary coalescence.
+def trim_orphaned_initial_matras(surface: str, first_pada: str) -> str:
+    """Drop a dependent vowel sign stranded at an aligned Pada boundary.
 
-    A one-character vowel Pada (e.g. आ) may legitimately coalesce with the
-    following Pada and is therefore left source-derived. For longer Padas,
-    restore their initial vowel when the source begins with a coalesced form.
-    A consonant-initial mismatch is considered unsafe and is not guessed.
+    Sequence alignment can place a boundary between a consonant and its
+    dependent vowel sign when the preceding Saṃhitā Pada contributes an
+    external vowel change (e.g. ...स्वा + नः). A Krama pair cannot begin
+    with a dependent vowel sign. Remove only such leading signs, preserve
+    svara marks, and then verify the actual first base character.
     """
-    pada_form = alignment_form(first_pada)
-    if len(pada_form) <= 1 or not surface:
-        return surface
-    if surface[0] == pada_form[0]:
-        return surface
-    if pada_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
-        return pada_form[0] + surface[1:]
-    raise ValueError(
-        f"Krama pair begins with {surface[0]!r}, but its first Pada begins "
-        f"with {pada_form[0]!r}; refusing to guess the initial boundary."
-    )
+    dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
+    while surface and surface[0] in dependent_vowels:
+        surface = surface[1:]
+
+    expected = alignment_form(first_pada)
+    actual = alignment_form(surface)
+    if not expected or not actual or actual[0] != expected[0]:
+        raise ValueError(
+            f"Aligned Krama pair starts with {actual[:1]!r}, but its first "
+            f"Pada starts with {expected[:1]!r}; boundary is not reliable."
+        )
+    return surface
+
 
 
 def _source_alignment(value: str) -> tuple[str, list[int]]:
@@ -463,7 +466,7 @@ def main() -> int:
                     pair_label = source_pair_surface(
                         half_words, source_half, pair_index
                     )
-                    pair_label = restore_first_pada_initial(pair_label, first)
+                    pair_label = trim_orphaned_initial_matras(pair_label, first)
                 except ValueError as exc:
                     raise ValueError(
                         f"{mantra_id}, ardha-ṛcā {half_no}, pair {pair_no}: "
