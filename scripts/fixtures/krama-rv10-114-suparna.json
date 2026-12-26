@@ -1,0 +1,69 @@
+{
+  "reference": "PDF reference supplied by the user; Suparṇa passage, commonly identified as Ṛgveda 10.114.5 (mantra identifier to be verified against the project's source data).",
+  "scope": "The supplied Krama reference covers the first ardha-ṛcā only. The second half is retained as source context, but no expected Krama output is asserted for it.",
+  "samhita_patha": "सु॒प॒र्णंविप्राः॑क॒वयो॒वचो॑भि॒रेकं॒संतं॑बहु॒धाक॑ल्पयंति । छंदां॑सिच॒दध॑तोऽअध्व॒रेषु॒ग्रहा॒न्त्सोम॑स्यमिमते॒द्वाद॑श ॥",
+  "pada_patha": "सु॒ऽप॒र्णम् । विप्रा॑: । क॒वयः॑ । वचः॑ऽभिः । एक॑म् । सन्त॑म् । ब॒हु॒धा । क॒ल्प॒य॒न्ति॒ । छन्दां॑सि । च॒ । दध॑तः । अ॒ध्व॒रेषु॑ । ग्रहा॑न् । सोम॑स्य । मि॒म॒ते॒ । द्वाद॑श ॥",
+  "expected_first_ardha_pada_members": [
+    "सु॒ऽप॒र्णम्",
+    "विप्रा॑:",
+    "क॒वयः॑",
+    "वचः॑ऽभिः",
+    "एक॑म्",
+    "सन्त॑म्",
+    "ब॒हु॒धा",
+    "क॒ल्प॒य॒न्ति॒"
+  ],
+  "expected_krama_pairs": [
+    {
+      "first": "सु॒ऽप॒र्णम्",
+      "second": "विप्रा॑:",
+      "joined": "सु॒प॒र्णंविप्राः॑",
+      "iti": "सु॒प॒र्णमिति॑  सु॒ऽप॒र्णम्"
+    },
+    {
+      "first": "विप्रा॑:",
+      "second": "क॒वयः॑",
+      "joined": "विप्रा॑:क॒वयः॑"
+    },
+    {
+      "first": "क॒वयः॑",
+      "second": "वचः॑ऽभिः",
+      "joined": "क॒वयो॒वचो॑भि॒:"
+    },
+    {
+      "first": "वचः॑ऽभिः",
+      "second": "एक॑म्",
+      "joined": "वचो॑भि॒रेकं॑",
+      "iti": "वचो॑भि॒रिति॑ वचः॑ऽभिः"
+    },
+    {
+      "first": "एक॑म्",
+      "second": "सन्त॑म्",
+      "joined": "एकं॒संतं॑"
+    },
+    {
+      "first": "सन्त॑म्",
+      "second": "ब॒हु॒धा",
+      "joined": "संतं॑बहु॒धा"
+    },
+    {
+      "first": "ब॒हु॒धा",
+      "second": "क॒ल्प॒य॒न्ति॒",
+      "joined": "बहु॒धाक॑ल्पयंति"
+    },
+    {
+      "first": "क॒ल्प॒य॒न्ति॒",
+      "terminal_iti": "क॒ल्प॒य॒न्तीति॑ कल्पयन्ति"
+    }
+  ],
+  "iti_pair_indexes_zero_based": [
+    0,
+    3,
+    6
+  ],
+  "notes": [
+    "An avagraha-bearing Pada triggers इति only when it is the first member of a Krama pair.",
+    "The final Pada of an ardha-ṛcā triggers terminal इति even when it has no avagraha.",
+    "The expected joined strings are copied from the supplied PDF transcription; svara and punctuation spellings are intentionally preserved as supplied."
+  ]
+}
