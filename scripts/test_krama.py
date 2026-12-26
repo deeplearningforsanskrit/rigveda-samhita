@@ -289,6 +289,22 @@ def reconstruct_initial_vowel(surface: str, pada: str) -> str:
     return surface
 
 
+def enforce_first_member_initial(
+    surface: str, first_pada: str
+) -> str:
+    """Keep a multi-character first Pada member anchored to its Pada initial.
+
+    A single-character Pada member is exempt because its only character may
+    undergo Sandhi with the following member (e.g. आ + इह -> ऽएह).
+    """
+    pada_form = clean_surface(first_pada)
+    if len(pada_form) <= 1 or not surface:
+        return surface
+    if surface[0] == pada_form[0]:
+        return surface
+    return pada_form[0] + surface[1:]
+
+
 def restore_pada_ending(
     surface: str, member_fragment: str, pada: str
 ) -> str:
@@ -406,6 +422,9 @@ def main() -> int:
             source_slice = source_half[boundaries[index]:boundaries[index + 2]]
             surface = clean_surface(source_slice)
             surface = reconstruct_initial_vowel(surface, half_words[index])
+            surface = enforce_first_member_initial(
+                surface, half_words[index]
+            )
 
             second_fragment = source_half[
                 boundaries[index + 1]:boundaries[index + 2]
