@@ -126,7 +126,7 @@ The unresolved देवान् + आ case is deliberately left without an exp
 No Saṃhitā text or project JSON is modified.
 </div>
 __ROWS__
-<footer>Package: sandhi==1.0.0. Svara marks are omitted from the inputs. Verify every candidate against the traditional Śākala recitation before considering integration.</footer>
+<footer>Package: abhi-glitchhg/sandhi (GitHub fork). Svara marks are omitted from the inputs. Verify every candidate against the traditional Śākala recitation before considering integration.</footer>
 </main></body></html>"""
     document = document.replace("__ROWS__", "\n".join(rows))
 
