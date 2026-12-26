@@ -65,6 +65,11 @@ CASES = [
 ]
 
 
+def compact(text: str) -> str:
+    """Remove presentation spaces for comparison with continuous Saṃhitā text."""
+    return "".join(text.split())
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -80,8 +85,9 @@ def main() -> int:
     for case in CASES:
         results = engine.sandhi(case["first"], case["second"])
         forms = [result[0] for result in results]
+        compact_forms = {compact(form) for form in forms}
         expected = case["expected"]
-        matched = expected is not None and expected in forms
+        matched = expected is not None and compact(expected) in compact_forms
 
         print(f"\n{case['name']}")
         print(f"  Input: {case['first']} + {case['second']}")
@@ -95,7 +101,7 @@ def main() -> int:
             print(f"  Expected form NOT FOUND: {expected}")
 
         selected = results if args.show_all or expected is None else [
-            result for result in results if result[0] == expected
+            result for result in results if compact(result[0]) == compact(expected)
         ]
         if not selected:
             print("  No matching candidate returned.")
