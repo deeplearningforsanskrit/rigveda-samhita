@@ -335,6 +335,10 @@ def main() -> int:
     parser.add_argument("mantra_id", help="Mantra ID, e.g. 01.001.01")
     parser.add_argument("--input", type=Path, default=Path("rigveda.json"))
     parser.add_argument("--min-alignment", type=float, default=0.55)
+    parser.add_argument(
+        "--review-threshold", type=float, default=0.90,
+        help="Flag pairs below this Sandhi-confidence threshold (default: 0.90).",
+    )
     parser.add_argument("--output", type=Path, help="HTML output path (default: krama-patha/<mantra-id>.html)")
     args = parser.parse_args()
 
@@ -367,6 +371,9 @@ def main() -> int:
         print("Could not safely identify the two ardha-ṛcā halves; refusing to guess.", file=sys.stderr)
         return 3
 
+    if not 0.0 <= args.review_threshold <= 1.0:
+        parser.error("--review-threshold must be between 0 and 1")
+
     groups = ((words[:split], halves[0]), (words[split:], halves[1]))
     output_path = args.output or Path("krama-patha") / f"{mantra_id}.html"
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -376,7 +383,7 @@ def main() -> int:
             f"Ardha-ṛcā split confidence is low ({split_score:.2f}); "
             "please verify the division."
         )
-    rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]], float, str | None]]]] = []
+    rendered_halves: list[tuple[int, float, list[tuple[str, list[tuple[str, str]], float, str | None]]]] = []
 
     for half_index, (half_words, source_half) in enumerate(groups):
         alignment_result = map_pada_boundaries(half_words, source_half)
@@ -458,13 +465,13 @@ def main() -> int:
                 notes.append(base + "ित्यृ" + second_member[1:])
 
             pairs.append((surface, notes, sandhi_confidence, review_reason))
-        rendered_halves.append((half_index + 1, pairs))
+        rendered_halves.append((half_index + 1, alignment, pairs))
 
     def esc(value: str) -> str:
         return html.escape(value, quote=True)
 
     sections = []
-    for half_number, pairs in rendered_halves:
+    for half_number, half_alignment, pairs in rendered_halves:
         rows = []
         for pair_number, (surface, notes, sandhi_confidence, review_reason) in enumerate(pairs, start=1):
             note_html = "".join(
@@ -476,10 +483,10 @@ def main() -> int:
                 if review_reason else
                 f'<div class="confidence">Sandhi confidence: {sandhi_confidence:.0%}</div>'
             )
-            status = "needs-review" if sandhi_confidence < 0.90 else "generated"
+            status = "needs-review" if sandhi_confidence < args.review_threshold else "generated"
             rows.append(
                 f'<article class="pair {status}" '
-                f'data-alignment-confidence="{alignment:.2f}" '
+                f'data-alignment-confidence="{half_alignment:.2f}" '
                 f'data-sandhi-confidence="{sandhi_confidence:.2f}" '
                 f'data-status="{status}">'
                 f'<div class="number">{pair_number:02d}</div>'
