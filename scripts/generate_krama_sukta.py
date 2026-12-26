@@ -116,13 +116,20 @@ def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
 
 
 def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
-    """Resolve internal avagraha by applying Sandhi to its two Pada components."""
+    """Expand avagraha as an elided initial अ and resolve it through Sandhi.
+
+    For example, पुरःऽहितम् is evaluated as पुरः + अहितम्. The resulting
+    internal Pada surface (e.g. पुरोहितम्) is then used in the outer Krama
+    combination. No word-specific transformations are hardcoded here.
+    """
     parts = [strip_svara(p) for p in pada_word.split("ऽ")]
     forms = [parts[0]]
     for part in parts[1:]:
+        # Avagraha marks the elision of initial अ in the following component.
+        expanded_part = "अ" + part
         next_forms = []
         for prefix in forms:
-            next_forms.extend(sandhi_forms(engine, prefix, part))
+            next_forms.extend(sandhi_forms(engine, prefix, expanded_part))
         forms = list(dict.fromkeys(next_forms))
         if not forms:
             return []
@@ -173,24 +180,46 @@ def pair_html(
     second: str,
     is_final_of_ardha: bool,
 ) -> str:
-    first_input, second_input = strip_svara(first), strip_svara(second)
-    results = sandhi_forms(engine, first_input, second_input)
-    if not results:
+    # Resolve avagraha-bearing Pada members before combining the two Krama
+    # members. Thus पुरःऽहितम् becomes the Sandhi result of पुरः + अहितम्.
+    first_forms = resolve_pada_surface(engine, first)
+    second_forms = resolve_pada_surface(engine, second)
+    candidate_rows = []
+    seen_candidates = set()
+    for first_form in (first_forms or [strip_svara(first)]):
+        for second_form in (second_forms or [strip_svara(second)]):
+            try:
+                raw_results = engine.sandhi(first_form, second_form) or []
+            except Exception:
+                raw_results = []
+            for raw_result in raw_results:
+                if isinstance(raw_result, str):
+                    form, sutra, process = raw_result, "", ""
+                elif isinstance(raw_result, dict):
+                    form = (raw_result.get("form") or raw_result.get("result")
+                            or raw_result.get("output"))
+                    sutra = raw_result.get("sutra", "")
+                    process = raw_result.get("process", "")
+                else:
+                    try:
+                        form = raw_result[0]
+                        sutra = raw_result[1]
+                        process = raw_result[2]
+                    except (TypeError, IndexError, KeyError):
+                        continue
+                if not form:
+                    continue
+                form = re.sub(r"\\s+", "", str(form))
+                if form in seen_candidates:
+                    continue
+                seen_candidates.add(form)
+                candidate_rows.append((form, process, sutra))
+
+    if not candidate_rows:
         candidate_html = '<p class="empty">No Sandhi candidate returned.</p>'
     else:
         rows = []
-        # Keep metadata when the package returns its documented tuple shape.
-        try:
-            raw_results = engine.sandhi(first_input, second_input) or []
-        except Exception:
-            raw_results = []
-        for index, form in enumerate(results):
-            sutra = process = ""
-            if index < len(raw_results):
-                try:
-                    sutra, process = raw_results[index][1], raw_results[index][2]
-                except (TypeError, IndexError, KeyError):
-                    pass
+        for form, process, sutra in candidate_rows:
             rows.append(
                 '<li class="candidate">'
                 f'<div class="form">{esc(form)}</div>'
@@ -321,7 +350,7 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 <div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā;
 the Pada sequence is partitioned by a text-match algorithm, and uncertain
 alignments stop generation rather than guessing. No pair is made across a
-boundary. An इति explanation is shown for an avagraha-bearing first member and
+boundary. An internal avagraha is expanded as an elided अ and resolved with Sandhi before the outer Krama combination. An इति explanation is shown for an avagraha-bearing first member and
 for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does
 not trigger इति. The Sandhi package is used for both Pada joining and the
 surface-form + इति + Pada sequence. Svara marks are retained in displayed Pada
