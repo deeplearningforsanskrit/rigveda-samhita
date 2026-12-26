@@ -139,12 +139,16 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
     return forms
 
 
-def join_overlapping_sandhi(left: str, right: str) -> str:
-    """Join the two Sandhi results, merging their shared इति boundary once."""
-    max_overlap = min(len(left), len(right))
-    for size in range(max_overlap, 0, -1):
-        if left.endswith(right[:size]):
-            return left + right[size:]
+def join_iti_sandhi(left: str, right: str) -> str:
+    """Compose surface + इति and इति + Pada without repeating the इति boundary.
+
+    The right-hand Sandhi may transform इति (for example, इति + ऋ... →
+    इत्यृ...). Therefore string-overlap matching is insufficient: remove the
+    standalone इति ending from the left result, then append the complete
+    right-hand Sandhi result.
+    """
+    if left.endswith("इति"):
+        return left[:-len("इति")] + right
     return left + right
 
 
@@ -160,7 +164,7 @@ def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
         left = sandhi_forms(engine, surface, "इति")
         right = sandhi_forms(engine, "इति", pada)
         if left and right:
-            rendered.extend(join_overlapping_sandhi(a, b) for a in left for b in right)
+            rendered.extend(join_iti_sandhi(a, b) for a in left for b in right)
         elif left:
             rendered.extend(a + pada for a in left)
         elif right:
