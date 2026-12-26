@@ -212,11 +212,49 @@ def main() -> int:
             else:
                 surface = surface_words[index] + surface_words[index + 1]
 
-            notes = []
-            for member_index in (index, index + 1):
-                member = half_words[member_index]
-                if "ऽ" in member:
-                    notes.append((surface_words[member_index], member))
+            # If this pair ends immediately before a vowel-initial Pada,
+            # the source Saṃhitā has no visible virāma at the cut. Restore
+            # the complete Pada-final म् for this pair only.
+            second_pada = clean_surface(half_words[index + 1])
+            next_pada = half_words[index + 2] if index + 2 < len(half_words) else ""
+            if (
+                second_pada.endswith("म्")
+                and next_pada
+                and clean_surface(next_pada)[0] in "अआइईउऊऋॠऌॡएऐओऔ"
+                and surface.endswith("म")
+            ):
+                surface += "्"
+
+            notes: list[str] = []
+            # Avagraha explanation is shown only when that Pada member is
+            # the FIRST member of this Krama pair.
+            first_member = half_words[index]
+            if "ऽ" in first_member:
+                notes.append(
+                    f"{surface_words[index]} इति {first_member}"
+                )
+
+            # A vowel-initial second member needs its own इति form with
+            # यण् sandhi between इति and the repeated Pada word:
+            # ऋत्विजम् इति ऋत्विजम् -> ऋत्विजमित्यृत्विजम्.
+            second_member = clean_surface(half_words[index + 1])
+            if second_member and second_member[0] in "अआइईउऊऋॠऌॡएऐओऔ":
+                repeated = second_member
+                if repeated.startswith("ऋ"):
+                    after_iti = "इत्यृ" + repeated[1:]
+                elif repeated.startswith("इ"):
+                    after_iti = "इत्यि" + repeated[1:]
+                elif repeated.startswith("ई"):
+                    after_iti = "इत्यी" + repeated[1:]
+                elif repeated.startswith("उ"):
+                    after_iti = "इत्यु" + repeated[1:]
+                elif repeated.startswith("ऊ"):
+                    after_iti = "इत्यū" + repeated[1:]
+                else:
+                    after_iti = "इति" + repeated
+                prefix = second_member[:-1] if second_member.endswith("म्") else second_member
+                notes.append(prefix + after_iti)
+
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
 
@@ -228,8 +266,7 @@ def main() -> int:
         rows = []
         for pair_number, (surface, notes) in enumerate(pairs, start=1):
             note_html = "".join(
-                f'<div class="iti">{esc(member_surface)} इति {esc(member)}</div>'
-                for member_surface, member in notes
+                f'<div class="iti">{esc(note)}</div>' for note in notes
             )
             rows.append(
                 f'<article class="pair"><div class="number">{pair_number:02d}</div>'
