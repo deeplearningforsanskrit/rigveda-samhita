@@ -40,32 +40,32 @@ class SuparnaKramaReferenceTests(unittest.TestCase):
         )
         self.assertEqual(len(halves[0][0]), 8)
 
-    def test_iti_is_shown_for_avagraha_only_when_pada_is_first_member(self):
+    def test_iti_is_shown_only_for_the_two_expected_triggers(self):
         pairs = self.reference["expected_krama_pairs"]
-        for index, pair in enumerate(pairs[:7]):
+        expected_indexes = set(self.reference["iti_pair_indexes_zero_based"])
+        for index, pair in enumerate(pairs):
             with self.subTest(pair=index, first=pair["first"]):
                 rendered = pair_html(
                     self.engine,
                     pair["first"],
                     pair["second"],
-                    is_final_of_ardha=(index == 6),
+                    is_final_of_ardha=(index == len(pairs) - 1),
                 )
-                should_show_iti = index in (0, 3, 6)
-                self.assertEqual("iti-note" in rendered, should_show_iti)
+                self.assertEqual("iti-note" in rendered, index in expected_indexes)
 
     def test_terminal_iti_is_attached_to_final_pada(self):
-        pair = self.reference["expected_krama_pairs"][6]
+        pair = self.reference["expected_krama_pairs"][-1]
         rendered = pair_html(
             self.engine, pair["first"], pair["second"], is_final_of_ardha=True
         )
-        self.assertIn(pair["second"], rendered)
         self.assertIn("अर्धर्चायाः अन्तिमपदम्", rendered)
+        self.assertIn(pair["second"], rendered)
 
-    def test_reference_records_expected_joined_forms(self):
+    def test_reference_records_all_seven_joined_forms(self):
         pairs = self.reference["expected_krama_pairs"]
-        self.assertEqual(len(pairs), 8)
+        self.assertEqual(len(pairs), 7)
         self.assertEqual(
-            [pair["joined"] for pair in pairs if "joined" in pair],
+            [pair["joined"] for pair in pairs],
             [
                 "सु॒प॒र्णंविप्राः॑",
                 "विप्रा॑:क॒वयः॑",
@@ -75,6 +75,9 @@ class SuparnaKramaReferenceTests(unittest.TestCase):
                 "संतं॑बहु॒धा",
                 "बहु॒धाक॑ल्पयंति",
             ],
+        )
+        self.assertEqual(
+            pairs[-1]["terminal_iti"], "क॒ल्प॒य॒न्तीति॑ कल्पयन्ति"
         )
 
 
