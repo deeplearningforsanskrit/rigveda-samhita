@@ -26,10 +26,11 @@ def strip_svara(value: str) -> str:
 
 
 def parse_pada_words(value: str) -> list[str]:
-    # In this dataset, a single danda separates EVERY Pada word. It is not
-    # an ardha-richa delimiter. Split on whitespace and discard danda tokens.
+    # Pada words are separated by whitespace and/or danda punctuation.
+    # Split on both so formatting differences cannot collapse the whole line
+    # into one token.
     words = []
-    for token in re.split(r"\\s+", value or ""):
+    for token in re.split(r"[\\s।॥]+", value or ""):
         token = token.strip()
         if not token or token in {"।", "॥"}:
             continue
@@ -163,8 +164,8 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 All returned forms and their Sūtra/process descriptions are displayed; no candidate
 is silently selected. These are classical Sanskrit candidates, not automatically
 certified Śākala Vedic forms. The original Saṃhitā is shown for comparison and is
-never rewritten. Svara marks are removed only from package inputs. Ardha-ṛcā
-boundaries are kept separate.</div>
+never rewritten. Svara marks are removed only from package inputs. Ardha-ṛcā boundaries are not inferred from this field; they need a separate
+boundary source before the report can claim to preserve them.</div>
 __SECTIONS__
 <footer>Generated from rigveda.json. Candidate report for traditional review; source JSON and original Saṃhitā remain unchanged.</footer>
 </main></body></html>"""
