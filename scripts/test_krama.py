@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Print a svara-free Krama-Pāṭha *working draft* for one Rigveda mantra.
+"""Print a svara-free, Saṃhitā-derived Krama-Pāṭha draft for one mantra.
 
 Usage:
   python scripts/test_krama.py 01.001.01
   python scripts/test_krama.py 1.1.1 --input rigveda.json
 
-This is deliberately a diagnostic tool, not an authoritative Krama generator:
-it preserves Pada-Pāṭha word boundaries and does not invent Saṃhitā sandhi.
+The Saṃhitā text is never regenerated. The script aligns the Pada-Pāṭha
+sequence to the original Saṃhitā and extracts each adjacent pair's surface
+form from that source. Alignment is heuristic; inspect flagged/odd outputs.
 """
 from __future__ import annotations
 
@@ -18,69 +19,131 @@ import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
-# Vedic svara/recitation marks commonly present in the Devanagari source.
 VEDIC_MARKS = {
-    chr(code)
-    for code in (
-        0x0951, 0x0952, 0x1CDA, 0x1CDB, 0x1CDC, 0x1CDD, 0x1CDE,
-        0x1CDF, 0x1CE0, 0x1CE1, 0x1CE2, 0x1CE3, 0x1CE4, 0x1CE5,
-        0x1CE6, 0x1CE7, 0x1CE8, 0x1CE9, 0x1CEA, 0x1CEB, 0x1CEC,
-        0x1CED, 0x1CEE, 0x1CEF, 0x1CF0, 0x1CF1, 0x1CF2,
+    chr(code) for code in (
+        0x0951, 0x0952, *range(0x1CDA, 0x1CF3),
     )
 }
 
 
 def strip_svara(text: str) -> str:
-    return "".join(ch for ch in unicodedata.normalize("NFC", text) if ch not in VEDIC_MARKS)
+    return "".join(
+        ch for ch in unicodedata.normalize("NFC", text)
+        if ch not in VEDIC_MARKS
+    )
 
 
 def pada_tokens(text: str) -> list[str]:
-    # Pada separators are not word content; keep avagraha (ऽ) for the iti note.
-    return [strip_svara(token) for token in re.split(r"[\s।॥]+", text or "") if token]
+    return [
+        strip_svara(token)
+        for token in re.split(r"[\s।॥]+", text or "")
+        if token
+    ]
 
 
-def normalize_for_alignment(text: str) -> str:
-    text = strip_svara(text).replace("ऽ", "")
-    return "".join(ch for ch in text if not ch.isspace() and ch not in "।॥,;:।")
+def normalize_char(ch: str) -> str:
+    # Avagraha in Padapāṭha marks a split/underlying form; it is not
+    # printed in the joined Saṃhitā surface form.
+    return "" if ch in "ऽ ऽ।॥ \t\n\r" else ch
+
+
+def normalized_with_positions(text: str) -> tuple[str, list[int]]:
+    chars, positions = [], []
+    for pos, ch in enumerate(strip_svara(text)):
+        normalized = normalize_char(ch)
+        for out_ch in normalized:
+            chars.append(out_ch)
+            positions.append(pos)
+    return "".join(chars), positions
 
 
 def split_samhita_halves(text: str) -> list[str]:
-    # In the source data, the single danda separates the two ardha-ṛcās.
-    halves = [part for part in re.split(r"।", text or "") if part.strip()]
-    return halves if len(halves) == 2 else []
+    # A single danda separates the two ardha-ṛcās in this data representation.
+    return [part for part in re.split(r"।", text or "") if part.strip()]
 
 
 def infer_boundary(words: list[str], samhita: str) -> tuple[int | None, float]:
     halves = split_samhita_halves(samhita)
     if len(halves) != 2 or len(words) < 2:
         return None, 0.0
-
-    left, right = map(normalize_for_alignment, halves)
+    left, _ = normalized_with_positions(halves[0])
+    right, _ = normalized_with_positions(halves[1])
     best_split, best_score = None, -1.0
     for split in range(1, len(words)):
-        candidate_left = normalize_for_alignment("".join(words[:split]))
-        candidate_right = normalize_for_alignment("".join(words[split:]))
-        left_score = SequenceMatcher(None, candidate_left, left).ratio()
-        right_score = SequenceMatcher(None, candidate_right, right).ratio()
-        score = (left_score + right_score) / 2
+        candidate_left, _ = normalized_with_positions("".join(words[:split]))
+        candidate_right, _ = normalized_with_positions("".join(words[split:]))
+        score = (
+            SequenceMatcher(None, candidate_left, left, autojunk=False).ratio()
+            + SequenceMatcher(None, candidate_right, right, autojunk=False).ratio()
+        ) / 2
         if score > best_score:
             best_split, best_score = split, score
     return best_split, best_score
+
+
+def source_boundary_map(pada_words: list[str], samhita_half: str) -> tuple[list[int], float]:
+    """Map each Pada word boundary to an index in the original Saṃhitā half."""
+    pada_norm, _ = normalized_with_positions("".join(pada_words))
+    source_norm, source_positions = normalized_with_positions(samhita_half)
+    matcher = SequenceMatcher(None, pada_norm, source_norm, autojunk=False)
+
+    # Map every Pada character boundary to a source character boundary.
+    char_map: dict[int, int] = {0: 0, len(pada_norm): len(source_norm)}
+    for tag, a0, a1, b0, b1 in matcher.get_opcodes():
+        if tag == "equal":
+            for offset in range(a1 - a0 + 1):
+                char_map[a0 + offset] = b0 + offset
+        elif tag == "replace":
+            char_map[a0] = b0
+            char_map[a1] = b1
+        elif tag == "delete":
+            char_map[a0] = b0
+            char_map[a1] = b0
+        elif tag == "insert":
+            char_map[a0] = b0
+            char_map[a0] = b1
+
+    # Fill unmapped boundaries by interpolating between nearest mapped anchors.
+    anchors = sorted(char_map.items())
+    for (a0, b0), (a1, b1) in zip(anchors, anchors[1:]):
+        if a1 - a0 > 1:
+            for a in range(a0 + 1, a1):
+                char_map[a] = round(b0 + (b1 - b0) * (a - a0) / (a1 - a0))
+
+    boundaries = [0]
+    offset = 0
+    for word in pada_words:
+        offset += len(normalized_with_positions(word)[0])
+        boundaries.append(max(0, min(len(source_norm), char_map.get(offset, len(source_norm)))))
+
+    # Convert normalized-source offsets back to original source character positions.
+    original_boundaries = []
+    for boundary in boundaries:
+        if boundary >= len(source_positions):
+            original_boundaries.append(len(samhita_half))
+        else:
+            original_boundaries.append(source_positions[boundary])
+    return original_boundaries, SequenceMatcher(
+        None, pada_norm, source_norm, autojunk=False
+    ).ratio()
+
+
+def extract_surface(samhita_half: str, start: int, end: int) -> str:
+    # Extract source glyphs, retaining the source's own sandhi; omit whitespace
+    # and punctuation between adjacent words to print the joined Krama member.
+    return "".join(
+        ch for ch in strip_svara(samhita_half[start:end])
+        if not ch.isspace() and ch not in "।॥"
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mantra_id", help="Mantra ID, e.g. 01.001.01")
     parser.add_argument("--input", type=Path, default=Path("rigveda.json"))
-    parser.add_argument(
-        "--boundary-confidence",
-        type=float,
-        default=0.72,
-        help="Minimum text-alignment score required to infer the ardha-ṛcā break (default: 0.72)",
-    )
+    parser.add_argument("--min-alignment", type=float, default=0.55)
     args = parser.parse_args()
 
-    # Accept 1.1.1 as well as the canonical 01.001.01 form.
     parts = args.mantra_id.split(".")
     if len(parts) != 3 or not all(part.isdigit() for part in parts):
         parser.error("mantra ID must have three numeric parts, e.g. 01.001.01")
@@ -99,39 +162,55 @@ def main() -> int:
 
     pada = item.get("pada_dev_acc") or item.get("pada_patha")
     samhita = item.get("samh_dev_acc") or ""
-    if not pada:
-        print(f"{mantra_id} has no Pada-Pāṭha field.", file=sys.stderr)
+    if not pada or not samhita:
+        print(f"{mantra_id} needs both Pada-Pāṭha and Saṃhitā fields.", file=sys.stderr)
         return 2
 
     words = pada_tokens(pada)
-    boundary, confidence = infer_boundary(words, samhita)
-    if boundary is None or confidence < args.boundary_confidence:
-        print(
-            f"Could not confidently locate the ardha-ṛcā boundary "
-            f"(alignment={confidence:.2f}). Refusing to guess or create a cross-boundary pair.",
-            file=sys.stderr,
-        )
-        print("Source Saṃhitā:", samhita, file=sys.stderr)
+    halves = split_samhita_halves(samhita)
+    boundary, boundary_score = infer_boundary(words, samhita)
+    if boundary is None or len(halves) != 2:
+        print("Could not safely identify the two ardha-ṛcā halves; refusing to guess.", file=sys.stderr)
         return 3
 
+    segments = ((words[:boundary], halves[0]), (words[boundary:], halves[1]))
     print(f"{mantra_id} — Krama working draft (svara removed)")
-    print(f"Ardha-ṛcā boundary after Pada {boundary} (alignment={confidence:.2f})")
+    print(f"Ardha-ṛcā split after Pada {boundary}; split score {boundary_score:.2f}")
     print()
 
     sequence = 0
-    for start, end in ((0, boundary), (boundary, len(words))):
-        for index in range(start, end - 1):
+    for half_index, (half_words, half_text) in enumerate(segments):
+        boundaries, alignment = source_boundary_map(half_words, half_text)
+        if alignment < args.min_alignment:
+            print(
+                f"WARNING: half {half_index + 1} alignment is weak ({alignment:.2f}); "
+                "review this output against the source.",
+                file=sys.stderr,
+            )
+        for index in range(len(half_words) - 1):
             sequence += 1
-            first, second = words[index], words[index + 1]
-            print(f"{sequence:02d}. {first} + {second}")
+            surface = extract_surface(
+                half_text, boundaries[index], boundaries[index + 2]
+            )
+            if not surface:
+                print(
+                    f"WARNING: could not extract pair {index + 1} in half {half_index + 1}.",
+                    file=sys.stderr,
+                )
+                continue
+            print(f"{sequence:02d}. {surface}")
+            second = half_words[index + 1]
             if "ऽ" in second:
-                print(f"    इति-विवरण: {first} इति {second}")
+                first_surface = extract_surface(
+                    half_text, boundaries[index], boundaries[index + 1]
+                )
+                print(f"    {first_surface} इति {second}")
 
-        if end == boundary:
+        if half_index == 0:
             print()
 
-    print("\nNote: '+' marks the two Pada-Pāṭha members. No Sandhi has been regenerated.")
-    print("Use the source Saṃhitā as the authority when deciding the joined Krama form.")
+    print("\nNote: each joined form is extracted from the original Saṃhitā field.")
+    print("The source Saṃhitā and rigveda.json are not modified.")
     return 0
 
 
