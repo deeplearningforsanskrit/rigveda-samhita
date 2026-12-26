@@ -1,2 +1,3 @@
-# Isolated dependency for evaluating Aṣṭādhyāyī-based Sanskrit Sandhi.
-sandhi==1.0.0
+# Use the maintained project fork of the Aṣṭādhyāyī Sandhi package.
+# The implementation imports it as: from sandhi import Sandhi
+sandhi @ git+https://github.com/abhi-glitchhg/sandhi.git
