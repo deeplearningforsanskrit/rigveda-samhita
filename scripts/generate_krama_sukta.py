@@ -209,7 +209,7 @@ def pair_html(
                         continue
                 if not form:
                     continue
-                form = re.sub(r"\\s+", "", str(form))
+                form = re.sub(r"\s+", "", str(form))
                 if form in seen_candidates:
                     continue
                 seen_candidates.add(form)
