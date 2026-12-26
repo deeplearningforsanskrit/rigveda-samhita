@@ -238,10 +238,6 @@ def main() -> int:
                 surface = first_surface[:-1] + "ः" + surface[len(first_surface):]
             surface = restore_pada_visarga(surface, second_pada)
 
-            # The special आ + इह combination is represented as ऽएह.
-            if clean_surface(first_pada) == "आ" and clean_surface(second_pada).startswith("इह"):
-                surface = "ऽएह"
-
             # If this pair ends immediately before a vowel-initial Pada,
             # the source Saṃhitā has no visible virāma at the cut. Restore
             # the complete Pada-final म् for this pair only.
