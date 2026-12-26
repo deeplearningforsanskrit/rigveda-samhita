@@ -11,6 +11,7 @@ script does not silently choose a candidate or modify the original Saṃhitā.
 from __future__ import annotations
 
 import argparse
+import difflib
 import html
 import json
 import re
@@ -26,46 +27,185 @@ def strip_svara(value: str) -> str:
 
 
 def parse_pada_words(value: str) -> list[str]:
-    # Pada words are separated by whitespace and/or danda punctuation.
-    # Split on both so formatting differences cannot collapse the whole line
-    # into one token.
-    words = []
-    for token in re.split(r"[\s।॥]+", value or ""):
-        token = token.strip()
-        if not token or token in {"।", "॥"}:
-            continue
-        token = token.rstrip("।॥").strip()
-        token = strip_svara(token)
-        if token:
-            words.append(token)
-    return words
+    # Keep the source svaras for display. Sandhi inputs are stripped separately.
+    return [
+        token.strip().rstrip("।॥")
+        for token in re.split(r"[\s।॥]+", value or "")
+        if token.strip().rstrip("।॥")
+    ]
 
+
+def alignment_form(value: str) -> str:
+    value = strip_svara(value)
+    return re.sub(r"[\s।॥ऽ]", "", value).replace("ं", "म").replace("ँ", "म")
+
+
+def split_ardha_richas(words: list[str], samhita: str) -> list[tuple[list[str], float]]:
+    """Align Pada words to Saṃhitā half-lines marked by danda punctuation."""
+    segments = [s.strip() for s in re.split(r"[।॥]+", samhita) if s.strip()]
+    if not segments:
+        raise ValueError("Could not find ardha-ṛcā separators in samh_dev_acc.")
+    if len(words) < len(segments):
+        raise ValueError(
+            f"Cannot align {len(words)} Pada words to {len(segments)} Saṃhitā halves."
+        )
+
+    # Dynamic programming: find the contiguous Pada groups whose concatenated
+    # spellings most closely match each Saṃhitā half after svara/punctuation
+    # normalization. This uses the original Saṃhitā danda as the boundary
+    # authority; it does not infer boundaries from word counts.
+    dp: dict[tuple[int, int], tuple[float, list[tuple[int, int, float]]]] = {
+        (0, 0): (0.0, [])
+    }
+    n, m = len(words), len(segments)
+    for seg_index, segment in enumerate(segments):
+        next_states = {}
+        target = alignment_form(segment)
+        for (start, used), (cost, path) in dp.items():
+            if used != seg_index:
+                continue
+            max_end = n - (m - seg_index - 1)
+            for end in range(start + 1, max_end + 1):
+                candidate = alignment_form("".join(words[start:end]))
+                similarity = difflib.SequenceMatcher(
+                    None, candidate, target, autojunk=False
+                ).ratio()
+                key = (end, seg_index + 1)
+                proposal = (cost + (1.0 - similarity), path + [(start, end, similarity)])
+                if key not in next_states or proposal[0] < next_states[key][0]:
+                    next_states[key] = proposal
+        dp = {**dp, **next_states}
+
+    best = dp.get((n, m))
+    if best is None:
+        raise ValueError("Could not align Pada words with Saṃhitā ardha-ṛcā segments.")
+    parts = best[1]
+    weak = [(i + 1, score) for i, (_, _, score) in enumerate(parts) if score < 0.58]
+    if weak:
+        details = ", ".join(f"half {i}: {score:.2f}" for i, score in weak)
+        raise ValueError(
+            "Ardha-ṛcā alignment is uncertain (" + details +
+            "). Refusing to guess boundaries; inspect samh_dev_acc and pada_dev_acc."
+        )
+    return [(words[a:b], score) for a, b, score in parts]
+
+
+def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
+    try:
+        results = engine.sandhi(first, second) or []
+    except Exception:
+        return []
+    forms = []
+    for result in results:
+        if isinstance(result, str):
+            form = result
+        elif isinstance(result, dict):
+            form = result.get("form") or result.get("result") or result.get("output")
+        else:
+            try:
+                form = result[0]
+            except (TypeError, IndexError, KeyError):
+                form = None
+        if form and str(form) not in forms:
+            forms.append(str(form))
+    return forms
+
+
+def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
+    """Resolve internal avagraha by applying Sandhi to its two Pada components."""
+    parts = [strip_svara(p) for p in pada_word.split("ऽ")]
+    forms = [parts[0]]
+    for part in parts[1:]:
+        next_forms = []
+        for prefix in forms:
+            next_forms.extend(sandhi_forms(engine, prefix, part))
+        forms = list(dict.fromkeys(next_forms))
+        if not forms:
+            return []
+    return forms
+
+
+def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
+    """Build surface-form + इति + original Pada form using the Sandhi engine."""
+    pada = strip_svara(pada_word)
+    surfaces = resolve_pada_surface(engine, pada_word)
+    if not surfaces:
+        surfaces = [pada] if "ऽ" not in pada_word else []
+
+    rendered = []
+    for surface in surfaces:
+        left = sandhi_forms(engine, surface, "इति")
+        right = sandhi_forms(engine, "इति", pada)
+        if left and right:
+            rendered.extend(a + b for a in left for b in right)
+        elif left:
+            rendered.extend(a + " " + pada for a in left)
+        else:
+            rendered.append(surface + " इति " + pada)
+    return list(dict.fromkeys(rendered))
+
+
+def iti_html(engine: Sandhi, pada_word: str, reason: str) -> str:
+    forms = iti_forms(engine, pada_word)
+    if not forms:
+        display = "इति-सन्धि candidate उपलब्ध नहीं"
+    else:
+        display = " / ".join(forms)
+    return (
+        '<div class="iti-note">'
+        f'<div class="iti-label">{esc(reason)}</div>'
+        f'<div class="form">{esc(display)}</div>'
+        f'<div class="iti-source">पदपाठः: {esc(pada_word)}</div>'
+        '</div>'
+    )
 
 def esc(value: object) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def pair_html(engine: Sandhi, first: str, second: str) -> str:
-    try:
-        results = engine.sandhi(first, second)
-    except Exception as exc:
-        return f'<p class="error">Package error: {esc(exc)}</p>'
+def pair_html(
+    engine: Sandhi,
+    first: str,
+    second: str,
+    is_final_of_ardha: bool,
+) -> str:
+    first_input, second_input = strip_svara(first), strip_svara(second)
+    results = sandhi_forms(engine, first_input, second_input)
     if not results:
-        return '<p class="empty">No Sandhi candidate returned.</p>'
-    rows = []
-    for result in results:
+        candidate_html = '<p class="empty">No Sandhi candidate returned.</p>'
+    else:
+        rows = []
+        # Keep metadata when the package returns its documented tuple shape.
         try:
-            form, sutra, process = result[0], result[1], result[2]
-        except (TypeError, IndexError, KeyError):
-            form, sutra, process = str(result), "", ""
-        rows.append(
-            '<li class="candidate">'
-            f'<div class="form">{esc(form)}</div>'
-            f'<div class="process">{esc(process)}</div>'
-            f'<div class="sutra">{esc(sutra)}</div></li>'
-        )
-    return '<ol class="candidates">' + "".join(rows) + '</ol>'
+            raw_results = engine.sandhi(first_input, second_input) or []
+        except Exception:
+            raw_results = []
+        for index, form in enumerate(results):
+            sutra = process = ""
+            if index < len(raw_results):
+                try:
+                    sutra, process = raw_results[index][1], raw_results[index][2]
+                except (TypeError, IndexError, KeyError):
+                    pass
+            rows.append(
+                '<li class="candidate">'
+                f'<div class="form">{esc(form)}</div>'
+                f'<div class="process">{esc(process)}</div>'
+                f'<div class="sutra">{esc(sutra)}</div></li>'
+            )
+        candidate_html = '<ol class="candidates">' + "".join(rows) + '</ol>'
 
+    notes = []
+    # An avagraha-bearing first member gets its own इति explanation.
+    # A vowel-initial or avagraha-bearing SECOND member alone does not trigger it.
+    if "ऽ" in first:
+        notes.append(iti_html(engine, first, "पूर्वपदस्य अवग्रहः — इति"))
+    # The final member of each ardha-ṛcā gets the terminal इति treatment,
+    # whether or not that Pada itself contains avagraha.
+    if is_final_of_ardha:
+        notes.append(iti_html(engine, second, "अर्धर्चायाः अन्तिमपदम् — इति"))
+
+    return candidate_html + "".join(notes)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -104,24 +244,34 @@ def main() -> int:
                 f"{mantra_id}: parsed fewer than two Pada words. "
                 f"Check pada_dev_acc parsing: {pada!r}"
             )
-        pairs = []
-        for pair_no, (first, second) in enumerate(zip(words, words[1:]), 1):
-            pair_count += 1
-            pairs.append(
-                '<article class="pair">'
-                f'<div class="pair-number">क्रम {pair_no}</div>'
-                f'<div class="pair-input">{esc(first)} <span>+</span> {esc(second)}</div>'
-                f'{pair_html(engine, first, second)}</article>'
+        halves = split_ardha_richas(words, samhita)
+        half_sections = []
+        for half_no, (half_words, match_score) in enumerate(halves, 1):
+            pairs = []
+            for pair_no, (first, second) in enumerate(
+                zip(half_words, half_words[1:]), 1
+            ):
+                pair_count += 1
+                pairs.append(
+                    '<article class="pair">'
+                    f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
+                    f'<div class="pair-input">{esc(first)} <span>+</span> {esc(second)}</div>'
+                    f'{pair_html(engine, first, second, pair_no == len(half_words) - 1)}'
+                    '</article>'
+                )
+            half_sections.append(
+                '<section class="half">'
+                f'<h3>अर्धर्चा {half_no} <span class="match-score">'
+                f'boundary match {match_score:.2f}</span></h3>'
+                + "".join(pairs) + '</section>'
             )
         sections.append(
             '<section class="mantra">'
             f'<h2>{esc(mantra_id)} — क्रमपाठ</h2>'
             '<div class="source-label">मूल संहितापाठ</div>'
             f'<div class="source">{esc(samhita)}</div>'
-            '<section class="half"><h3>पदक्रमात् क्रमपाठः</h3>'
-            + "".join(pairs) + '</section></section>'
+            + "".join(half_sections) + '</section>'
         )
-
     document = """<!doctype html>
 <html lang="sa"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -142,7 +292,11 @@ border-left: 3px solid #b08b4f; font-size: .84rem; line-height: 1.6; }
 .mantra { margin: 32px 0 40px; }
 .source-label { color: #8b795b; font-size: .74rem; margin: 8px 0 2px; }
 .source { font-size: 1.12rem; line-height: 1.9; overflow-wrap: anywhere; }
-.half { margin: 14px 0 22px; }
+.half { margin: 14px 0 22px; padding-left: 12px; border-left: 2px solid #d8c8a9; }
+.match-score { color: #98876a; font: .68rem system-ui, sans-serif; margin-left: 8px; }
+.iti-note { margin: 8px 0 2px 12px; padding: 8px 10px; background: #f0e8d8; border-left: 2px solid #a98a59; }
+.iti-label, .iti-source { font: .72rem/1.5 system-ui, sans-serif; color: #78694f; }
+.iti-source { margin-top: 2px; }
 .pair { padding: 12px 10px 14px; border-bottom: 1px solid #e1d8c8; }
 .pair-number { color: #98876a; font-size: .7rem; }
 .pair-input { margin: 2px 0 7px; font-size: 1.28rem; line-height: 1.8; }
@@ -160,12 +314,16 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
 <div class="subtitle">Aṣṭādhyāyī-based Sandhi candidates · sandhi 1.0.0</div>
-<div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. The Pada data uses a single danda between individual words, so those dandas are parsed as separators, not treated as half-verse boundaries.
-All returned forms and their Sūtra/process descriptions are displayed; no candidate
-is silently selected. These are classical Sanskrit candidates, not automatically
-certified Śākala Vedic forms. The original Saṃhitā is shown for comparison and is
-never rewritten. Svara marks are removed only from package inputs. Ardha-ṛcā boundaries are not inferred from this field; they need a separate
-boundary source before the report can claim to preserve them.</div>
+<div class="notice">Each adjacent Pada pair is passed to the Aṣṭādhyāyī-based Sandhi package. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā;
+the Pada sequence is partitioned by a text-match algorithm, and uncertain
+alignments stop generation rather than guessing. No pair is made across a
+boundary. An इति explanation is shown for an avagraha-bearing first member and
+for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does
+not trigger इति. The Sandhi package is used for both Pada joining and the
+surface-form + इति + Pada sequence. Svara marks are retained in displayed Pada
+text but removed from package inputs; the svara of इति remains to be established.
+These are candidates for traditional review, not certified Śākala forms.
+The original Saṃhitā is never rewritten.</div>
 __SECTIONS__
 <footer>Generated from rigveda.json. Candidate report for traditional review; source JSON and original Saṃhitā remain unchanged.</footer>
 </main></body></html>"""
