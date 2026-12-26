@@ -261,7 +261,10 @@ def source_pair_surface(
     repairs: dict[int, dict[str, object]] = {}
 
     for boundary_index in range(1, len(half_words)):
-        fallback = fallback_boundary(boundary_index)
+        try:
+            fallback = fallback_boundary(boundary_index)
+        except ValueError:
+            fallback = None
         options = sandhi_boundary_options(
             engine,
             half_words[boundary_index - 1],
@@ -273,13 +276,19 @@ def source_pair_surface(
                 options,
                 key=lambda option: (
                     float(option["score"]),
-                    -abs(int(option["cut"]) - fallback),
+                    -abs(int(option["cut"]) - fallback)
+                    if fallback is not None else 0,
                 ),
             )
             boundaries[boundary_index] = int(chosen["cut"])
             repairs[boundary_index] = chosen
-        else:
+        elif fallback is not None:
             boundaries[boundary_index] = fallback
+        else:
+            raise ValueError(
+                f"No Sandhi candidate or reliable character alignment for "
+                f"Pada boundary {boundary_index}."
+            )
 
     for index in range(1, len(boundaries)):
         if boundaries[index] <= boundaries[index - 1]:
@@ -450,7 +459,8 @@ def sandhi_boundary_options(
                         )
                         original_prefix = ""
                         if suffix_length < len(original_right_form):
-                            raw_prefix_end = original_right_offsets[suffix_length]
+                            suffix_start_in_pada = len(original_right_form) - suffix_length
+                            raw_prefix_end = original_right_offsets[suffix_start_in_pada]
                             original_prefix = right_pada[:raw_prefix_end]
 
                         options.append({
