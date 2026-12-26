@@ -284,6 +284,7 @@ def source_pair_surface(
             half_words[boundary_index - 1],
             half_words[boundary_index],
             source_stream,
+            fallback,
         )
         if options:
             chosen = max(
@@ -426,16 +427,16 @@ def sandhi_boundary_options(
     left_pada: str,
     right_pada: str,
     source_stream: str,
+    expected_boundary: int | None = None,
 ) -> list[dict[str, object]]:
-    """Find source positions explained by actual Sandhi candidates.
+    """Locate a Pada boundary using partial Sandhi-candidate anchors.
 
-    A candidate is generated for the two adjacent Padas and searched in the
-    original Saṃhitā stream. The split is anchored by the unchanged prefix of
-    the left Pada and the unchanged suffix of the right Pada.
-
-    A second search variant omits an initial independent vowel from the
-    candidate. This accounts for that vowel having become a dependent vowel
-    sign through Sandhi with the Pada before this pair.
+    Do not require the complete two-Pada candidate to occur verbatim. The
+    following Pada can alter the candidate's final sound (for example visarga
+    Sandhi), even though the candidate correctly predicts the boundary.
+    Instead, match a stable prefix from the left member and a stable suffix
+    from the right member, allowing up to two final characters of the right
+    suffix to differ.
     """
     left_surfaces = resolve_pada_surface(engine, left_pada)
     right_surfaces = resolve_pada_surface(engine, right_pada)
@@ -458,71 +459,104 @@ def sandhi_boundary_options(
 
                 prefix_length = _common_prefix_length(left_form, candidate_form)
                 suffix_length = _common_suffix_length(right_form, candidate_form)
-                if prefix_length < min(2, len(left_form)) or suffix_length < min(2, len(right_form)):
+                if prefix_length < min(2, len(left_form)):
                     continue
-                if prefix_length + suffix_length > len(candidate_form):
+                if suffix_length < min(2, len(right_form)):
                     continue
 
-                # First try the complete candidate. If the first vowel has
-                # coalesced with the preceding Pada, also try the form without
-                # that independent initial vowel.
-                variants = [(candidate_form, 0)]
-                if candidate_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
-                    variants.append((candidate_form[1:], 1))
-
-                for variant, dropped_initial in variants:
-                    cut_in_variant = prefix_length - dropped_initial
-                    if cut_in_variant < 1 or cut_in_variant > len(variant):
+                # The boundary is where the right member's surviving suffix
+                # begins in the combined candidate, not where the unchanged
+                # prefix of the left member ends. These differ when Sandhi
+                # changes the left member's final sound (e.g. visarga -> र्).
+                for variant, dropped_initial in (
+                    (candidate_form, 0),
+                    (candidate_form[1:], 1)
+                    if candidate_form[0] in "अआइईउऊऋॠऌॡएऐओऔ"
+                    else (candidate_form, 0),
+                ):
+                    adjusted_suffix_length = min(suffix_length, len(variant))
+                    candidate_boundary = len(variant) - adjusted_suffix_length
+                    prefix_anchor_length = min(
+                        max(0, prefix_length - dropped_initial),
+                        candidate_boundary,
+                    )
+                    if prefix_anchor_length < 2 or candidate_boundary < 2:
                         continue
-                    if len(variant) - suffix_length < cut_in_variant:
-                        continue
 
-                    search_from = 0
-                    while True:
-                        occurrence = source_stream.find(variant, search_from)
-                        if occurrence < 0:
-                            break
-                        cut = occurrence + cut_in_variant
-                        suffix_start = occurrence + len(variant) - suffix_length
+                    prefix_anchor = variant[:prefix_anchor_length]
+                    expected_gap = candidate_boundary - prefix_anchor_length
 
-                        # Restore only the portion of the right Pada that was
-                        # absorbed into the preceding boundary. Preserve its
-                        # original Vedic marks from the Pada source.
-                        original_prefix = ""
-                        if dropped_initial == 0:
-                            original_right_form, original_right_offsets = _source_alignment(
-                                right_pada
+                    # The rightmost one or two sounds can have been changed
+                    # by Sandhi with the Pada following this pair. Match the
+                    # longest surviving prefix of the candidate's right
+                    # suffix, rather than demanding the whole candidate.
+                    for keep in range(adjusted_suffix_length, max(1, adjusted_suffix_length - 2), -1):
+                        suffix_anchor = variant[
+                            candidate_boundary:candidate_boundary + keep
+                        ]
+                        if len(suffix_anchor) < 2:
+                            continue
+
+                        suffix_search = 0
+                        while True:
+                            suffix_pos = source_stream.find(suffix_anchor, suffix_search)
+                            if suffix_pos < 0:
+                                break
+                            suffix_search = suffix_pos + 1
+
+                            if expected_boundary is not None and abs(
+                                suffix_pos - expected_boundary
+                            ) > max(16, len(candidate_form) * 2):
+                                continue
+
+                            prefix_search = max(
+                                0, suffix_pos - expected_gap - 6
                             )
-                            original_right_form = original_right_form.rstrip("्")
-                            original_right_offsets = original_right_offsets[:len(original_right_form)]
-                            if suffix_length < len(original_right_form):
-                                suffix_start_in_pada = len(original_right_form) - suffix_length
-                                raw_prefix_end = original_right_offsets[suffix_start_in_pada]
-                                original_prefix = right_pada[:raw_prefix_end]
+                            prefix_limit = max(
+                                prefix_search,
+                                suffix_pos - expected_gap + 7,
+                            )
+                            prefix_pos = source_stream.find(
+                                prefix_anchor, prefix_search, prefix_limit + len(prefix_anchor)
+                            )
+                            if prefix_pos < 0:
+                                continue
+                            actual_gap = suffix_pos - (prefix_pos + len(prefix_anchor))
+                            if abs(actual_gap - expected_gap) > 6:
+                                continue
 
-                        options.append({
-                            "cut": cut,
-                            "repair_end": suffix_start,
-                            "original_prefix": original_prefix,
-                            "repairable": dropped_initial == 0 and bool(original_prefix),
-                            "score": (prefix_length + suffix_length) / len(candidate_form),
-                            "candidate": candidate_form,
-                            "variant": variant,
-                        })
-                        search_from = occurrence + 1
+                            gap_penalty = abs(actual_gap - expected_gap) * 0.025
+                            distance_penalty = (
+                                abs(suffix_pos - expected_boundary) * 0.001
+                                if expected_boundary is not None else 0.0
+                            )
+                            score = (
+                                (prefix_anchor_length + keep) / len(candidate_form)
+                                - gap_penalty
+                                - distance_penalty
+                            )
+                            options.append({
+                                "cut": suffix_pos,
+                                "repair_end": suffix_pos,
+                                "original_prefix": "",
+                                "repairable": False,
+                                "score": score,
+                                "candidate": candidate_form,
+                                "variant": variant,
+                                "prefix_anchor": prefix_anchor,
+                                "suffix_anchor": suffix_anchor,
+                            })
 
-    # Deduplicate paths that different Sandhi candidates explain identically.
-    unique: dict[tuple[int, int, str], dict[str, object]] = {}
+    unique: dict[tuple[int, str, str], dict[str, object]] = {}
     for option in options:
         key = (
             int(option["cut"]),
-            int(option["repair_end"]),
-            str(option["original_prefix"]),
+            str(option["prefix_anchor"]),
+            str(option["suffix_anchor"]),
         )
         if key not in unique or float(option["score"]) > float(unique[key]["score"]):
             unique[key] = option
     return list(unique.values())
-
 
 def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
     """Expand avagraha as an elided initial अ and resolve it through Sandhi.
