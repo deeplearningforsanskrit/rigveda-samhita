@@ -199,12 +199,14 @@ def main() -> int:
                 )
                 continue
             print(f"{sequence:02d}. {surface}")
-            second = half_words[index + 1]
-            if "ऽ" in second:
-                first_surface = extract_surface(
-                    half_text, boundaries[index], boundaries[index + 1]
-                )
-                print(f"    {first_surface} इति {second}")
+            # Add an इति note for either member if its Pada form contains avagraha.
+            for member_index in (index, index + 1):
+                member = half_words[member_index]
+                if "ऽ" in member:
+                    member_surface = extract_surface(
+                        half_text, boundaries[member_index], boundaries[member_index + 1]
+                    )
+                    print(f"    {member_surface} इति {member}")
 
         if half_index == 0:
             print()
