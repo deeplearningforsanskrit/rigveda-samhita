@@ -132,46 +132,6 @@ def merge_svara_marks(compact_text: str, accented_text: str) -> str:
     return compact_text
 
 
-def restore_external_pada_start(
-    surface: str, source_member: str, pada_member: str
-) -> str:
-    """Restore a Pada's own initial spelling when the previous Pada altered it.
-
-    At an external left boundary, vowel Sandhi can merge the first vowel of
-    this Pada into the preceding Pada (e.g. अग्निम् + ईळे -> अग्निमीळे).
-    The aligned source slice can therefore begin with a dependent vowel sign.
-    Restore only the unmatched prefix when the remaining suffix aligns
-    confidently; keep the original Saṃhitā surface for the rest of the pair.
-    """
-    source_form, source_offsets = _source_alignment(source_member)
-    pada_form, pada_offsets = _source_alignment(pada_member)
-    if not source_form or not pada_form:
-        raise ValueError("Cannot restore an empty Pada start.")
-
-    common = 0
-    while (
-        common < min(len(source_form), len(pada_form))
-        and source_form[len(source_form) - common - 1]
-        == pada_form[len(pada_form) - common - 1]
-    ):
-        common += 1
-
-    required = max(2, int(0.60 * min(len(source_form), len(pada_form)) + 0.999))
-    if common < required:
-        raise ValueError(
-            "The source fragment does not align confidently with the start Pada."
-        )
-
-    source_prefix_end = source_offsets[len(source_form) - common]
-    pada_prefix_end = pada_offsets[len(pada_form) - common]
-    source_prefix = source_member[:source_prefix_end]
-    pada_prefix = pada_member[:pada_prefix_end]
-
-    if source_prefix and surface.startswith(source_prefix):
-        return pada_prefix + surface[len(source_prefix):]
-    if not source_prefix:
-        return surface
-    raise ValueError("Could not locate the external Sandhi prefix in the pair surface.")
 
 
 
@@ -262,14 +222,17 @@ def _restore_external_pada_ending(
 
 
 def source_pair_surface(
-    half_words: list[str], source_half: str, pair_index: int
+    engine: Sandhi,
+    half_words: list[str],
+    source_half: str,
+    pair_index: int,
 ) -> str:
-    """Extract a Krama pair from the reader's original Saṃhitā surface.
+    """Extract a pair using Sandhi-aware boundaries and original source text.
 
-    Sandhi inside the pair is untouched. At the pair's right edge, a Sandhi
-    mark belonging to the following Pada is excluded; a confidently aligned
-    external ending is restored to the second Pada's own form. No Sandhi is
-    regenerated for the pair.
+    Sandhi candidates locate word boundaries, including vowel coalescence at
+    the left edge of a pair. The candidate is never printed: the displayed
+    pair remains a slice of the original Saṃhitā, with only an externally
+    absorbed initial vowel restored from its Pada spelling.
     """
     pada_stream = "".join(alignment_form(word) for word in half_words)
     source_stream, raw_offsets = _source_alignment(source_half)
@@ -283,43 +246,87 @@ def source_pair_surface(
 
     pada_boundaries = [0]
     for word in half_words:
-        pada_boundaries.append(
-            pada_boundaries[-1] + len(alignment_form(word))
-        )
+        pada_boundaries.append(pada_boundaries[-1] + len(alignment_form(word)))
 
-    def source_boundary(word_boundary: int) -> int:
+    def fallback_boundary(word_boundary: int) -> int:
         return _map_alignment_boundary(
             matcher, pada_boundaries[word_boundary], len(source_stream)
         )
 
-    source_start = source_boundary(pair_index)
-    source_middle = source_boundary(pair_index + 1)
-    source_end = source_boundary(pair_index + 2)
-    if source_end <= source_start:
-        raise ValueError("Aligned Krama pair has an empty or reversed source span.")
+    # Character alignment supplies only a fallback/position hint. Whenever
+    # the Sandhi engine can explain a boundary in the source, prefer it.
+    boundaries = [0] * (len(half_words) + 1)
+    boundaries[0] = 0
+    boundaries[-1] = len(source_stream)
+    repairs: dict[int, dict[str, object]] = {}
+
+    for boundary_index in range(1, len(half_words)):
+        fallback = fallback_boundary(boundary_index)
+        options = sandhi_boundary_options(
+            engine,
+            half_words[boundary_index - 1],
+            half_words[boundary_index],
+            source_stream,
+        )
+        if options:
+            chosen = max(
+                options,
+                key=lambda option: (
+                    float(option["score"]),
+                    -abs(int(option["cut"]) - fallback),
+                ),
+            )
+            boundaries[boundary_index] = int(chosen["cut"])
+            repairs[boundary_index] = chosen
+        else:
+            boundaries[boundary_index] = fallback
+
+    for index in range(1, len(boundaries)):
+        if boundaries[index] <= boundaries[index - 1]:
+            raise ValueError(
+                f"Sandhi-aware boundaries are not increasing at Pada boundary {index} "
+                f"({boundaries[index - 1]} -> {boundaries[index]})."
+            )
 
     def raw_offset(position: int) -> int:
         return raw_offsets[position] if position < len(raw_offsets) else len(source_half)
 
+    source_start = boundaries[pair_index]
+    source_end = boundaries[pair_index + 2]
     raw_start = raw_offset(source_start)
-    raw_middle = raw_offset(source_middle)
     raw_end = raw_offset(source_end)
     surface = source_half[raw_start:raw_end].strip()
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
 
-    # The first Pada may have undergone Sandhi with the preceding Pada.
-    # Restore its own initial spelling at this pair's left edge.
-    first_fragment = source_half[raw_start:raw_middle]
-    surface = restore_external_pada_start(
-        surface, first_fragment, half_words[pair_index]
-    )
+    # If the first Pada's initial vowel merged with the preceding Pada, the
+    # source slice starts with its dependent-vowel realization. Replace only
+    # that boundary fusion with the original Pada prefix.
+    start_repair = repairs.get(pair_index)
+    if start_repair:
+        repair_start = raw_offset(int(start_repair["cut"]))
+        repair_end = raw_offset(int(start_repair["repair_end"]))
+        relative_start = repair_start - raw_start
+        relative_end = repair_end - raw_start
+        if relative_start < 0 or relative_end < relative_start or relative_end > len(surface):
+            raise ValueError("Sandhi boundary repair falls outside the extracted pair.")
+        original_prefix = str(start_repair["original_prefix"])
+        surface = (
+            surface[:relative_start]
+            + original_prefix
+            + surface[relative_end:]
+        )
 
-    # Avagraha at this edge marks the following Pada's vowel elision. It is
-    # not a leading mark for the next Krama pair and is not part of this pair.
+    # The right edge is cut before the following Pada's external initial
+    # Sandhi. Restore the second Pada's own ending only when the existing
+    # conservative ending matcher can establish it.
     if pair_index + 2 < len(half_words):
         surface = surface.rstrip("ऽ")
-        second_fragment = source_half[raw_middle:raw_end].rstrip("ऽ")
+        # Use the source fragment between the pair's internal and right
+        # boundaries to identify the second Pada's external ending.
+        raw_middle = raw_offset(boundaries[pair_index + 1])
+        raw_second_end = raw_end
+        second_fragment = source_half[raw_middle:raw_second_end].rstrip("ऽ")
         surface = _restore_external_pada_ending(
             surface, second_fragment, half_words[pair_index + 1]
         )
@@ -327,6 +334,7 @@ def source_pair_surface(
     if not surface:
         raise ValueError("External-boundary handling emptied the Krama pair.")
     return surface
+
 
 def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
     try:
@@ -351,6 +359,121 @@ def sandhi_forms(engine: Sandhi, first: str, second: str) -> list[str]:
             if joined and joined not in forms:
                 forms.append(joined)
     return forms
+
+
+def _common_prefix_length(first: str, second: str) -> int:
+    length = 0
+    while length < min(len(first), len(second)) and first[length] == second[length]:
+        length += 1
+    return length
+
+
+def _common_suffix_length(first: str, second: str) -> int:
+    length = 0
+    while (
+        length < min(len(first), len(second))
+        and first[len(first) - length - 1] == second[len(second) - length - 1]
+    ):
+        length += 1
+    return length
+
+
+def sandhi_boundary_options(
+    engine: Sandhi,
+    left_pada: str,
+    right_pada: str,
+    source_stream: str,
+) -> list[dict[str, object]]:
+    """Find source positions explained by actual Sandhi candidates.
+
+    A candidate is generated for the two adjacent Padas and searched in the
+    original Saṃhitā stream. The split is anchored by the unchanged prefix of
+    the left Pada and the unchanged suffix of the right Pada.
+
+    A second search variant omits an initial independent vowel from the
+    candidate. This accounts for that vowel having become a dependent vowel
+    sign through Sandhi with the Pada before this pair.
+    """
+    left_surfaces = resolve_pada_surface(engine, left_pada)
+    right_surfaces = resolve_pada_surface(engine, right_pada)
+    if not left_surfaces or not right_surfaces:
+        return []
+
+    options: list[dict[str, object]] = []
+    for left in left_surfaces:
+        left_form = alignment_form(left).rstrip("्")
+        if not left_form:
+            continue
+        for right in right_surfaces:
+            right_form = alignment_form(right)
+            if not right_form:
+                continue
+            for candidate in sandhi_forms(engine, left, right):
+                candidate_form = alignment_form(candidate)
+                if len(candidate_form) < 3:
+                    continue
+
+                prefix_length = _common_prefix_length(left_form, candidate_form)
+                suffix_length = _common_suffix_length(right_form, candidate_form)
+                if prefix_length < min(2, len(left_form)) or suffix_length < min(2, len(right_form)):
+                    continue
+                if prefix_length + suffix_length > len(candidate_form):
+                    continue
+
+                # First try the complete candidate. If the first vowel has
+                # coalesced with the preceding Pada, also try the form without
+                # that independent initial vowel.
+                variants = [(candidate_form, 0)]
+                if candidate_form[0] in "अआइईउऊऋॠऌॡएऐओऔ":
+                    variants.append((candidate_form[1:], 1))
+
+                for variant, dropped_initial in variants:
+                    cut_in_variant = prefix_length - dropped_initial
+                    if cut_in_variant < 1 or cut_in_variant > len(variant):
+                        continue
+                    if len(variant) - suffix_length < cut_in_variant:
+                        continue
+
+                    search_from = 0
+                    while True:
+                        occurrence = source_stream.find(variant, search_from)
+                        if occurrence < 0:
+                            break
+                        cut = occurrence + cut_in_variant
+                        suffix_start = occurrence + len(variant) - suffix_length
+
+                        # Restore only the portion of the right Pada that was
+                        # absorbed into the preceding boundary. Preserve its
+                        # original Vedic marks from the Pada source.
+                        original_right_form, original_right_offsets = _source_alignment(
+                            right_pada
+                        )
+                        original_prefix = ""
+                        if suffix_length < len(original_right_form):
+                            raw_prefix_end = original_right_offsets[suffix_length]
+                            original_prefix = right_pada[:raw_prefix_end]
+
+                        options.append({
+                            "cut": cut,
+                            "repair_end": suffix_start,
+                            "original_prefix": original_prefix,
+                            "score": (prefix_length + suffix_length) / len(candidate_form),
+                            "candidate": candidate_form,
+                            "variant": variant,
+                        })
+                        search_from = occurrence + 1
+
+    # Deduplicate paths that different Sandhi candidates explain identically.
+    unique: dict[tuple[int, int, str], dict[str, object]] = {}
+    for option in options:
+        key = (
+            int(option["cut"]),
+            int(option["repair_end"]),
+            str(option["original_prefix"]),
+        )
+        if key not in unique or float(option["score"]) > float(unique[key]["score"]):
+            unique[key] = option
+    return list(unique.values())
 
 
 def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
@@ -490,7 +613,7 @@ def main() -> int:
                 pair_count += 1
                 try:
                     pair_label = source_pair_surface(
-                        half_words, source_half, pair_index
+                        engine, half_words, source_half, pair_index
                     )
                 except ValueError as exc:
                     raise ValueError(
@@ -559,7 +682,7 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
 <div class="subtitle">Krama Pāṭha · original Saṃhitā alignment · इति Sandhi</div>
-<div class="notice">Each adjacent Krama pair is extracted from the original Saṃhitā between character-aligned Pada boundaries. This preserves the actual Saṃhitā Sandhi and svaras; no Sandhi is regenerated for the pair itself. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā, and uncertain Pada/Saṃhitā alignments stop generation rather than guessing. No pair is made across a boundary. The Aṣṭādhyāyī-based Sandhi package is used only for the special Pada-surface + इति form, including internal Pada avagraha resolution. It never generates adjacent-Pada Saṃhitā forms. The original Pada spelling is displayed separately. An इति form is shown for an avagraha-bearing first member and for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does not trigger इति. Svara marks are removed from Sandhi package inputs; the svara of इति still requires traditional verification. These forms are candidates for review, not certified Śākala forms. The original Saṃhitā is never rewritten.</div>
+<div class="notice">Adjacent Pada boundaries are located with Sandhi-engine candidates matched against the original Saṃhitā; character alignment is only a fallback when no candidate is available. The displayed Krama pair is still extracted from the original Saṃhitā, preserving its spelling and svaras; generated Sandhi candidates are never printed. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā, and uncertain Pada/Saṃhitā alignments stop generation rather than guessing. No pair is made across a boundary. The Aṣṭādhyāyī-based Sandhi package is used only for the special Pada-surface + इति form, including internal Pada avagraha resolution. It never generates adjacent-Pada Saṃhitā forms. The original Pada spelling is displayed separately. An इति form is shown for an avagraha-bearing first member and for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does not trigger इति. Svara marks are removed from Sandhi package inputs; the svara of इति still requires traditional verification. These forms are candidates for review, not certified Śākala forms. The original Saṃhitā is never rewritten.</div>
 __SECTIONS__
 <footer>Generated from rigveda.json. The Saṃhitā is the authority for Krama pair text; Sandhi package use is limited to इति forms.</footer>
 </main></body></html>"""
