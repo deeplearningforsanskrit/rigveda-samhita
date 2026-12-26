@@ -30,7 +30,7 @@ def parse_pada_words(value: str) -> list[str]:
     # Split on both so formatting differences cannot collapse the whole line
     # into one token.
     words = []
-    for token in re.split(r"[\\s।॥]+", value or ""):
+    for token in re.split(r"[\s।॥]+", value or ""):
         token = token.strip()
         if not token or token in {"।", "॥"}:
             continue
