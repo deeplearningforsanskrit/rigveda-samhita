@@ -302,7 +302,16 @@ def enforce_first_member_initial(
         return surface
     if surface[0] == pada_form[0]:
         return surface
-    return pada_form[0] + surface[1:]
+
+    # The currently modelled cross-boundary coalescence is आ + इ/ई ->
+    # ए/ऐ. Restore the Pada initial only for those known transformations.
+    known_vowel_coalescence = (
+        (pada_form.startswith("इ") and surface.startswith("ए"))
+        or (pada_form.startswith("ई") and surface.startswith("ऐ"))
+    )
+    if known_vowel_coalescence:
+        return pada_form[0] + surface[1:]
+    return surface
 
 
 def restore_pada_ending(
@@ -439,7 +448,20 @@ def main() -> int:
             # alone. Keep the source-derived surface visible and flag it.
             sandhi_confidence = 1.0
             review_reason: str | None = None
+            first_pada_form = clean_surface(half_words[index])
+            if (
+                len(first_pada_form) > 1
+                and surface
+                and surface[0] != first_pada_form[0]
+            ):
+                sandhi_confidence = 0.0
+                review_reason = (
+                    "The Krama pair initial does not match the first Pada "
+                    "member; the mismatch is not a recognised single-character "
+                    "Pada Sandhi exception."
+                )
             if not clean_surface(second_fragment) and is_vowel_initial(second_pada):
+
                 sandhi_confidence = 0.0
                 review_reason = (
                     "This vowel-initial Pada member has no independent "
