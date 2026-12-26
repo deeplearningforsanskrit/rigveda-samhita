@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a svara-free, Saṃhitā-derived Krama-Pāṭha draft for one mantra.
+"""Generate an HTML, svara-free, Saṃhitā-derived Krama-Pāṭha draft.
 
 Usage:
   python scripts/test_krama.py 01.001.01
@@ -171,6 +171,11 @@ def main() -> int:
     output_path = args.output or Path("krama-patha") / f"{mantra_id}.html"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     warnings: list[str] = []
+    if split_score < args.min_alignment:
+        warnings.append(
+            f"Ardha-ṛcā split confidence is low ({split_score:.2f}); "
+            "please verify the division."
+        )
     rendered_halves: list[tuple[int, list[tuple[str, list[tuple[str, str]]]]]] = []
 
     for half_index, (half_words, source_half) in enumerate(groups):
