@@ -535,11 +535,42 @@ def sandhi_boundary_options(
                                 - gap_penalty
                                 - distance_penalty
                             )
+                            # If the right Pada begins with a vowel that
+                            # became a dependent sign on the preceding
+                            # consonant, the orthographic boundary lies inside
+                            # that grapheme. Move the slice start before the
+                            # consonant and restore the independent vowel from
+                            # Pada-Pāṭha (while retaining Saṃhitā svara marks).
+                            cut = suffix_pos
+                            repair_end = suffix_pos
+                            original_prefix = ""
+                            repairable = False
+                            missing_right_prefix = len(right_form) - suffix_length
+                            dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
+                            consonants = set(
+                                "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ"
+                            )
+                            if (
+                                missing_right_prefix > 0
+                                and suffix_pos >= 2
+                                and source_stream[suffix_pos - 1] in dependent_vowels
+                                and source_stream[suffix_pos - 2] in consonants
+                            ):
+                                original_form, original_offsets = _source_alignment(
+                                    right_pada
+                                )
+                                if missing_right_prefix < len(original_offsets):
+                                    raw_prefix_end = original_offsets[missing_right_prefix]
+                                    original_prefix = right_pada[:raw_prefix_end]
+                                    cut = suffix_pos - 2
+                                    repair_end = suffix_pos
+                                    repairable = bool(original_prefix)
+
                             options.append({
-                                "cut": suffix_pos,
-                                "repair_end": suffix_pos,
-                                "original_prefix": "",
-                                "repairable": False,
+                                "cut": cut,
+                                "repair_end": repair_end,
+                                "original_prefix": original_prefix,
+                                "repairable": repairable,
                                 "score": score,
                                 "candidate": candidate_form,
                                 "variant": variant,
