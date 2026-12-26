@@ -226,29 +226,32 @@ def main() -> int:
                 surface += "्"
 
             notes: list[str] = []
-            # Avagraha explanation is shown only when that Pada member is
-            # the FIRST member of this Krama pair.
             first_member = half_words[index]
+            second_member_raw = half_words[index + 1]
+            second_member = clean_surface(second_member_raw)
+
+            # Explain an avagraha-bearing Pada when it is the first member
+            # of the pair. This covers e.g. पुरोहितंयज्ञस्य, but deliberately
+            # does not add a redundant note to ईळेपुरोहितं.
             if "ऽ" in first_member:
+                notes.append(f"{surface_words[index]}मिति {first_member}".replace("ममिति", "मिति"))
+
+            # The final Pada of an ardha-ṛcā also retains its avagraha note:
+            # e.g. रत्नधातमं -> रत्नधातममिति रत्नऽधातमम्.
+            # Do not generalize this to ordinary second members.
+            is_final_member = index + 1 == len(half_words) - 1
+            if is_final_member and "ऽ" in second_member_raw:
                 notes.append(
-                    f"{surface_words[index]} इति {first_member}"
+                    f"{surface_words[index + 1]}मिति {second_member_raw}".replace("ममिति", "मिति")
                 )
 
-            # A vowel-initial second member needs its own इति form with
-            # यण् sandhi between इति and the repeated Pada word:
-            # ऋत्विजम् इति ऋत्विजम् -> ऋत्विजमित्यृत्विजम्.
-            second_member = clean_surface(half_words[index + 1])
-            if second_member and second_member[0] in "अआइईउऊऋॠऌॡएऐओऔ":
-                repeated = second_member
-                if repeated.startswith("ऋ"):
-                    # म् + इति + ऋ... -> मित्यृ...
-                    after_iti = "ित्यृ" + repeated[1:]
-                    prefix = second_member[:-1] if second_member.endswith("म्") else second_member
-                    notes.append(prefix + after_iti)
-                else:
-                    # Keep this branch conservative until the other vowel
-                    # combinations are specified and validated.
-                    notes.append(second_member + " इति " + second_member)
+            # Special vowel-sandhi explanation for ऋ at the start of the
+            # second member: ऋत्विजम् इति ऋत्विजम् -> ऋत्विजमित्यृत्विजम्.
+            # Other vowel-initial members do not get a generic/redundant note.
+            if second_member.startswith("ऋ"):
+                after_iti = "ित्यृ" + second_member[1:]
+                prefix = second_member[:-1] if second_member.endswith("म्") else second_member
+                notes.append(prefix + after_iti)
 
             pairs.append((surface, notes))
         rendered_halves.append((half_index + 1, pairs))
