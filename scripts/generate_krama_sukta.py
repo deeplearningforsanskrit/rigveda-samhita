@@ -240,6 +240,7 @@ def source_pair_surface(
     half_words: list[str],
     source_half: str,
     pair_index: int,
+    pair_end_index: int | None = None,
 ) -> str:
     """Extract a pair using Sandhi-aware boundaries and original source text.
 
@@ -248,6 +249,10 @@ def source_pair_surface(
     pair remains a slice of the original Saṃhitā, with only an externally
     absorbed initial vowel restored from its Pada spelling.
     """
+    pair_end_index = pair_end_index if pair_end_index is not None else pair_index + 2
+    if pair_index < 0 or pair_end_index > len(half_words) or pair_end_index <= pair_index + 1:
+        raise ValueError("Invalid Pada window for Krama extraction.")
+
     pada_stream = "".join(alignment_form(word) for word in half_words)
     source_stream, raw_offsets = _source_alignment(source_half)
     matcher = difflib.SequenceMatcher(
@@ -317,7 +322,7 @@ def source_pair_surface(
         return raw_offsets[position] if position < len(raw_offsets) else len(source_half)
 
     source_start = boundaries[pair_index]
-    source_end = boundaries[pair_index + 2]
+    source_end = boundaries[pair_end_index]
     raw_start = raw_offset(source_start)
     raw_end = raw_offset(source_end)
     surface = source_half[raw_start:raw_end].strip()
@@ -359,14 +364,15 @@ def source_pair_surface(
     # The right edge is cut before the following Pada's external initial
     # Sandhi. Restore the second Pada's own ending only when the existing
     # conservative ending matcher can establish it.
-    if pair_index + 2 < len(half_words):
+    if pair_end_index < len(half_words):
         surface = surface.rstrip("ऽ")
-        # Use the source fragment between the pair's internal and right
-        # boundaries to identify the second Pada's external ending.
-        raw_middle = raw_offset(boundaries[pair_index + 1])
+        # Use the source fragment belonging to the final Pada in this window
+        # to identify and restore its external ending.
+        final_pada_index = pair_end_index - 1
+        raw_middle = raw_offset(boundaries[final_pada_index])
         raw_second_end = raw_end
         second_fragment = source_half[raw_middle:raw_second_end].rstrip("ऽ")
-        second_pada = half_words[pair_index + 1]
+        second_pada = half_words[final_pada_index]
         for resolved_second in resolve_pada_surface(engine, second_pada):
             restored = _restore_external_pada_ending(
                 surface, second_fragment, second_pada, resolved_second
@@ -615,52 +621,86 @@ def resolve_pada_surface(engine: Sandhi, pada_word: str) -> list[str]:
     return forms
 
 
-def iti_forms(engine: Sandhi, pada_word: str) -> list[str]:
-    """Apply the Sandhi engine to the resolved Pada surface + इति only.
+def is_single_svara_pada(pada_word: str) -> bool:
+    """True only for a Pada that is one independent vowel, ignoring svara marks."""
+    form = strip_svara(pada_word).strip()
+    return form in set("अ आ इ ई उ ऊ ऋ ॠ ऌ ॡ ए ऐ ओ औ".split())
 
-    Never invent a concatenated fallback: if the engine cannot produce a
-    candidate, the report must say so rather than present an unverified form.
+
+def source_pada_surface(
+    half_words: list[str], source_half: str, pada_index: int
+) -> str:
+    """Extract one Pada's actual pronunciation from the original Saṃhitā half.
+
+    Pada Pāṭha supplies the boundary sequence; the Saṃhitā supplies the
+    displayed spelling and svaras. This conservative character alignment is
+    used for the special इति repetition only. If the boundary is not anchored,
+    generation stops instead of manufacturing a pronunciation.
     """
-    surfaces = resolve_pada_surface(engine, pada_word)
-    rendered = []
-    for surface in surfaces:
-        rendered.extend(sandhi_forms(engine, surface, "इति"))
-    return list(dict.fromkeys(rendered))
+    if not 0 <= pada_index < len(half_words):
+        raise ValueError("Pada index is outside the ardha-ṛcā.")
 
-def iti_html(engine: Sandhi, pada_word: str, reason: str) -> str:
-    forms = iti_forms(engine, pada_word)
-    if not forms:
-        display = "इति-सन्धि candidate उपलब्ध नहीं"
-    else:
-        display = " / ".join(forms)
+    pada_stream = "".join(alignment_form(word) for word in half_words)
+    source_stream, raw_offsets = _source_alignment(source_half)
+    matcher = difflib.SequenceMatcher(
+        None, pada_stream, source_stream, autojunk=False
+    )
+    if matcher.ratio() < 0.58:
+        raise ValueError(
+            f"Pada/Saṃhitā alignment is weak for इति repetition ({matcher.ratio():.2f})."
+        )
+
+    boundaries = [0]
+    for word in half_words:
+        boundaries.append(boundaries[-1] + len(alignment_form(word)))
+
+    start = _map_alignment_boundary(matcher, boundaries[pada_index], len(source_stream))
+    end = _map_alignment_boundary(matcher, boundaries[pada_index + 1], len(source_stream))
+    if end <= start:
+        raise ValueError("Could not establish a non-empty Saṃhitā pronunciation for Pada.")
+
+    raw_start = raw_offsets[start] if start < len(raw_offsets) else len(source_half)
+    raw_end = raw_offsets[end] if end < len(raw_offsets) else len(source_half)
+    surface = source_half[raw_start:raw_end].strip()
+    if not surface:
+        raise ValueError("Extracted Saṃhitā pronunciation for Pada is empty.")
+    return surface
+
+
+def iti_html(pada_word: str, pronounced_surface: str, reason: str) -> str:
+    """Render the Rigvedic pronunciation followed by इति and the Pada itself."""
+    display = f"{pronounced_surface} इति {pada_word}"
     return (
         '<div class="iti-note">'
         f'<div class="iti-label">{esc(reason)}</div>'
         f'<div class="form">{esc(display)}</div>'
-        f'<div class="iti-source">पदपाठः: {esc(pada_word)}</div>'
         '</div>'
     )
 
-def esc(value: object) -> str:
-    return html.escape(str(value or ""), quote=True)
-
 
 def pair_html(
-    engine: Sandhi,
     first: str,
     second: str,
     is_final_of_ardha: bool,
+    first_pronunciation: str | None = None,
+    final_pronunciation: str | None = None,
 ) -> str:
-    """Render only the special इति forms; pair text comes from Saṃhitā alignment."""
+    """Render the two special repetition conventions using source pronunciation."""
     notes = []
-    # An avagraha-bearing Pada gets its इति form on the pair where it is
-    # the first member. The preceding pair does not get this treatment.
     if "ऽ" in first:
-        notes.append(iti_html(engine, first, "अवग्रहयुक्तं पदम् — इति"))
-    # The final member of each ardha-ṛcā gets terminal इति treatment.
+        if not first_pronunciation:
+            raise ValueError("Missing original Saṃhitā pronunciation for avagraha Pada.")
+        notes.append(
+            iti_html(first, first_pronunciation, "अवग्रहयुक्तं प्रथमं पदम् — इति")
+        )
     if is_final_of_ardha:
-        notes.append(iti_html(engine, second, "अर्धर्चायाः अन्तिमपदम् — इति"))
+        if not final_pronunciation:
+            raise ValueError("Missing original Saṃhitā pronunciation for final Pada.")
+        notes.append(
+            iti_html(second, final_pronunciation, "अर्धर्चायाः अन्तिमपदम् — इति")
+        )
     return "".join(notes)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -724,9 +764,28 @@ def main() -> int:
             ):
                 pair_no = pair_index + 1
                 pair_count += 1
+                # Normal Krama uses adjacent pairs. If either Pada is a
+                # standalone svara, include the following Pada as well so the
+                # extracted surface reproduces the continuous Saṃhitā form.
+                pair_end_index = pair_index + 2
+                if (
+                    (is_single_svara_pada(first) or is_single_svara_pada(second))
+                    and pair_end_index < len(half_words)
+                ):
+                    pair_end_index += 1
+
+                is_final = pair_index == len(half_words) - 2
                 try:
                     pair_label = source_pair_surface(
-                        engine, half_words, source_half, pair_index
+                        engine, half_words, source_half, pair_index, pair_end_index
+                    )
+                    first_pronunciation = (
+                        source_pada_surface(half_words, source_half, pair_index)
+                        if "ऽ" in first else None
+                    )
+                    final_pronunciation = (
+                        source_pada_surface(half_words, source_half, pair_index + 1)
+                        if is_final else None
                     )
                 except ValueError as exc:
                     raise ValueError(
@@ -737,7 +796,7 @@ def main() -> int:
                     '<article class="pair">'
                     f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
                     f'<div class="pair-input">{esc(pair_label)}</div>'
-                    f'{pair_html(engine, first, second, pair_no == len(half_words) - 1)}'
+                    f'{pair_html(first, second, is_final, first_pronunciation, final_pronunciation)}'
                     '</article>'
                 )
             half_sections.append(
@@ -795,9 +854,9 @@ footer { margin-top: 36px; color: #827764; font-size: .77rem; line-height: 1.6; 
 </style></head><body><main>
 <h1>ऋग्वेदः — क्रमपाठः</h1>
 <div class="subtitle">Krama Pāṭha · original Saṃhitā alignment · इति Sandhi</div>
-<div class="notice">Adjacent Pada boundaries are located with Sandhi-engine candidates matched against the original Saṃhitā; character alignment is only a fallback when no candidate is available. The displayed Krama pair is still extracted from the original Saṃhitā, preserving its spelling and svaras; generated Sandhi candidates are never printed. Ardha-ṛcā boundaries are aligned to the single dandas in the original Saṃhitā, and uncertain Pada/Saṃhitā alignments stop generation rather than guessing. No pair is made across a boundary. The Aṣṭādhyāyī-based Sandhi package is used only for the special Pada-surface + इति form, including internal Pada avagraha resolution. It never generates adjacent-Pada Saṃhitā forms. The original Pada spelling is displayed separately. An इति form is shown for an avagraha-bearing first member and for the final Pada of each ardha-ṛcā. A vowel-initial second member alone does not trigger इति. Svara marks are removed from Sandhi package inputs; the svara of इति still requires traditional verification. These forms are candidates for review, not certified Śākala forms. The original Saṃhitā is never rewritten.</div>
+<div class="notice">Krama follows the consecutive Pada sequence (ab, bc, cd). Pada Pāṭha supplies the boundaries, while the original Saṃhitā supplies the actual joined spelling and svaras. A standalone-svara Pada expands the affected Krama window by one following Pada when available, allowing the continuous Saṃhitā pronunciation to be reproduced. No window crosses an ardha-ṛcā boundary. For an avagraha-bearing first Pada and the final Pada of each ardha-ṛcā, the original Saṃhitā pronunciation is repeated, followed by इति and the Pada Pāṭha form. Sandhi candidates are used only to locate difficult boundaries; they are never printed as the Krama text. Uncertain alignments stop generation rather than guessing.</div>
 __SECTIONS__
-<footer>Generated from rigveda.json. The Saṃhitā is the authority for Krama pair text; Sandhi package use is limited to इति forms.</footer>
+<footer>Generated from rigveda.json. Pada Pāṭha determines the boundaries; original Saṃhitā text determines pronunciation, spelling and svaras.</footer>
 </main></body></html>"""
     document = document.replace("__SECTIONS__", "\n".join(sections))
     output = args.output or Path("krama-patha") / f"{mandala:02d}.{sukta:03d}-ashtadhyayi.html"
