@@ -223,7 +223,6 @@ def _restore_external_pada_ending(
         return surface
     pada_raw_start = pada_offsets[pada_suffix_start]
 
-    source_suffix = source_member[source_raw_start:]
     pada_suffix = pada_member[pada_raw_start:]
     if not pada_suffix:
         return surface
@@ -241,8 +240,10 @@ def _restore_external_pada_ending(
             source_surface_offsets[cut_index]
             if cut_index < len(source_surface_offsets) else len(surface)
         )
-        source_marks = "".join(char for char in source_suffix if char in VEDIC_MARKS)
-        restored_suffix = strip_svara(pada_suffix) + source_marks
+        # The Pada-Pāṭha suffix is authoritative at the Krama unit's
+        # right edge, including its svara marks. Do not transplant the
+        # Saṃhitā's external-Sandhi vowel/svara onto the restored ending.
+        restored_suffix = pada_suffix
         return surface[:raw_cut] + restored_suffix
 
     if not source_segmental_suffix and source_form == comparison_form[:len(source_form)]:
@@ -347,8 +348,11 @@ def _restore_final_pada_ending_from_surface(surface: str, pada_member: str) -> s
             position + anchor_length < len(surface_offsets)
         ) else len(surface)
         pada_raw_start = pada_offsets[suffix_start]
-        restored_suffix = strip_svara(pada_member[pada_raw_start:])
-        if not restored_suffix:
+        # Restore the complete original Pada suffix, not just its
+        # consonants. This also restores svara marks that moved or changed
+        # with the external Saṃhitā Sandhi (e.g. ईड्यो॒ -> ईड्यः॑).
+        restored_suffix = pada_member[pada_raw_start:]
+        if not strip_svara(restored_suffix):
             return surface
         return surface[:raw_cut] + restored_suffix
     return surface
