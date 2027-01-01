@@ -14,7 +14,7 @@ _CONSONANTS.update(chr(cp) for cp in range(0x0958, 0x0960))
 _CONSONANTS.update(chr(cp) for cp in range(0x0978, 0x0980))
 _INDEPENDENT_VOWELS = set(chr(cp) for cp in range(0x0904, 0x0915))
 _INDEPENDENT_VOWELS.update({"\u0960", "\u0961"})
-_VOWEL_SIGNS = set(chr(cp) for cp in range(0x093E, 0x094D) if cp != VIRAMA)
+_VOWEL_SIGNS = set(chr(cp) for cp in range(0x093A, 0x094D) if cp not in {NUKTA, VIRAMA})
 _VOWEL_SIGNS.update({"\u094e", "\u094f", "\u0955", "\u0956", "\u0957",
                      "\u0962", "\u0963"})
 _WORD_SEPARATORS = {" ", "\t", "\n", "\r", "\u00a0"}
