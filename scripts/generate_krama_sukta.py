@@ -316,40 +316,61 @@ def _restore_initial_pada_prefix(surface: str, pada_member: str) -> str:
 
 
 def _restore_final_pada_ending_from_surface(surface: str, pada_member: str) -> str:
-    """Restore a final Pada ending using its anchored prefix in the whole Krama unit.
+    """Restore the final Pada's complete original suffix at a Krama right edge.
 
-    The local Saṃhitā fragment for the final Pada can be very short when
-    external Sandhi absorbs or transforms its beginning. In that case, use
-    the complete Krama surface to anchor the Pada, then restore only the
-    differing right edge. Matching is segmental: Vedic svara marks are ignored.
+    The final Pada's initial independent vowel may be fused with the preceding
+    Pada's final consonant in Saṃhitā (e.g. ऋषिभिः + ईड्यः -> ऋषिभिरीड्यो).
+    In that case, locate the Pada using its dependent-vowel surface spelling,
+    but use the original Pada offsets and text for the suffix replacement.
     """
     pada_form, pada_offsets = _source_alignment(pada_member)
     surface_form, surface_offsets = _source_alignment(surface)
     if len(pada_form) < 3 or not surface_form:
         return surface
 
-    # Find the longest Pada prefix that is present near the right edge of the
-    # Krama surface. A minimum three-character anchor avoids guessing from a
-    # coincidental final letter.
-    for anchor_length in range(min(len(pada_form), len(surface_form)), 2, -1):
-        anchor = pada_form[:anchor_length]
-        position = surface_form.rfind(anchor)
-        if position < 0 or position + anchor_length < len(surface_form) - 2:
-            continue
-        suffix_start = anchor_length
-        if suffix_start >= len(pada_offsets):
-            return surface
-        raw_cut = surface_offsets[position + anchor_length] if (
-            position + anchor_length < len(surface_offsets)
-        ) else len(surface)
-        pada_raw_start = pada_offsets[suffix_start]
-        # Restore the complete original Pada suffix, not just its
-        # consonants. This also restores svara marks that moved or changed
-        # with the external Saṃhitā Sandhi (e.g. ईड्यो॒ -> ईड्यः॑).
-        restored_suffix = pada_member[pada_raw_start:]
-        if not strip_svara(restored_suffix):
-            return surface
-        return surface[:raw_cut] + restored_suffix
+    independent_to_dependent = {
+        "आ": "ा", "इ": "ि", "ई": "ी", "उ": "ु", "ऊ": "ू",
+        "ऋ": "ृ", "ॠ": "ॄ", "ऌ": "ॢ", "ए": "े", "ऐ": "ै",
+        "ओ": "ो", "औ": "ौ",
+    }
+    dependent_initial = independent_to_dependent.get(pada_form[0])
+    anchor_forms = [pada_form]
+    if dependent_initial:
+        anchor_forms.append(dependent_initial + pada_form[1:])
+
+    consonants = set("कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ")
+    for anchor_form in anchor_forms:
+        for anchor_length in range(
+            min(len(anchor_form), len(surface_form)), 2, -1
+        ):
+            anchor = anchor_form[:anchor_length]
+            position = surface_form.rfind(anchor)
+            if position < 0 or position + anchor_length < len(surface_form) - 2:
+                continue
+
+            # A dependent-vowel anchor represents the first vowel of this
+            # Pada only when it is attached to a consonant from the preceding
+            # Pada. Keep that consonant as part of the internal Saṃhitā join.
+            if anchor_form != pada_form:
+                if (
+                    position == 0
+                    or surface_form[position - 1] not in consonants
+                    or surface_form[position] != dependent_initial
+                ):
+                    continue
+
+            if anchor_length >= len(pada_offsets):
+                return surface
+            raw_cut = (
+                surface_offsets[position + anchor_length]
+                if position + anchor_length < len(surface_offsets)
+                else len(surface)
+            )
+            pada_raw_start = pada_offsets[anchor_length]
+            restored_suffix = pada_member[pada_raw_start:]
+            if not strip_svara(restored_suffix):
+                return surface
+            return surface[:raw_cut] + restored_suffix
     return surface
 
 
