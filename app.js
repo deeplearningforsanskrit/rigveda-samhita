@@ -765,6 +765,7 @@ function flattenFlatRigvedaData(data) {
       ashtakaRef,
       anuvakaRef,
       text,
+      samh_dev_acc: String(value?.samh_dev_acc ?? "").trim(),
       padaPatha,
 
       mandala: rikParsed.mandala,
@@ -803,6 +804,7 @@ function makeEntryObject({
   ashtakaRef,
   anuvakaRef,
   text,
+  samh_dev_acc,
   padaPatha,
   mandala,
   sukta,
@@ -831,6 +833,7 @@ function makeEntryObject({
     ashtakaRef,
     anuvakaRef,
     text,
+    samh_dev_acc,
     padaPatha,
 
     mandala,
