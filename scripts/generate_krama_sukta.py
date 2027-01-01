@@ -226,9 +226,8 @@ def _restore_external_pada_ending(
 
     # Compare the segmental ending rather than raw Unicode suffixes: Vedic
     # svara marks may occur between the final consonant and the slice edge.
-    # Also handle complete external deletion of a final sound (e.g. म्), where
-    # source_suffix is empty because the observed Saṃhitā is only a prefix of
-    # the Pada's resolved form.
+    # Also handle complete external deletion of a final sound (e.g. म्),
+    # where the observed Saṃhitā is only a prefix of the Pada's resolved form.
     source_surface_form, source_surface_offsets = _source_alignment(surface)
     source_segmental_suffix = source_form[common:]
     if source_segmental_suffix and source_surface_form.endswith(source_segmental_suffix):
@@ -245,9 +244,8 @@ def _restore_external_pada_ending(
 
     if not source_segmental_suffix and source_form == comparison_form[:len(source_form)]:
         # The external Sandhi has deleted the Pada's remaining segmental tail.
-        # Keep the source's existing accent marks and append only the missing
-        # unaccented Pada ending.
-        return surface + strip_svara(pada_suffix)
+        # Append the complete Pada-Pāṭha suffix, including its svara marks.
+        return surface + pada_suffix
     return surface
 
 def _restore_initial_pada_prefix(surface: str, pada_member: str) -> str:
