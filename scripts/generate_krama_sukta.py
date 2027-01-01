@@ -325,6 +325,22 @@ def source_pair_surface(
     source_end = boundaries[pair_end_index]
     raw_start = raw_offset(source_start)
     raw_end = raw_offset(source_end)
+
+    # A Sandhi-transformed boundary can fall between a consonant and its
+    # dependent vowel sign (e.g. र + ी in the Saṃhitā realization of a Pada
+    # beginning with ई). In that case the consonant is part of the pronounced
+    # initial cluster and must be retained with the vowel sign. Walk over any
+    # intervening Vedic marks, then include the consonant only when the
+    # Unicode sequence proves this is a split Devanagari grapheme.
+    dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
+    consonants = set("कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ")
+    if pair_index > 0 and raw_start < len(source_half) and source_half[raw_start] in dependent_vowels:
+        previous = raw_start - 1
+        while previous >= 0 and source_half[previous] in VEDIC_MARKS:
+            previous -= 1
+        if previous >= 0 and source_half[previous] in consonants:
+            raw_start = previous
+
     surface = source_half[raw_start:raw_end].strip()
     # Avagraha belongs to the preceding Pada's elision. When a Krama window
     # starts at the Pada whose vowel was elided, do not carry that marker as
@@ -333,14 +349,12 @@ def source_pair_surface(
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
 
-    # A dependent vowel sign at the beginning of a later pair means its
-    # initial vowel was absorbed by the preceding Pada. We may only keep it if
-    # a Sandhi candidate identified the exact fusion span and its Pada prefix.
-    dependent_vowels = set("ािीुूृॄॅॆेैॉॊोौॢॣ")
-    if pair_index > 0 and surface and surface[0] in dependent_vowels and pair_index not in repairs:
+    # A dependent vowel sign still at the beginning means the source boundary
+    # could not be reconciled with a complete Devanagari grapheme. Fail closed.
+    if pair_index > 0 and surface and surface[0] in dependent_vowels:
         raise ValueError(
-            "The pair begins inside a dependent vowel sign, but no Sandhi "
-            "candidate safely explains the external boundary."
+            "The pair begins inside a dependent vowel sign, and no complete "
+            "Saṃhitā grapheme can safely be recovered."
         )
 
     # If the first Pada's initial vowel merged with the preceding Pada, the
