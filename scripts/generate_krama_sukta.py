@@ -676,8 +676,8 @@ def iti_html(pada_word: str, pronounced_surface: str, reason: str) -> str:
     display = f"{pronounced_surface} इति {pada_word}"
     return (
         '<div class="iti-note">'
-        f'<div class="iti-label">{esc(reason)}</div>'
-        f'<div class="form">{esc(display)}</div>'
+        f'<div class="iti-label">{html.escape(reason)}</div>'
+        f'<div class="form">{html.escape(display)}</div>'
         '</div>'
     )
 
@@ -799,7 +799,7 @@ def main() -> int:
                 pairs.append(
                     '<article class="pair">'
                     f'<div class="pair-number">अर्धर्चा {half_no} · क्रम {pair_no}</div>'
-                    f'<div class="pair-input">{esc(pair_label)}</div>'
+                    f'<div class="pair-input">{html.escape(pair_label)}</div>'
                     f'{pair_html(first, second, is_final, first_pronunciation, final_pronunciation)}'
                     '</article>'
                 )
@@ -811,9 +811,9 @@ def main() -> int:
             )
         sections.append(
             '<section class="mantra">'
-            f'<h2>{esc(mantra_id)} — क्रमपाठ</h2>'
+            f'<h2>{html.escape(mantra_id)} — क्रमपाठ</h2>'
             '<div class="source-label">मूल संहितापाठ</div>'
-            f'<div class="source">{esc(samhita)}</div>'
+            f'<div class="source">{html.escape(samhita)}</div>'
             + "".join(half_sections) + '</section>'
         )
     document = """<!doctype html>
