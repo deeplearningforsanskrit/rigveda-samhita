@@ -312,10 +312,26 @@ def source_pair_surface(
             )
 
     for index in range(1, len(boundaries)):
-        if boundaries[index] <= boundaries[index - 1]:
+        previous_boundary = boundaries[index - 1]
+        current_boundary = boundaries[index]
+        # A standalone vowel Pada can be completely absorbed into the
+        # following Pada by Saṃhitā Sandhi (e.g. आ + इह -> एह). Such a Pada
+        # has no independent source-stream span, so the two adjacent logical
+        # boundaries legitimately share one source offset. Permit equality
+        # only when the Pada immediately before this boundary is a standalone
+        # svara; all other duplicate or reversed boundaries remain unsafe.
+        absorbed_single_svara = (
+            current_boundary == previous_boundary
+            and index > 0
+            and is_single_svara_pada(half_words[index - 1])
+        )
+        if current_boundary < previous_boundary or (
+            current_boundary == previous_boundary and not absorbed_single_svara
+        ):
             raise ValueError(
                 f"Sandhi-aware boundaries are not increasing at Pada boundary {index} "
-                f"({boundaries[index - 1]} -> {boundaries[index]})."
+                f"({previous_boundary} -> {current_boundary}); equality is only "
+                "valid for a standalone svara absorbed by external Sandhi."
             )
 
     def raw_offset(position: int) -> int:
