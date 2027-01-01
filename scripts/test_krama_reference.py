@@ -17,6 +17,7 @@ from scripts.generate_krama_sukta import (
     _restore_initial_pada_prefix,
     _restore_external_pada_ending,
     _restore_final_pada_ending_from_surface,
+    source_pair_surface,
 )
 
 
@@ -116,6 +117,26 @@ class KramaBoundaryInvariantTests(unittest.TestCase):
         )
         self.assertTrue(actual.startswith("ऋषि॑भि॒री"))
         self.assertEqual(actual, "ऋषि॑भि॒रीड्यः॑")
+
+    def test_rigveda_0100102_second_pair_preserves_internal_sandhi_and_final_pada(self):
+        words = parse_pada_words(
+            "अ॒ग्निः । पूर्वे॑भिः । ऋषि॑ऽभिः । ईड्यः॑ । नूत॑नैः । उ॒त"
+        )
+        source = "अ॒ग्निःपूर्वे॑भि॒र्ऋषि॑भि॒रीड्यो॒नूत॑नैरु॒त"
+        actual = source_pair_surface(
+            self.engine, words, source, pair_index=2, pair_end_index=4
+        )
+        self.assertEqual(actual, "ऋषि॑भि॒रीड्यः॑")
+
+    def test_rigveda_0100102_third_pair_restores_initial_vowel(self):
+        words = parse_pada_words(
+            "अ॒ग्निः । पूर्वे॑भिः । ऋषि॑ऽभिः । ईड्यः॑ । नूत॑नैः । उ॒त"
+        )
+        source = "अ॒ग्निःपूर्वे॑भि॒र्ऋषि॑भि॒रीड्यो॒नूत॑नैरु॒त"
+        actual = source_pair_surface(
+            self.engine, words, source, pair_index=3, pair_end_index=5
+        )
+        self.assertEqual(actual, "ईड्यो॒नूत॑नैः")
 
 
 if __name__ == "__main__":
