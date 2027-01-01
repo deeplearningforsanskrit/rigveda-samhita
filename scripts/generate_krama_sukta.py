@@ -252,6 +252,48 @@ def _restore_external_pada_ending(
         return surface + strip_svara(pada_suffix)
     return surface
 
+def _restore_initial_pada_prefix(surface: str, pada_member: str) -> str:
+    """Reconcile the Krama unit's left edge with its first Pada.
+
+    Match the first Pada against the beginning of the complete surface while
+    ignoring svara marks. This handles both an extra preceding consonant
+    carried across the boundary and an initial Pada sound absorbed by Sandhi.
+    """
+    pada_form, pada_offsets = _source_alignment(pada_member)
+    surface_form, surface_offsets = _source_alignment(surface)
+    if len(pada_form) < 3 or len(surface_form) < 3:
+        return surface
+
+    matcher = difflib.SequenceMatcher(None, pada_form, surface_form, autojunk=False)
+    blocks = [b for b in matcher.get_matching_blocks() if b.size >= 3]
+    # Only trust a block anchored close to the start of either stream.
+    candidates = [
+        b for b in blocks
+        if b.a <= 2 and b.b <= 2 and
+        (b.a <= 1 or b.b <= 1)
+    ]
+    if not candidates:
+        return surface
+    block = max(candidates, key=lambda b: (b.size, -b.a, -b.b))
+    if block.a == 0 and block.b == 0:
+        return surface
+
+    # Remove any source-only material before the Pada's initial matching
+    # sequence; this is the consonant incorrectly carried into the new unit.
+    raw_cut = surface_offsets[block.b] if block.b < len(surface_offsets) else len(surface)
+    if block.a == 0 and block.b > 0:
+        return surface[raw_cut:]
+
+    # Restore Pada characters missing before the matched source sequence.
+    if block.b == 0 and block.a > 0:
+        raw_prefix_end = pada_offsets[block.a] if block.a < len(pada_offsets) else len(pada_member)
+        original_prefix = pada_member[:raw_prefix_end]
+        # Retain any svara marks already attached to the source's first sound.
+        source_marks = "".join(ch for ch in surface[:1] if ch in VEDIC_MARKS)
+        return original_prefix + source_marks + surface
+    return surface
+
+
 def _restore_final_pada_ending_from_surface(surface: str, pada_member: str) -> str:
     """Restore a final Pada ending using its anchored prefix in the whole Krama unit.
 
@@ -446,6 +488,11 @@ def source_pair_surface(
             + original_prefix
             + surface[relative_end:]
         )
+
+    # Reconcile the left edge against the first Pada as well: a preceding
+    # consonant must not leak into this unit, and an absorbed initial sound
+    # must be restored from Pada-Pāṭha.
+    surface = _restore_initial_pada_prefix(surface, half_words[pair_index])
 
     # The right edge is cut before the following Pada's external initial
     # Sandhi. Restore the second Pada's own ending only when the existing
