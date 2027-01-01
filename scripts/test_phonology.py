@@ -35,9 +35,9 @@ class PhonologyRepresentationTests(unittest.TestCase):
         self.assertEqual(unit.vowel, "i")
 
     def test_svara_is_separate_metadata(self):
-        unit = analyze_devanagari("होता॑")[0]
-        self.assertEqual(unit.vowel, "o")
-        self.assertIn("॑", unit.svaras)
+        units = analyze_devanagari("होता॑")
+        self.assertEqual(units[0].vowel, "o")
+        self.assertIn("॑", units[1].svaras)
 
     def test_avagraha_is_recognized(self):
         units = analyze_devanagari("ऽ")
