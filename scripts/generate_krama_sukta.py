@@ -715,6 +715,23 @@ def source_pada_surface(
     surface = source_half[raw_start:raw_end].strip()
     if not surface:
         raise ValueError("Extracted Saṃhitā pronunciation for Pada is empty.")
+
+    # If alignment starts at a dependent vowel sign, the preceding consonant
+    # belongs to the previous Pada and must not be copied. But when this Pada
+    # begins with the corresponding independent vowel, render that vowel
+    # explicitly (e.g. a boundary at ृ॒त्विज... must become ऋ॒त्विज...).
+    initial_independent_vowels = {
+        "ा": "आ", "ि": "इ", "ी": "ई", "ु": "उ", "ू": "ऊ",
+        "ृ": "ऋ", "ॄ": "ॠ", "ॢ": "ऌ", "ॣ": "ॡ",
+        "े": "ए", "ै": "ऐ", "ो": "ओ", "ौ": "औ",
+    }
+    pada_initial = strip_svara(half_words[pada_index]).lstrip()[:1]
+    source_initial = surface[:1]
+    if (
+        source_initial in initial_independent_vowels
+        and initial_independent_vowels[source_initial] == pada_initial
+    ):
+        surface = pada_initial + surface[1:]
     return surface
 
 
