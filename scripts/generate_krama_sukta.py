@@ -214,9 +214,6 @@ def _restore_external_pada_ending(
     if common < required:
         return surface
 
-    source_raw_start = (
-        source_offsets[common] if common < len(source_offsets) else len(source_member)
-    )
     comparison_suffix_length = len(comparison_form) - common
     pada_suffix_start = len(pada_form) - comparison_suffix_length
     if pada_suffix_start < 0 or pada_suffix_start >= len(pada_offsets):
