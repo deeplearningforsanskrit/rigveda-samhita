@@ -252,6 +252,41 @@ def _restore_external_pada_ending(
         return surface + strip_svara(pada_suffix)
     return surface
 
+def _restore_final_pada_ending_from_surface(surface: str, pada_member: str) -> str:
+    """Restore a final Pada ending using its anchored prefix in the whole Krama unit.
+
+    The local Saṃhitā fragment for the final Pada can be very short when
+    external Sandhi absorbs or transforms its beginning. In that case, use
+    the complete Krama surface to anchor the Pada, then restore only the
+    differing right edge. Matching is segmental: Vedic svara marks are ignored.
+    """
+    pada_form, pada_offsets = _source_alignment(pada_member)
+    surface_form, surface_offsets = _source_alignment(surface)
+    if len(pada_form) < 3 or not surface_form:
+        return surface
+
+    # Find the longest Pada prefix that is present near the right edge of the
+    # Krama surface. A minimum three-character anchor avoids guessing from a
+    # coincidental final letter.
+    for anchor_length in range(min(len(pada_form), len(surface_form)), 2, -1):
+        anchor = pada_form[:anchor_length]
+        position = surface_form.rfind(anchor)
+        if position < 0 or position + anchor_length < len(surface_form) - 2:
+            continue
+        suffix_start = anchor_length
+        if suffix_start >= len(pada_offsets):
+            return surface
+        raw_cut = surface_offsets[position + anchor_length] if (
+            position + anchor_length < len(surface_offsets)
+        ) else len(surface)
+        pada_raw_start = pada_offsets[suffix_start]
+        restored_suffix = strip_svara(pada_member[pada_raw_start:])
+        if not restored_suffix:
+            return surface
+        return surface[:raw_cut] + restored_suffix
+    return surface
+
+
 def source_pair_surface(
     engine: Sandhi,
     half_words: list[str],
@@ -431,6 +466,11 @@ def source_pair_surface(
             if restored != surface:
                 surface = restored
                 break
+
+        # The fragment-only matcher can lack enough context when the final
+        # Pada's onset is absorbed by Sandhi. Enforce the same general
+        # Pada-ending invariant against the complete Krama unit as a fallback.
+        surface = _restore_final_pada_ending_from_surface(surface, second_pada)
 
     if not surface:
         raise ValueError("External-boundary handling emptied the Krama pair.")
