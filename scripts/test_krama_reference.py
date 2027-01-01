@@ -10,7 +10,14 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.generate_krama_sukta import parse_pada_words, split_ardha_richas, pair_html
+from scripts.generate_krama_sukta import (
+    parse_pada_words,
+    split_ardha_richas,
+    pair_html,
+    _restore_initial_pada_prefix,
+    _restore_external_pada_ending,
+    _restore_final_pada_ending_from_surface,
+)
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "krama-rv10-114-suparna.json"
@@ -79,6 +86,36 @@ class SuparnaKramaReferenceTests(unittest.TestCase):
         self.assertEqual(
             pairs[-1]["terminal_iti"], "क॒ल्प॒य॒न्तीति॑ कल्पयन्ति"
         )
+
+
+class KramaBoundaryInvariantTests(unittest.TestCase):
+    def test_left_boundary_restores_independent_initial_vowel(self):
+        actual = _restore_initial_pada_prefix(
+            "रीड्यो॒नूत॑नैः", "ईड्यः॑"
+        )
+        self.assertEqual(actual, "ईड्यो॒नूत॑नैः")
+
+    def test_right_boundary_restores_original_visarga_and_its_svara(self):
+        actual = _restore_external_pada_ending(
+            "ऋषि॑भि॒रीड्यो॒",
+            "ईड्यो॒",
+            "ईड्यः॑",
+            "ईड्यः",
+        )
+        self.assertEqual(actual, "ऋषि॑भि॒रीड्यः॑")
+
+    def test_right_boundary_fallback_restores_full_accented_pada_suffix(self):
+        actual = _restore_final_pada_ending_from_surface(
+            "ऋषि॑भि॒रीड्यो॒", "ईड्यः॑"
+        )
+        self.assertEqual(actual, "ऋषि॑भि॒रीड्यः॑")
+
+    def test_internal_samhita_join_is_not_rewritten(self):
+        actual = _restore_final_pada_ending_from_surface(
+            "ऋषि॑भि॒रीड्यो॒", "ईड्यः॑"
+        )
+        self.assertTrue(actual.startswith("ऋषि॑भि॒री"))
+        self.assertEqual(actual, "ऋषि॑भि॒रीड्यः॑")
 
 
 if __name__ == "__main__":
