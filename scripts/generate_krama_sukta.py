@@ -495,29 +495,34 @@ def source_pair_surface(
     surface = _restore_initial_pada_prefix(surface, half_words[pair_index])
 
     # The right edge is cut before the following Pada's external initial
-    # Sandhi. Restore the second Pada's own ending only when the existing
-    # conservative ending matcher can establish it.
+    # Sandhi when another Pada follows. This trimming is independent of the
+    # ending invariant: every Krama unit, including the final unit of an
+    # Ardha-rca, must retain the original ending of its final Pada.
     if pair_end_index < len(half_words):
         surface = surface.rstrip("ऽ")
-        # Use the source fragment belonging to the final Pada in this window
-        # to identify and restore its external ending.
-        final_pada_index = pair_end_index - 1
-        raw_middle = raw_offset(boundaries[final_pada_index])
-        raw_second_end = raw_end
-        second_fragment = source_half[raw_middle:raw_second_end].rstrip("ऽ")
-        second_pada = half_words[final_pada_index]
-        for resolved_second in resolve_pada_surface(engine, second_pada):
-            restored = _restore_external_pada_ending(
-                surface, second_fragment, second_pada, resolved_second
-            )
-            if restored != surface:
-                surface = restored
-                break
 
-        # The fragment-only matcher can lack enough context when the final
-        # Pada's onset is absorbed by Sandhi. Enforce the same general
-        # Pada-ending invariant against the complete Krama unit as a fallback.
-        surface = _restore_final_pada_ending_from_surface(surface, second_pada)
+    # Use the source fragment belonging to the final Pada in this window to
+    # identify and restore its Pada-Pāṭha ending. Do this for every unit,
+    # including the final pair in the Ardha-rca.
+    final_pada_index = pair_end_index - 1
+    raw_middle = raw_offset(boundaries[final_pada_index])
+    raw_second_end = raw_end
+    second_fragment = source_half[raw_middle:raw_second_end]
+    if pair_end_index < len(half_words):
+        second_fragment = second_fragment.rstrip("ऽ")
+    second_pada = half_words[final_pada_index]
+    for resolved_second in resolve_pada_surface(engine, second_pada):
+        restored = _restore_external_pada_ending(
+            surface, second_fragment, second_pada, resolved_second
+        )
+        if restored != surface:
+            surface = restored
+            break
+
+    # The fragment-only matcher can lack enough context when the final
+    # Pada's onset is absorbed by Sandhi. Enforce the same general
+    # Pada-ending invariant against the complete Krama unit as a fallback.
+    surface = _restore_final_pada_ending_from_surface(surface, second_pada)
 
     if not surface:
         raise ValueError("External-boundary handling emptied the Krama pair.")
