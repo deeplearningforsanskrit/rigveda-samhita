@@ -326,6 +326,10 @@ def source_pair_surface(
     raw_start = raw_offset(source_start)
     raw_end = raw_offset(source_end)
     surface = source_half[raw_start:raw_end].strip()
+    # Avagraha belongs to the preceding Pada's elision. When a Krama window
+    # starts at the Pada whose vowel was elided, do not carry that marker as
+    # the first character of the new recitation unit (e.g. ऽएह -> एह).
+    surface = surface.lstrip("ऽ")
     if not surface:
         raise ValueError("Aligned Krama pair produced an empty Saṃhitā surface.")
 
