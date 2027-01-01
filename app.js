@@ -140,6 +140,8 @@ function loadReaderPreferences() {
   const savedTheme = localStorage.getItem(READER_THEME_KEY) || "sepia";
   const seriousReadingMode = localStorage.getItem("rigvedaSeriousReadingMode") === "true";
   SHOW_SPACED_SAMHITA_TEXT = localStorage.getItem("rigvedaShowSpacedSamhitaText") === "true";
+  const spacedSamhitaTextToggle = document.getElementById("spacedSamhitaTextToggle");
+  if (spacedSamhitaTextToggle) spacedSamhitaTextToggle.checked = SHOW_SPACED_SAMHITA_TEXT;
   applyReaderFontSize(savedFontSize || 24);
   applyReaderTheme(savedTheme);
   applySeriousReadingMode(seriousReadingMode);
