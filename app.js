@@ -15,6 +15,7 @@ let LOADED_LAST_PAGE_INDEX = 0;     // last sukta appended to #results while scr
 let INFINITE_SCROLL_ACTIVE = false; // true only while browsing (not showing search results)
 let searchDebounceTimer = null;
 let SHOW_PADA_PATHA = localStorage.getItem("rigvedaShowPadaPatha") === "true";
+let SHOW_ONLY_PADA_PATHA = SHOW_PADA_PATHA && localStorage.getItem("rigvedaShowOnlyPadaPatha") === "true";
 const SAVED_SCRIPT = localStorage.getItem("rigvedaScript");
 let CURRENT_SCRIPT = ["devanagari", "kannada", "telugu"].includes(SAVED_SCRIPT)
   ? SAVED_SCRIPT
@@ -25,7 +26,7 @@ let CURRENT_UI_LANGUAGE = localStorage.getItem("rigvedaUiLanguage") || "mr";
 const UI_TRANSLATIONS = {
   mr: {
     settings: "सेटिंग्ज", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", installApp: "⬇ ॲप", scrollInterval: "एका ऋचेसाठी वेळ:", seconds: "सेकंद", clearCachedData: "संचित माहिती पुसा", confirmClearCachedData: "ऋग्वेदाची सर्व JSON माहिती आणि सूक्तानि नकाशे पुसून नवीन माहिती डाउनलोड करायची? तुमची वैयक्तिक सेटिंग्ज कायम राहतील.", fontSize: "अक्षरांचा आकार:", theme: "वाचनाची रंगसंगती:", dark: "गडद", light: "पांढरी", sepia: "पिवळी", continueReading: "वाचन पुढे सुरू ठेवा",
-    language: "भाषा:", previous: "← मागे", next: "पुढे →", padaPatha: "पदपाठ दाखवा",
+    language: "भाषा:", previous: "← मागे", next: "पुढे →", padaPatha: "पदपाठ दाखवा", onlyPadaPatha: "फक्त पदपाठ दाखवा",
     previousSukta: "← मागील सूक्त", nextSukta: "पुढील सूक्त →",
     share: "दुवा पाठवा", go: "जा", copy: "मजकूर नक्कल करा",
     searchPlaceholder: "मंत्र शोधा...", reportIssue: "त्रुटी कळवा", reportIssueMessage: "नमस्कार, ऋग्वेद संहिता संकेतस्थळाबाबत मला एक त्रुटी कळवायची आहे: ", script: "लिपी:", linkCopied: "दुवा नक्कल केला!",
@@ -36,7 +37,7 @@ const UI_TRANSLATIONS = {
   },
   en: {
     settings: "Settings", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", installApp: "⬇ App", scrollInterval: "Time per richa:", seconds: "seconds", clearCachedData: "Clear cached data", confirmClearCachedData: "Clear all Rigveda JSON data and Suktani mappings, then download fresh copies? Your app settings will be kept.", fontSize: "Font size:", theme: "Reading theme:", dark: "Dark", light: "White", sepia: "Yellow", continueReading: "Continue reading",
-    language: "Language:", previous: "← Previous", next: "Next →", padaPatha: "Show Padapatha",
+    language: "Language:", previous: "← Previous", next: "Next →", padaPatha: "Show Padapatha", onlyPadaPatha: "Show only Padapatha",
     previousSukta: "← Previous Sukta", nextSukta: "Next Sukta →",
     share: "Share link", go: "Go", copy: "Copy text",
     searchPlaceholder: "Search mantras...", reportIssue: "Report Issue", reportIssueMessage: "Hello, I would like to report an issue with the Rigveda Samhita website: ", script: "Script:", linkCopied: "Link copied!",
@@ -47,7 +48,7 @@ const UI_TRANSLATIONS = {
   },
   te: {
     settings: "సెట్టింగ్‌లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", installApp: "⬇ యాప్", scrollInterval: "ఒక్క ఋచకు సమయం:", seconds: "సెకన్లు", clearCachedData: "కాష్ చేసిన డేటాను తొలగించండి", confirmClearCachedData: "అన్ని ఋగ్వేద JSON డేటా మరియు సూక్తాని మ్యాపింగ్‌లను తొలగించి, తాజా డేటాను డౌన్‌లోడ్ చేయాలా? మీ యాప్ సెట్టింగ్‌లు అలాగే ఉంటాయి.", fontSize: "అక్షరాల పరిమాణం:", theme: "చదివే రంగు:", dark: "డార్క్", light: "తెలుపు", sepia: "పసుపు", continueReading: "చదవడం కొనసాగించండి",
-    language: "భాష:", previous: "← వెనుకకు", next: "తదుపరి →", padaPatha: "పదపాఠాన్ని చూపించు",
+    language: "భాష:", previous: "← వెనుకకు", next: "తదుపరి →", padaPatha: "పదపాఠాన్ని చూపించు", onlyPadaPatha: "పదపాఠం మాత్రమే చూపించు",
     previousSukta: "← మునుపటి సూక్తం", nextSukta: "తదుపరి సూక్తం →",
     share: "లింక్‌ను పంపండి", go: "వెళ్ళండి", copy: "పాఠ్యాన్ని కాపీ చేయండి",
     searchPlaceholder: "మంత్రాన్ని వెతకండి...", reportIssue: "లోపాన్ని నివేదించండి", reportIssueMessage: "నమస్కారం, ఋగ్వేద సంహిత వెబ్‌సైట్‌లోని ఒక సమస్యను తెలియజేయాలనుకుంటున్నాను: ", script: "లిపి:", linkCopied: "లింక్ కాపీ చేయబడింది!",
@@ -58,7 +59,7 @@ const UI_TRANSLATIONS = {
   },
   kn: {
     settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", installApp: "⬇ ಆ್ಯಪ್", scrollInterval: "ಒಂದು ಋಚೆಗೆ ಸಮಯ:", seconds: "ಸೆಕೆಂಡುಗಳು", clearCachedData: "ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ", confirmClearCachedData: "ಎಲ್ಲಾ ಋಗ್ವೇದ JSON ಡೇಟಾ ಮತ್ತು ಸೂಕ್ತಾನಿ ಮ್ಯಾಪಿಂಗ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ, ಹೊಸ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕೇ? ನಿಮ್ಮ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ.", fontSize: "ಅಕ್ಷರದ ಗಾತ್ರ:", theme: "ಓದುವ ಬಣ್ಣ:", dark: "ಡಾರ್ಕ್", light: "ಬಿಳಿ", sepia: "ಹಳದಿ", continueReading: "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
-    language: "ಭಾಷೆ:", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →", padaPatha: "ಪದಪಾಠ ತೋರಿಸಿ",
+    language: "ಭಾಷೆ:", previous: "← ಹಿಂದೆ", next: "ಮುಂದೆ →", padaPatha: "ಪದಪಾಠ ತೋರಿಸಿ", onlyPadaPatha: "ಪದಪಾಠವನ್ನು ಮಾತ್ರ ತೋರಿಸಿ",
     previousSukta: "← ಹಿಂದಿನ ಸೂಕ್ತ", nextSukta: "ಮುಂದಿನ ಸೂಕ್ತ →",
     share: "ಲಿಂಕ್ ಕಳುಹಿಸಿ", go: "ಹೋಗಿ", copy: "ಪಠ್ಯ ನಕಲಿಸಿ",
     searchPlaceholder: "ಮಂತ್ರವನ್ನು ಹುಡುಕಿ...", reportIssue: "ದೋಷ ವರದಿ ಮಾಡಿ", reportIssueMessage: "ನಮಸ್ಕಾರ, ಋಗ್ವೇದ ಸಂಹಿತಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿನ ಒಂದು ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ: ", script: "ಲಿಪಿ:", linkCopied: "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ!",
@@ -220,6 +221,7 @@ function applyUiLanguage() {
     if (element) element.textContent = value;
   };
   setText("padaPathaLabel", t.padaPatha);
+  setText("onlyPadaPathaLabel", t.onlyPadaPatha);
   setText("suktasToggle", t.collections);
   setText("headerInstallButton", t.installApp);
   setText("settingsInstallButton", t.installApp);
@@ -1362,9 +1364,11 @@ if (shareBtn) {
   const togglePadaBtn = document.getElementById("togglePadaBtn");
   if (togglePadaBtn) {
     togglePadaBtn.checked = SHOW_PADA_PATHA;
+    updateOnlyPadaPathaToggle();
     togglePadaBtn.addEventListener("change", () => {
       SHOW_PADA_PATHA = togglePadaBtn.checked;
       localStorage.setItem("rigvedaShowPadaPatha", String(SHOW_PADA_PATHA));
+      if (!SHOW_PADA_PATHA) { SHOW_ONLY_PADA_PATHA = false; localStorage.setItem("rigvedaShowOnlyPadaPatha", "false"); }
       updatePadaToggleButton();
 
       // Keep the current Suktani route when toggling Padapatha. These
@@ -1387,6 +1391,26 @@ if (shareBtn) {
         }
       }
       // Re-rendering replaces the reader DOM; retain the reader's position.
+      requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: "instant" }));
+    });
+  }
+
+  const onlyPadaPathaToggle = document.getElementById("onlyPadaPathaToggle");
+  if (onlyPadaPathaToggle) {
+    onlyPadaPathaToggle.checked = SHOW_ONLY_PADA_PATHA;
+    onlyPadaPathaToggle.disabled = !SHOW_PADA_PATHA;
+    onlyPadaPathaToggle.addEventListener("change", () => {
+      SHOW_ONLY_PADA_PATHA = SHOW_PADA_PATHA && onlyPadaPathaToggle.checked;
+      localStorage.setItem("rigvedaShowOnlyPadaPatha", String(SHOW_ONLY_PADA_PATHA));
+      const scrollY = window.scrollY;
+      if (document.body.classList.contains("suktani-reader-view") && CURRENT_COLLECTION_ID) renderSuktaCollectionReader(false);
+      else if (document.body.classList.contains("suktani-list-view") || COLLECTION_LIST_OPEN) renderSuktaCollectionList(false);
+      else {
+        const search = document.getElementById("search");
+        const rawQuery = search ? search.value.trim() : "";
+        if (rawQuery && LAST_SEARCH_RESULTS.length > 0) renderSearchMode(rawQuery, LAST_SEARCH_MODE, filterSearchResults(LAST_SEARCH_RESULTS));
+        else renderBrowseMode();
+      }
       requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: "instant" }));
     });
   }
@@ -1526,6 +1550,13 @@ if (shareBtn) {
 function updatePadaToggleButton() {
   const toggle = document.getElementById("togglePadaBtn");
   if (toggle) toggle.checked = SHOW_PADA_PATHA;
+  updateOnlyPadaPathaToggle();
+}
+function updateOnlyPadaPathaToggle() {
+  const toggle = document.getElementById("onlyPadaPathaToggle");
+  if (!toggle) return;
+  toggle.disabled = !SHOW_PADA_PATHA;
+  toggle.checked = SHOW_PADA_PATHA && SHOW_ONLY_PADA_PATHA;
 }
 
 function updateJumpModeUI() {
@@ -1765,7 +1796,7 @@ function buildMantraCard(item) {
     <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
       ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}${item.is_valakhilya ? ' <span class="valakhilya-badge">| वालखिल्यानि</span>' : ""}
     </div>
-    <div class="samhita-text">${escapeHtml(getDisplayedSamhitaText(item))}</div>
+    ${SHOW_ONLY_PADA_PATHA ? "" : `<div class="samhita-text">${escapeHtml(getDisplayedSamhitaText(item))}</div>`}
     ${
       SHOW_PADA_PATHA && item.padaPatha
         ? `<div class="pada-patha">${escapeHtml(item.padaPatha)}</div>`
@@ -2358,7 +2389,7 @@ function renderSearchMode(rawQuery, mode, results) {
       <div class="ref mantra-reference">${formatMantraReference(item)}${isVD ? ' <span class="vd-badge">वसिष्ठ-द्वेषिणी</span>' : ""}
         ${item.is_khanda ? ' <span class="khanda-badge">| भगवत्कात्यायनविरचिता सर्वानुक्रमणी खण्ड</span>' : ""}${item.is_valakhilya ? ' <span class="valakhilya-badge">| वालखिल्यानि</span>' : ""}
       </div>
-      <div class="samhita-text">${escapeHtml(getDisplayedSamhitaText(item))}</div>
+      ${SHOW_ONLY_PADA_PATHA ? "" : `<div class="samhita-text">${escapeHtml(getDisplayedSamhitaText(item))}</div>`}
       ${
         SHOW_PADA_PATHA && item.padaPatha
           ? `<div class="pada-patha">${escapeHtml(item.padaPatha)}</div>`
