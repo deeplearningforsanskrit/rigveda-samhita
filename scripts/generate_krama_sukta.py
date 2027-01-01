@@ -264,6 +264,31 @@ def _restore_initial_pada_prefix(surface: str, pada_member: str) -> str:
     if len(pada_form) < 3 or len(surface_form) < 3:
         return surface
 
+    # An initial independent vowel can be fused with a preceding Pada's
+    # final consonant in Saṃhitā. In that case the source begins with a
+    # consonant plus the vowel's dependent sign (e.g. री + ...), so ordinary
+    # character alignment cannot see the Pada's independent initial vowel.
+    independent_to_dependent = {
+        "आ": "ा", "इ": "ि", "ई": "ी", "उ": "ु", "ऊ": "ू",
+        "ऋ": "ृ", "ॠ": "ॄ", "ऌ": "ॢ", "ए": "े", "ऐ": "ै",
+        "ओ": "ो", "औ": "ौ",
+    }
+    initial_vowel = pada_member[0]
+    dependent_vowel = independent_to_dependent.get(initial_vowel)
+    if (
+        dependent_vowel
+        and len(surface) >= 2
+        and 0x0915 <= ord(surface[0]) <= 0x0939
+        and surface[1] == dependent_vowel
+    ):
+        # Replace the preceding Pada's consonant + dependent vowel with the
+        # first Pada's original independent vowel. Keep any accent marks
+        # immediately following that fused vowel.
+        cursor = 2
+        while cursor < len(surface) and surface[cursor] in VEDIC_MARKS:
+            cursor += 1
+        return initial_vowel + surface[2:cursor] + surface[cursor:]
+
     matcher = difflib.SequenceMatcher(None, pada_form, surface_form, autojunk=False)
     blocks = [b for b in matcher.get_matching_blocks() if b.size >= 3]
     # Only trust a block anchored close to the start of either stream.
