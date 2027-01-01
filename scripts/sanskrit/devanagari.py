@@ -1,22 +1,14 @@
-"""Lossless, orthographic-first parsing helpers for Devanagari text.
-
-This module deliberately does not perform Sanskrit phonology or Sandhi. It
-segments common Devanagari akṣara structures while retaining every original
-code point, so callers can inspect the structure and reconstruct the source
-without information loss.
-"""
+"""Lossless, orthographic-first parsing helpers for Devanagari text."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 import unicodedata
-
 
 VIRAMA = "\u094d"
 NUKTA = "\u093c"
 ZWJ = "\u200d"
 ZWNJ = "\u200c"
 
-# Core Devanagari letters, including common Vedic/extended letters.
 _CONSONANTS = set(chr(cp) for cp in range(0x0915, 0x093A))
 _CONSONANTS.update(chr(cp) for cp in range(0x0958, 0x0960))
 _CONSONANTS.update(chr(cp) for cp in range(0x0978, 0x0980))
@@ -33,11 +25,10 @@ _PUNCTUATION = {"।", "॥", "|"}
 class OrthographicUnit:
     """One akṣara-like unit or a preserved separator/other character.
 
-    text is authoritative and is always copied verbatim from the input.
-    base is the initial letter (or first consonant for a conjunct).
-    consonants lists the consonants in a conjunct in source order.
-    vowel_sign is a dependent vowel sign, if present.
-    marks contains attached marks such as anusvāra, visarga and Vedic accents.
+    text is authoritative and copied verbatim. consonants lists the
+    consonants in a conjunct in source order. marks retains combining marks
+    and virāmas. terminal_virama distinguishes a dead final consonant from
+    virāmas internal to a conjunct.
     """
 
     text: str
@@ -46,6 +37,7 @@ class OrthographicUnit:
     consonants: tuple[str, ...] = ()
     vowel_sign: str | None = None
     marks: tuple[str, ...] = ()
+    terminal_virama: bool = False
 
 
 def _is_mark(ch: str) -> bool:
@@ -63,10 +55,8 @@ def _consume_marks(text: str, i: int) -> tuple[list[str], int]:
 def parse_devanagari(text: str) -> list[OrthographicUnit]:
     """Segment Devanagari into lossless akṣara-like units.
 
-    This is an orthographic parser, not a phoneme parser. It recognizes
-    consonant clusters, dependent vowel signs, independent vowels, attached
-    combining marks and separators. Unknown characters are preserved as
-    other units rather than discarded or guessed.
+    This is orthographic segmentation, not phoneme parsing. Unknown characters
+    are preserved as other units rather than discarded or guessed.
     """
     units: list[OrthographicUnit] = []
     i = 0
@@ -91,6 +81,7 @@ def parse_devanagari(text: str) -> list[OrthographicUnit]:
             start = i
             consonants: list[str] = []
             marks: list[str] = []
+            terminal_virama = False
 
             while i < len(text) and text[i] in _CONSONANTS:
                 consonants.append(text[i])
@@ -108,10 +99,11 @@ def parse_devanagari(text: str) -> list[OrthographicUnit]:
                     marks.append(text[i])
                     i += 1
                 if i >= len(text) or text[i] not in _CONSONANTS:
+                    terminal_virama = True
                     break
 
             vowel_sign = None
-            if i < len(text) and text[i] in _VOWEL_SIGNS:
+            if not terminal_virama and i < len(text) and text[i] in _VOWEL_SIGNS:
                 vowel_sign = text[i]
                 i += 1
 
@@ -124,6 +116,7 @@ def parse_devanagari(text: str) -> list[OrthographicUnit]:
                 consonants=tuple(consonants),
                 vowel_sign=vowel_sign,
                 marks=tuple(marks),
+                terminal_virama=terminal_virama,
             ))
             continue
 
