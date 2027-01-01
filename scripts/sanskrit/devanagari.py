@@ -18,7 +18,7 @@ _VOWEL_SIGNS = set(chr(cp) for cp in range(0x093E, 0x094D) if cp != VIRAMA)
 _VOWEL_SIGNS.update({"\u094e", "\u094f", "\u0955", "\u0956", "\u0957",
                      "\u0962", "\u0963"})
 _WORD_SEPARATORS = {" ", "\t", "\n", "\r", "\u00a0"}
-_PUNCTUATION = {"।", "॥", "|"}
+_PUNCTUATION = {"।", "॥", "|", "ऽ"}
 
 
 @dataclass(frozen=True)
